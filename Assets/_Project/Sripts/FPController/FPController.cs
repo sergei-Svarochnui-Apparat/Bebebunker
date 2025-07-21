@@ -76,7 +76,6 @@ namespace PlayerController
         void Update()
         {
             MoveUpdate();
-            
             LookUpdate();
             CameraUpdate();
         }
