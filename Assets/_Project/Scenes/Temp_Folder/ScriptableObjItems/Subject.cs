@@ -1,16 +1,12 @@
 using UnityEngine;
 
-public class Subject : MonoBehaviour
-{
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+[CreateAssetMenu(fileName = "Subject",menuName = "ScriptableSubject")]
+public class Subject : ScriptableObject
+{
+    public Sprite spriteSubj;
+
+    public string NameSubj;
+    public int CurrentSubj;
+    public GameObject prefab;
 }

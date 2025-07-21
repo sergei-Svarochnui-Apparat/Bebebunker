@@ -8,8 +8,6 @@ public class Item : ScriptableObject
     public string NameWeapon;
     public int AmmoForShoot;
     public int AmmoForQuantity;
-
     public int DamageGun;
-
     public int CurrentIco;
 }

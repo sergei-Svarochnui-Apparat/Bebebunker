@@ -49,53 +49,6 @@ public class AnimUI : MonoBehaviour
         textForAmmo.text = ScrItem.AmmoForQuantity.ToString();
         lastActiveIcon = ScrItem.CurrentIco;
     }
-    public void IconAnim(int CurrentNum)
-    {
-        Sequence pulseSequence = DOTween.Sequence();
-
-
-        switch (CurrentNum)
-        {
-            case 0:
-                if (lastActiveIcon != -1 && lastActiveIcon != CurrentNum)
-                {
-                    pulseSequence.Append(gameObjectIcon[lastActiveIcon].transform.DOMoveY(100f, TimePosOrig));
-                    pulseSequence.Join(gameObjectIcon[lastActiveIcon].GetComponent<RawImage>().DOFade(0f, TimeArise));
-                }
-                //print(lastActiveIcon);
-                pulseSequence.Append(gameObjectIcon[CurrentNum].transform.DOLocalMove(new Vector3(-3.500072f, 100f, 0f), 0f));
-                pulseSequence.Append(gameObjectIcon[CurrentNum].transform.DOLocalMove(new Vector3(-3.500072f, 47.49999f, 0f), TimePosOrig));
-                pulseSequence.Join(gameObjectIcon[CurrentNum].GetComponent<RawImage>().DOFade(1f, TimeArise));
-                lastActiveIcon = CurrentNum;
-                //print(lastActiveIcon);
-                break;
-
-            case 1:
-                if (lastActiveIcon != -1 && lastActiveIcon != CurrentNum)
-                {
-                    pulseSequence.Append(gameObjectIcon[lastActiveIcon].transform.DOMoveY(100f, TimePosOrig));
-                    pulseSequence.Join(gameObjectIcon[lastActiveIcon].GetComponent<RawImage>().DOFade(0f, TimeArise));
-                }
-
-                pulseSequence.Append(gameObjectIcon[CurrentNum].transform.DOLocalMove(new Vector3(-3.500072f, 100f, 0f), 0f));
-                pulseSequence.Append(gameObjectIcon[CurrentNum].transform.DOLocalMove(new Vector3(-3.500072f, 47.49999f, 0f), TimePosOrig));
-                pulseSequence.Join(gameObjectIcon[CurrentNum].GetComponent<RawImage>().DOFade(1f, TimeArise));
-                lastActiveIcon = CurrentNum;
-                break;
-            case 2:
-                if (lastActiveIcon != -1 && lastActiveIcon != CurrentNum)
-                {
-                    pulseSequence.Append(gameObjectIcon[lastActiveIcon].transform.DOMoveY(100f, TimePosOrig));
-                    pulseSequence.Join(gameObjectIcon[lastActiveIcon].GetComponent<RawImage>().DOFade(0f, TimeArise));
-                }
-
-                pulseSequence.Append(gameObjectIcon[CurrentNum].transform.DOLocalMove(new Vector3(-3.500072f, 100f, 0f), 0f));
-                pulseSequence.Append(gameObjectIcon[CurrentNum].transform.DOLocalMove(new Vector3(-3.500072f, 47.49999f, 0f), TimePosOrig));
-                pulseSequence.Join(gameObjectIcon[CurrentNum].GetComponent<RawImage>().DOFade(1f, TimeArise));
-                lastActiveIcon = CurrentNum;
-                break;
-        }
-    }
 
     private void OnDestroy()
     {

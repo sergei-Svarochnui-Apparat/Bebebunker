@@ -3,11 +3,9 @@ using UnityEngine;
 
 public class ObjectInHandsManager : MonoBehaviour
 {
-
-    //public static event Action<int,Sprite,string,int,int> OnSwitchWeapon;
     public static event Action<Item> OnSwitchWeapon;
 
-    const int SlotsCount = 3;
+    const int SlotsCount = 4;
     
     public ObjInHands[] _inventory = new ObjInHands[SlotsCount];
     
@@ -17,6 +15,7 @@ public class ObjectInHandsManager : MonoBehaviour
     private int _nextSlotNumber;
     private bool CanSwap;
     
+
     private void Awake()
     {
 
@@ -24,23 +23,32 @@ public class ObjectInHandsManager : MonoBehaviour
 
     private void Start()
     {
+
         CanSwap = false;
         InitializeObjeсtInHands();
         
         if (_slots[_currentSlotNumber] is Weapon weapon)
         {
             weapon.OnSwapEnd += EndSwapSlot;
-
         }
-
+        //DynamicSlot();
+        //ClearDynamicSlot();
+        InventoryStorage.OnSubjAnim += SubjectSlot;
     }
-    
+    public void SubjectSlot(Subject subject)
+    {
+        //Destroy(_slots[3].gameObject);
+        //_slots[3] = null;
+        _inventory[3] = null;
+        //subject.prefab = _slots[3].gameObject;
+        _inventory[3] = subject.prefab.GetComponent<ObjInHands>();
+    }
     private void InitializeObjeсtInHands()
     {
         for (int i = 0; i < SlotsCount; i++)
         {
             if (_inventory[i] != null)
-                _slots[i] = Instantiate(_inventory[i], transform, false);
+            _slots[i] = Instantiate(_inventory[i], transform, false);
         }
 
         for (int i = 1; i < SlotsCount; i++)
@@ -52,41 +60,32 @@ public class ObjectInHandsManager : MonoBehaviour
         _nextSlotNumber = _currentSlotNumber;
         CanSwap = true;
     }
-    //private void SwitchWeapIco()
-    //{
-    //    if (_slots[_currentSlotNumber] is Weapon weapon)
-    //    {
-    //        OnSwitchWeapon.Invoke(weapon.WeapData.CurrentIco);
-    //        Debug.Log(weapon.WeapData.CurrentIco);
-    //    }
-        
-    //}
+
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Alpha1) && CanSwap)
         {
-            //SwitchWeapIco();
             _nextSlotNumber = 0;
             if (_currentSlotNumber == _nextSlotNumber) return;
-            //OnSwitchWeapon?.Invoke(_nextSlotNumber);
-            
             StartSwapSlot();
-            
         }
         if (Input.GetKeyDown(KeyCode.Alpha2) && CanSwap)
         {
-            //SwitchWeapIco();
             _nextSlotNumber = 1;
             if (_currentSlotNumber == _nextSlotNumber) return;
-
             StartSwapSlot();
         }
         if (Input.GetKeyDown(KeyCode.Alpha3) && CanSwap)
         {
-            //SwitchWeapIco();
             _nextSlotNumber = 2;
             if (_currentSlotNumber == _nextSlotNumber) return;
             StartSwapSlot(); 
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha4) && CanSwap)
+        {
+            _nextSlotNumber = 3;
+            if (_currentSlotNumber == _nextSlotNumber) return;
+            StartSwapSlot();
         }
 
         if (Input.GetMouseButtonDown(0))
@@ -113,6 +112,10 @@ public class ObjectInHandsManager : MonoBehaviour
         {
             weapon.StateMachine.TransitionTo(weapon.StateMachine.HideState);
         }
+        else if (_slots[_currentSlotNumber] is AllSubject allSubject)
+        {
+            allSubject.StateMachine.TransitionTo(allSubject.StateMachine.HideState);
+        }
     }
 
     public void EndSwapSlot()
@@ -126,7 +129,7 @@ public class ObjectInHandsManager : MonoBehaviour
         {
             curWeapon.OnSwapEnd -= EndSwapSlot;
         }
-        
+
         _currentSlotNumber = _nextSlotNumber;
         _slots[_currentSlotNumber].gameObject.SetActive(true);
         
@@ -135,10 +138,16 @@ public class ObjectInHandsManager : MonoBehaviour
             weapon.OnSwapEnd += EndSwapSlot;
             weapon.StateMachine.TransitionTo(weapon.StateMachine.ShowState);
             var ItemCur = weapon.WeapData;
-            //OnSwitchWeapon?.Invoke(weapon.WeapData.CurrentIco, weapon.WeapData.IconWeap ,weapon.WeapData.NameWeapon, weapon.WeapData.AmmoForShoot, weapon.WeapData.AmmoForQuantity);
             OnSwitchWeapon?.Invoke(ItemCur);
         }
-        
+        else
+        {
+            print("Значит не is Weapon");
+        }
         CanSwap = true;
+    }
+    public void OnDestroy()
+    {
+        InventoryStorage.OnSubjAnim -= SubjectSlot;
     }
 }
