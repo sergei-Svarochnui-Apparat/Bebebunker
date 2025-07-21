@@ -10,4 +10,5 @@ public class Item : ScriptableObject
     public int AmmoForQuantity;
     public int DamageGun;
     public int CurrentIco;
+    public GameObject gameObjectP;
 }
