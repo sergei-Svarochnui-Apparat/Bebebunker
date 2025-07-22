@@ -13,11 +13,14 @@ public class InventoryStorage : MonoBehaviour
     [SerializeField] private float maxDistance;
     public static event Action<Subject> OnSubjAnim;
 
-    
-    private void Start()
+    private void Awake()
     {
         subjects = new Subject[_slotInvetory];
         _containerIndex = 0;
+    }
+    private void Start()
+    {
+
     }
     private void Update()
     {
@@ -32,7 +35,6 @@ public class InventoryStorage : MonoBehaviour
                     {
                         subjects[_containerIndex] = allSubject.subjectData;
                         OnSubjAnim?.Invoke(allSubject.subjectData);
-
                         _containerIndex++;
                         Destroy(hit.collider.gameObject);
                     }
@@ -42,5 +44,6 @@ public class InventoryStorage : MonoBehaviour
                     }
                 }
             }
+
     }
 }

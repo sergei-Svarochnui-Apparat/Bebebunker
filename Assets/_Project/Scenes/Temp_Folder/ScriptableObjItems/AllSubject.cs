@@ -7,15 +7,15 @@ public class AllSubject : ObjInHands
     private Animator _animator;
     public Subject subjectData;
 
-    private void Awake()
-    {
-        StateMachine = new WeaponStateMachine();
-        _animator = GetComponent<Animator>();
-        StateMachine.Initialize(StateMachine.HideState, _animator);
-    }
-    private void Update()
-    {
-        StateMachine.CurrentState?.Execute();
-    }
+    //private void Awake()
+    //{
+    //    StateMachine = new WeaponStateMachine();
+    //    _animator = GetComponent<Animator>();
+    //    StateMachine.Initialize(StateMachine.HideState, _animator);
+    //}
+    //private void Update()
+    //{
+    //    StateMachine.CurrentState?.Execute();
+    //}
 
 }

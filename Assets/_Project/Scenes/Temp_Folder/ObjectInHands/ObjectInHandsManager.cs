@@ -8,10 +8,10 @@ public class ObjectInHandsManager : MonoBehaviour
   
     public ObjInHands[] _inventory;
     private ObjInHands[] _slots;
-    
     private int _currentSlotNumber;
     private int _nextSlotNumber;
     private int SlotsCount = 4;
+    private int ActiveGunInInventory = 3;
 
     private bool CanSwap;
     
@@ -27,33 +27,45 @@ public class ObjectInHandsManager : MonoBehaviour
 
         CanSwap = false;
         InitializeObjeсtInHands();
-
         if (_slots[_currentSlotNumber] is Weapon weapon)
         {
             weapon.OnSwapEnd += EndSwapSlot;
+        }
+        else if (_slots[_currentSlotNumber] == null)
+        {
+            _slots[_currentSlotNumber] = null;
         }
         InventoryStorage.OnSubjAnim += SubjectSlot;
     }
     public void SubjectSlot(Subject subject)
     {
-        Destroy(_slots[3].gameObject);
-        _slots[3] = Instantiate(subject.prefab.GetComponent<ObjInHands>(), transform, false);
-        //_slots[3] = null;
-        _inventory[3] = null;
-        //subject.prefab = _slots[3].gameObject;
-        _inventory[3] = subject.prefab.GetComponent<ObjInHands>();
+        
+        //_inventory.SetValue(null, 4);
+        //InventoryStorage inventoryStr = new InventoryStorage();
+        
+        //if (_slots[3].gameObject != null)
+        //{
+        //    Destroy(_slots[3].gameObject);
+        //}
+            
+            
+        //    _slots[3] = Instantiate(subject.prefab.GetComponent<ObjInHands>(), transform, false);
+            
+        //    _inventory[3] = null;
+        //    //subject.prefab = _slots[3].gameObject;
+        //    _inventory[3] = subject.prefab.GetComponent<ObjInHands>();
     }
     private void InitializeObjeсtInHands()
     {
         print("Выполнилось хоть раз ?");
-        for (int i = 0; i < SlotsCount; i++)
+        for (int i = 0; i < ActiveGunInInventory; i++)
         {
             //if (_inventory[i] != null)
             _slots[i] = Instantiate(_inventory[i], transform, false);
             print(i);
         }
 
-        for (int i = 1; i < SlotsCount; i++)
+        for (int i = 1; i < ActiveGunInInventory; i++)
         {
             _slots[i].gameObject.SetActive(false);
         }
@@ -88,7 +100,6 @@ public class ObjectInHandsManager : MonoBehaviour
             _nextSlotNumber = 3;
             if (_currentSlotNumber == _nextSlotNumber) return;
             StartSwapSlot();
-
         }
 
         if (Input.GetMouseButtonDown(0))
