@@ -53,24 +53,16 @@ public class ObjectInHandsAllSubject : MonoBehaviour
         {
             ClickSomeOne(0);
         }
-
         if (Input.GetKeyDown(KeyCode.Alpha2))
         {
-
-
             ClickSomeOne(1);
-
         }
         if (Input.GetKeyDown(KeyCode.Alpha3))
         {
-
-
             ClickSomeOne(2);
-
         }
         if (Input.GetKeyDown(KeyCode.Alpha4))
         {
-
             ClickSomeOne(3);
         }
     }
