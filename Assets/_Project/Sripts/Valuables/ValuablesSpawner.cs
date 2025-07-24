@@ -1,0 +1,34 @@
+using System;
+using UnityEngine;
+using EditorAttributes;
+using Random = UnityEngine.Random;
+
+public class ValuablesSpawner : MonoBehaviour
+{
+    [SerializeField] private Transform[] spawnPoints;
+    [SerializeField] private GameObject[] valuablesPrefabs;
+
+    private GameObject[] _valuablesStorage;
+    
+    private void Start()
+    {
+        _valuablesStorage = new GameObject[spawnPoints.Length];
+    }
+
+    [Button]
+    private void SpawnValuables()
+    {
+        foreach (var valuable in _valuablesStorage)
+        {
+            if (valuable != null)
+            {
+                Destroy(valuable);
+            }
+        }
+        
+        for (int i = 0; i < spawnPoints.Length; i++)
+        {
+            _valuablesStorage[i] = Instantiate(valuablesPrefabs[Random.Range(0, valuablesPrefabs.Length)], spawnPoints[i].position, Quaternion.identity);
+        }
+    }
+}
