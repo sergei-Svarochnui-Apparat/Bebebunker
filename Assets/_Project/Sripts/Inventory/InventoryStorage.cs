@@ -14,8 +14,7 @@ public class InventoryStorage : MonoBehaviour
     private bool isTake = true;
     [SerializeField] private LayerMask layerMaskInv;
     [SerializeField] private float maxDistance;
-    [SerializeField] private GameObject UIPodbor;
-    [SerializeField] private GameObject UIPodborTxt;
+
     public static event Action<Subject> OnSubjAnim;
 
     private void Awake()
@@ -25,8 +24,7 @@ public class InventoryStorage : MonoBehaviour
     }
     private void Start()
     {
-        UIPodbor.SetActive(false);
-
+        
     }
     private void Update()
     {
@@ -35,11 +33,7 @@ public class InventoryStorage : MonoBehaviour
         {
             if(hit.collider.gameObject != null)
             {
-            AllSubject allSubject1 = hit.collider.GetComponent<AllSubject>();
-            UIPodbor.SetActive(true);
-            TextMeshProUGUI dd = UIPodborTxt.GetComponent<TextMeshProUGUI>();
-            dd.text = allSubject1.subjectData.NameSubj;
-            if (Input.GetKeyDown(KeyCode.E))
+                if (Input.GetKeyDown(KeyCode.E))
                 {
                     AllSubject allSubject = hit.collider.GetComponent<AllSubject>();
                     if (allSubject != null && isTake)
@@ -47,18 +41,11 @@ public class InventoryStorage : MonoBehaviour
                         if (subjects.Length == _containerIndex) return;
                         subjects[_containerIndex] = allSubject.subjectData;
                         OnSubjAnim?.Invoke(allSubject.subjectData);
-                        Destroy(hit.collider.gameObject);
+                        Destroy(hit.collider.gameObject.transform.parent.gameObject);
                         _containerIndex++;
-                        print(_containerIndex);
-                        print(subjects.Length);
                     }
-
                 }
             }
-        }
-        else
-        {
-            UIPodbor.SetActive(false);
         }
     }
 }

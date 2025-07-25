@@ -11,7 +11,6 @@ public class InventoryAnimUI : MonoBehaviour
     private void Start()
     {
         IncrementCounIco = 0;
-        //gameObjects = new GameObject;
         InventoryStorage.OnSubjAnim += InventoryIcon;
     }
 

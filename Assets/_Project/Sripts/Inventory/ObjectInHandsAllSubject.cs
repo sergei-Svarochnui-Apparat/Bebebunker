@@ -26,6 +26,7 @@ public class ObjectInHandsAllSubject : MonoBehaviour
     }
     private void ClickSomeOne(int CurrentSubj)
     {
+        
         if (_currentSlotNumber == CurrentSubj)
         {
             Destroy(currentSubjct);
@@ -39,6 +40,7 @@ public class ObjectInHandsAllSubject : MonoBehaviour
             Destroy(currentSubjct);
         }
 
+
         currentSubjct = Instantiate(invStr.subjects[CurrentSubj].prefab.gameObject, transform, false);
         _currentSlotNumber = CurrentSubj;
     }
@@ -51,18 +53,22 @@ public class ObjectInHandsAllSubject : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Alpha1))
         {
+            if (invStr.subjects[0] == null) return;
             ClickSomeOne(0);
         }
         if (Input.GetKeyDown(KeyCode.Alpha2))
         {
+            if (invStr.subjects[1] == null) return;
             ClickSomeOne(1);
         }
         if (Input.GetKeyDown(KeyCode.Alpha3))
         {
+            if (invStr.subjects[2] == null) return;
             ClickSomeOne(2);
         }
         if (Input.GetKeyDown(KeyCode.Alpha4))
         {
+            if (invStr.subjects[3] == null) return;
             ClickSomeOne(3);
         }
     }

@@ -126,10 +126,7 @@ public class ObjectInHandsManager : MonoBehaviour
         {
             weapon.StateMachine.TransitionTo(weapon.StateMachine.HideState);
         }
-        else if (_slots[_currentSlotNumber] is AllSubject allSubject)
-        {
-            allSubject.StateMachine.TransitionTo(allSubject.StateMachine.HideState);
-        }
+
     }
 
     public void EndSwapSlot()
@@ -154,11 +151,7 @@ public class ObjectInHandsManager : MonoBehaviour
             var ItemCur = weapon.WeapData;
             OnSwitchWeapon?.Invoke(ItemCur);
         }
-        else if (_slots[_currentSlotNumber] is AllSubject allSubject)
-        {
-            allSubject.StateMachine.TransitionTo(allSubject.StateMachine.ShowState);
-            print("Значит не is Weapon");
-        }
+
         CanSwap = true;
     }
     public void OnDestroy()
