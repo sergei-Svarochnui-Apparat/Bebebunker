@@ -18,6 +18,12 @@ public class ValuablesSpawner : MonoBehaviour
     [Button]
     private void SpawnValuables()
     {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning("Игру сначала запусти");
+            return;
+        }
+        
         foreach (var valuable in _valuablesStorage)
         {
             if (valuable != null)
