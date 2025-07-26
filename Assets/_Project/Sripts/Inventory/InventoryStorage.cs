@@ -6,8 +6,6 @@ using UnityEngine.UI;
 
 public class InventoryStorage : MonoBehaviour
 {
-
-    public Camera _camera;
     public Subject[] subjects;
     private int _containerIndex;
     private const int _slotInvetory = 4;
@@ -29,7 +27,7 @@ public class InventoryStorage : MonoBehaviour
     private void Update()
     {
         RaycastHit hit;
-        if (Physics.Raycast(_camera.transform.position, _camera.transform.forward, out hit, maxDistance, layerMaskInv))
+        if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, maxDistance, layerMaskInv))
         {
             if(hit.collider.gameObject != null)
             {

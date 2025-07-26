@@ -4,7 +4,6 @@ public class TipsUiTrigger : MonoBehaviour
 {
     [SerializeField] private GameObject UiPanelObj;
     [SerializeField] private GameObject UiDotObj;
-    public Camera _camera;
     public LayerMask IntlayerMask;
     [SerializeField] private float MaxDistance;
     private void Start()
@@ -29,9 +28,8 @@ public class TipsUiTrigger : MonoBehaviour
     {
         
         RaycastHit hit;
-        if (Physics.Raycast(_camera.transform.position, _camera.transform.forward, out hit, MaxDistance, IntlayerMask)) 
+        if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, MaxDistance, IntlayerMask)) 
         {
-            Debug.DrawRay(_camera.transform.position, _camera.transform.forward, Color.red);
             UiPanelObj.SetActive(true);
             UiDotObj.SetActive(false);
         }
