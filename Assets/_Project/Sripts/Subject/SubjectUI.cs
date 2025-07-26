@@ -4,7 +4,6 @@ public class SubjectUI : MonoBehaviour
 {
     [SerializeField] private GameObject UiPanelObj;
     [SerializeField] private GameObject UiDotObj;
-    public Camera _camera;
     public LayerMask IntlayerMask;
     [SerializeField] private float MaxDistance;
     private void Start()
@@ -28,7 +27,7 @@ public class SubjectUI : MonoBehaviour
     {
 
         RaycastHit hit;
-        if (Physics.Raycast(_camera.transform.position, _camera.transform.forward, out hit, MaxDistance, IntlayerMask))
+        if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, MaxDistance, IntlayerMask))
         {
             if (hit.collider.gameObject.transform.parent.gameObject == this.gameObject)
             {
