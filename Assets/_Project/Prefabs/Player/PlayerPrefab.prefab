@@ -26,7 +26,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 7.98486, y: 3.26733, z: 3.2674}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.2748855, y: 0.2748855, z: 0.2748855}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3030904826826053160}
@@ -43,7 +43,6 @@ GameObject:
   - component: {fileID: 8392522235724938251}
   - component: {fileID: 6229284653153453544}
   - component: {fileID: 8761905636063801884}
-  - component: {fileID: 2434814180816080140}
   m_Layer: 0
   m_Name: Capsule
   m_TagString: Untagged
@@ -119,29 +118,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &2434814180816080140
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4291116690452929390}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6400483625123057510
 GameObject:
   m_ObjectHideFlags: 0
@@ -272,7 +248,7 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 10
+  m_Height: 9.65
   m_Radius: 2
   m_SlopeLimit: 45
   m_StepOffset: 1
@@ -321,11 +297,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca3f691520a750f469bab4ef3663674b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  walkSpeed: 20
-  runSpeed: 30
-  accelerationWalkSpeed: 150
-  accelerationRunSpeed: 300
-  jumpHeight: 5
+  walkSpeed: 5
+  runSpeed: 10
+  accelerationWalkSpeed: 50
+  accelerationRunSpeed: 100
+  jumpHeight: 2
   cameraNormalFOV: 70
   cameraSprintFOV: 75
   CameraFOVSmoothing: 2
@@ -335,9 +311,9 @@ MonoBehaviour:
   fpCamera: {fileID: 8437397121353963265}
   lookSensitivity: {x: 0.1, y: 0.1}
   pitchLimit: 85
-  currentPitch: 90
+  currentPitch: 2.1999948
   gravityScale: 10
-  verticalVelocity: 0
+  verticalVelocity: -10
 --- !u!114 &4974003947454710500
 MonoBehaviour:
   m_ObjectHideFlags: 0
