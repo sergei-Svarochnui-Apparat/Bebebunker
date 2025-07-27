@@ -1,3 +1,4 @@
+using System;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -78,7 +79,18 @@ namespace PlayerController
             MoveUpdate();
             LookUpdate();
             CameraUpdate();
+
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                verticalVelocity = 0;
+            }
         }
+
+        private void OnCollisionEnter(Collision other)
+        {
+            print(other.gameObject.name);
+        }
+        
 
         private void MoveUpdate()
         {
@@ -105,7 +117,12 @@ namespace PlayerController
             
             Vector3 fullVector = new Vector3(CurrentVelocity.x, verticalVelocity, CurrentVelocity.z);
             
-            _characterController.Move(fullVector * Time.deltaTime);
+            CollisionFlags flags = _characterController.Move(fullVector * Time.deltaTime);
+
+            if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0.1f)
+            {
+                verticalVelocity = 0;
+            }
             
             CurrentSpeed = CurrentVelocity.magnitude;
         }
