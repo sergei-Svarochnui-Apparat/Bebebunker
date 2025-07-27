@@ -7,7 +7,6 @@ public class ObjectInHandsAllSubject : MonoBehaviour
     [SerializeField] private InventoryStorage invStr;
     private GameObject currentSubjct;
 
-
     private int _currentSlotNumber = -1;
     private int _nextSlotNumber;
     private bool CanSwap = false;

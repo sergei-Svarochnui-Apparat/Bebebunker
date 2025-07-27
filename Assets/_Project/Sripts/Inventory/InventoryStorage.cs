@@ -20,16 +20,12 @@ public class InventoryStorage : MonoBehaviour
         subjects = new Subject[_slotInvetory];
         _containerIndex = 0;
     }
-    private void Start()
-    {
-        
-    }
     private void Update()
     {
         RaycastHit hit;
-        if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, maxDistance, layerMaskInv))
-        {
-            if(hit.collider.gameObject != null)
+        bool isHit = Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, maxDistance, layerMaskInv);
+        
+            if(hit.collider.gameObject != null && isHit)
             {
                 if (Input.GetKeyDown(KeyCode.E))
                 {
@@ -44,6 +40,5 @@ public class InventoryStorage : MonoBehaviour
                     }
                 }
             }
-        }
     }
 }

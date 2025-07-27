@@ -21,7 +21,6 @@ public class TipsUiTrigger : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             UiDotObj.SetActive(true);
-            //print("?");
         }
     }
     private void OnTriggerStay(Collider other)
@@ -42,7 +41,10 @@ public class TipsUiTrigger : MonoBehaviour
     }
     private void OnTriggerExit(Collider other)
     {
-        UiDotObj.SetActive(false);
-        UiPanelObj.SetActive(false);
+        if (other.CompareTag("Player"))
+        {
+            UiDotObj.SetActive(false);
+            UiPanelObj.SetActive(false);
+        }
     }
 }

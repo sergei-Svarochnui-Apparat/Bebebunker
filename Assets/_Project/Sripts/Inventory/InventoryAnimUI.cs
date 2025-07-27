@@ -11,7 +11,7 @@ public class InventoryAnimUI : MonoBehaviour
     private void Start()
     {
         IncrementCounIco = 0;
-        InventoryStorage.OnSubjAnim += InventoryIcon;
+        InventoryStrg.OnSubjAnim += InventoryIcon;
     }
 
     private void InventoryIcon(Subject subject)
@@ -31,6 +31,6 @@ public class InventoryAnimUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        InventoryStorage.OnSubjAnim -= InventoryIcon;
+        InventoryStrg.OnSubjAnim -= InventoryIcon;
     }
 }
