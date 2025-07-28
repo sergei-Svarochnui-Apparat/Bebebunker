@@ -35,7 +35,7 @@ public class ObjectInHandsManager : MonoBehaviour
         {
             _slots[_currentSlotNumber] = null;
         }
-        InventoryStorage.OnSubjAnim += SubjectSlot;
+        //InventoryStorage.OnSubjAnim += SubjectSlot;
     }
     public void SubjectSlot(Subject subject)
     {
@@ -156,6 +156,6 @@ public class ObjectInHandsManager : MonoBehaviour
     }
     public void OnDestroy()
     {
-        InventoryStorage.OnSubjAnim -= SubjectSlot;
+        //InventoryStorage.OnSubjAnim -= SubjectSlot;
     }
 }

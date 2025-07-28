@@ -6,11 +6,8 @@ public class ObjectInHandsAllSubject : MonoBehaviour
     public static event Action<Item> OnSwitchWeapon;
     [SerializeField] private InventoryStorage invStr;
     private GameObject currentSubjct;
-
     private int _currentSlotNumber = -1;
-    private int _nextSlotNumber;
-    private bool CanSwap = false;
-    private bool ActiveSlot = false;
+
 
     private void Awake()
     {

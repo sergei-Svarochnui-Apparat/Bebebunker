@@ -1,45 +1,59 @@
+using System;
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class InteractionManager : MonoBehaviour
 {
+    [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
-    [SerializeField] private float maxDistance;
-    [SerializeField] private InventoryStrg _inventory;
+    private AbstractInteractable _currentInteractable;
+    private Ray ray;
+    private RaycastHit hit;
+    [SerializeField] private Camera _camera;
 
-    private Interactable _currentInteractable;
-
-    private void Update()
+    private void Awake()
     {
-        RaycastHit hit;
-        bool isHit = Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, maxDistance, _layerMask);
-        if (isHit)
+        _camera = Camera.main;
+    }
+    public void Interact()
+    {
+        if (_currentInteractable != null)
         {
-            //print("Если");
-            Interactable newInteractable = hit.collider.GetComponent<Interactable>();
-
-            if (newInteractable != _currentInteractable)
-            {
-                if (_currentInteractable != null)
-                {
-                    _currentInteractable.HideUI();
-                }
-                _currentInteractable = newInteractable;
-                _currentInteractable.ShowUI();
-            }
-            if (Input.GetKeyDown(KeyCode.E) && _currentInteractable != null)
-            {
-                _currentInteractable.Interact(_inventory);
-                _currentInteractable = null;
-            }
+            _currentInteractable.OnInteract();
         }
-        else
+
+    }
+    public void CheckInteraction()
+    {
+        ray = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+
+        if (Physics.Raycast(ray, out hit, _maxDistance, _layerMask))
         {
-            if (_currentInteractable != null)
-            {
+            if (!hit.collider.TryGetComponent(out AbstractInteractable newInteractable)) return;
+            if (_currentInteractable == newInteractable) return;
+            if (_currentInteractable) 
                 _currentInteractable.HideUI();
-                _currentInteractable = null;
-            }
-            //print("иначе");
+
+            newInteractable.ShowUI();
+            _currentInteractable = newInteractable;
+        }
+        else if (_currentInteractable)
+        {
+            _currentInteractable.HideUI();
+            _currentInteractable = null;
+        }
+    }
+    void Start()
+    {
+        
+    }
+    void Update()
+    {
+        CheckInteraction();
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            Interact();
+
         }
     }
 }

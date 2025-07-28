@@ -11,11 +11,12 @@ public class InventoryAnimUI : MonoBehaviour
     private void Start()
     {
         IncrementCounIco = 0;
-        InventoryStrg.OnSubjAnim += InventoryIcon;
+        TestInteractable.OnSubjAnim += InventoryIcon;
     }
 
     private void InventoryIcon(Subject subject)
     {
+        if (IncrementCounIco == 4) return;
         Sequence sequence = DOTween.Sequence();
         Image img = gameObjects[IncrementCounIco].GetComponent<Image>();
         sequence.AppendCallback(() =>
@@ -31,6 +32,6 @@ public class InventoryAnimUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        InventoryStrg.OnSubjAnim -= InventoryIcon;
+        TestInteractable.OnSubjAnim -= InventoryIcon;
     }
 }
