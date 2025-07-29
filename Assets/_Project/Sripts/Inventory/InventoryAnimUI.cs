@@ -4,34 +4,36 @@ using UnityEngine.UI;
 
 public class InventoryAnimUI : MonoBehaviour
 {
-    public GameObject[] gameObjects;
-    [SerializeField] private float timesInv;
-    private int IncrementCounIco;
+    public GameObject[] _gameObjects;
+    [SerializeField] private float _timesInv;
+    private int _incrementCounIco;
 
     private void Start()
     {
-        IncrementCounIco = 0;
+        _incrementCounIco = 0;
         TestInteractable.OnSubjAnim += InventoryIcon;
+
     }
 
-    private void InventoryIcon(Subject subject)
+    private void InventoryIcon(Subject subject, GameObject t)
     {
-        if (IncrementCounIco == 4) return;
+        if (_incrementCounIco == _gameObjects.Length) return;
         Sequence sequence = DOTween.Sequence();
-        Image img = gameObjects[IncrementCounIco].GetComponent<Image>();
+        Image img = _gameObjects[_incrementCounIco].GetComponent<Image>();
         sequence.AppendCallback(() =>
         {
             img.sprite = subject.spriteSubj;
         });
-        sequence.Append(gameObjects[IncrementCounIco].transform.DOScaleX(1.2f, timesInv));
-        sequence.Join(gameObjects[IncrementCounIco].transform.DOScaleY(1.2f, timesInv));
-        sequence.Append(gameObjects[IncrementCounIco].transform.DOScaleX(1f, timesInv));
-        sequence.Join(gameObjects[IncrementCounIco].transform.DOScaleY(1f, timesInv));
-        IncrementCounIco++;
+        sequence.Append(_gameObjects[_incrementCounIco].transform.DOScaleX(1.2f, _timesInv));
+        sequence.Join(_gameObjects[_incrementCounIco].transform.DOScaleY(1.2f, _timesInv));
+        sequence.Append(_gameObjects[_incrementCounIco].transform.DOScaleX(1f, _timesInv));
+        sequence.Join(_gameObjects[_incrementCounIco].transform.DOScaleY(1f, _timesInv));
+        _incrementCounIco++;
     }
 
     private void OnDestroy()
     {
         TestInteractable.OnSubjAnim -= InventoryIcon;
+
     }
 }

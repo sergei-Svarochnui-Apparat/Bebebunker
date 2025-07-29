@@ -53,7 +53,6 @@ public class InteractionManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E))
         {
             Interact();
-
         }
     }
 }

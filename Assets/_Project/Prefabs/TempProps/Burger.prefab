@@ -130,7 +130,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Radius: 1
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &1528190525322129218
 MonoBehaviour:
@@ -579,7 +579,7 @@ Transform:
   m_GameObject: {fileID: 8012496143965831763}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 21.92, y: 0, z: -71.72}
+  m_LocalPosition: {x: 1, y: 3.7, z: 7.6}
   m_LocalScale: {x: 15, y: 15, z: 15}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -675,7 +675,6 @@ MonoBehaviour:
   _panelUI: {fileID: 500403706931359598}
   _dotUI: {fileID: 3903064704715536962}
   _subject: {fileID: 11400000, guid: c80829b140daa9e42a217e1979a6fe85, type: 2}
-  _checkBag: {fileID: 0}
 --- !u!1 &8813590207896574676
 GameObject:
   m_ObjectHideFlags: 0

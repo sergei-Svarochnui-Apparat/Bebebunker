@@ -6,19 +6,13 @@ public class TestInteractable : AbstractInteractable
     [SerializeField] private GameObject _panelUI;
     [SerializeField] private GameObject _dotUI;
     [SerializeField] private Subject _subject;
-    [SerializeField] private InventoryStorage _checkBag;
 
-    public static event Action<Subject> OnSubjAnim;
 
-    private void Awake()
-    {
-        _checkBag = FindFirstObjectByType<InventoryStorage>();
-    }
+    public static event Action<Subject, GameObject> OnSubjAnim;
+
     public override void OnInteract()
     {
-        if (_checkBag.subjects.Length == _checkBag._containerIndex) return;
-            OnSubjAnim?.Invoke(_subject);
-            Destroy(gameObject);
+        OnSubjAnim?.Invoke(_subject, this.gameObject);
     }
     public override void ShowUI() 
     {

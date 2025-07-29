@@ -12,8 +12,6 @@ GameObject:
   - component: {fileID: 7113460818987450524}
   - component: {fileID: 9222330243221898281}
   - component: {fileID: 2753992027762044307}
-  - component: {fileID: -3226232137479794468}
-  - component: {fileID: -6403388178975112852}
   m_Layer: 7
   m_Name: burger_001 (1)
   m_TagString: Untagged
@@ -111,38 +109,3 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 5661581962463971683, guid: 48608b3906ab8604abe1ee2aaa0e0efd, type: 3}
---- !u!114 &-3226232137479794468
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5194134718539986841}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7715c3b2408b0a45b8f990fbc200e3a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  subjectData: {fileID: 11400000, guid: c80829b140daa9e42a217e1979a6fe85, type: 2}
---- !u!95 &-6403388178975112852
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5194134718539986841}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 4046cd4413d4e8d4d9850eb10b8e1c20, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
