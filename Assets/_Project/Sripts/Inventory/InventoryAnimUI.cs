@@ -15,9 +15,8 @@ public class InventoryAnimUI : MonoBehaviour
 
     }
 
-    private void InventoryIcon(Subject subject, UnityEngine.GameObject t)
+    private void InventoryIcon(Subject subject)
     {
-        if (_incrementCounIco == _gameObjects.Length) return;
         Sequence sequence = DOTween.Sequence();
         Image img = _gameObjects[_incrementCounIco].GetComponent<Image>();
         sequence.AppendCallback(() =>

@@ -21,11 +21,9 @@ public class InventoryStorage : MonoBehaviour
     {
         TestInteractable.OnSubjAnim += AddItem;
     }
-    public void AddItem(Subject _subject, UnityEngine.GameObject thisObj)
+    public void AddItem(Subject _subject)
     {
-        if (subjects.Length == _containerIndex)return;
         subjects[_containerIndex] = _subject;
-        Destroy(thisObj.gameObject);
         _containerIndex++;
     }
 

@@ -8,11 +8,14 @@ public class TestInteractable : AbstractInteractable
     [SerializeField] private Subject _subject;
 
 
-    public static event Action<Subject, UnityEngine.GameObject> OnSubjAnim;
+    public static event Action<Subject> OnSubjAnim;
 
     public override void OnInteract()
     {
-        OnSubjAnim?.Invoke(_subject, this.gameObject);
+
+        OnSubjAnim?.Invoke(_subject);
+        Destroy(gameObject);
+        print("OnInteract");
     }
     public override void ShowUI() 
     {

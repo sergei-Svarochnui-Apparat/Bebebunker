@@ -6,25 +6,27 @@ public class ChestUI : MonoBehaviour
 {
     [SerializeField] private ChestScale LootBox;
     [SerializeField] private TestInteractable[] subjectPrefab;
+    private bool _canScalaSize = true;
 
-    private void Update()
+    public void DoChestOpen()
     {
-        if (Input.GetKeyDown(KeyCode.E))
-            DoChestOpen();
-    }
-
-    private void DoChestOpen()
-    {
-        if (LootBox != null && subjectPrefab != null)
+        if (_canScalaSize)
+        {            
+            _canScalaSize = false;
+            if (LootBox != null && subjectPrefab != null)
             StartCoroutine(ProcessOpenLootBox());
+
+        }
     }
 
     private IEnumerator ProcessOpenLootBox()
     {
+
         int subjectToSpawn = LootBox.countSubject;
         Vector3 subjectsSpawnPoint = LootBox.transform.position;
 
         yield return LootBox.Open();
+
 
         // Создаем и анимируем предметы
         for (int i = 0; i < subjectToSpawn; i++)
@@ -32,15 +34,17 @@ public class ChestUI : MonoBehaviour
             if (i != 0)
                 yield return new WaitForSeconds(0.1f);
 
-            TestInteractable subject = Instantiate(subjectPrefab[Random.Range(0,3)],subjectsSpawnPoint,
+            TestInteractable subject = Instantiate(subjectPrefab[Random.Range(0, 3)], subjectsSpawnPoint,
             Quaternion.Euler(0, Random.Range(0, 360), 0));
 
             Vector2 randomOffSet = Random.insideUnitCircle;
             Vector3 offset = new Vector3(randomOffSet.x, 0, randomOffSet.y);
             Vector3 jumpPosition = subjectsSpawnPoint + offset * 1.5f;
 
-            yield return subject.transform.DOJump(jumpPosition,2,1,0.7f).SetEase(Ease.OutBounce).WaitForCompletion();
+            yield return subject.transform.DOJump(jumpPosition, 2, 1, 0.7f).SetEase(Ease.OutBounce).WaitForCompletion();
+
         }
-        Debug.Log("Спавн предметов завершен");
+        Destroy(gameObject);
+        //Debug.Log("Спавн предметов завершен");
     }
 }
