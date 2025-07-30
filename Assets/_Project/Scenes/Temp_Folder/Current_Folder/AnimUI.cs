@@ -9,8 +9,8 @@ using Vector3 = UnityEngine.Vector3;
 public class AnimUI : MonoBehaviour
 {
     [Header("Настройки иконок")]
-    [SerializeField] private GameObject[] gameObjectIcon;
-    [SerializeField] private GameObject TestIcon;
+    [SerializeField] private UnityEngine.GameObject[] gameObjectIcon;
+    [SerializeField] private UnityEngine.GameObject TestIcon;
     [SerializeField] private float TimePosOrig;
     [SerializeField] private float TimeArise;
     [SerializeField] private TextMeshProUGUI textMeshProUGUI;
@@ -23,7 +23,7 @@ public class AnimUI : MonoBehaviour
     {
         //TestIcon.GetComponent<Sprite>();
         //ObjectInHandsManager.OnSwitchWeapon += IconAnim;
-        ObjectInHandsManager.OnSwitchWeapon += SpriteIconAnim;
+        //ObjectInHandsManager.OnSwitchWeapon += SpriteIconAnim;
     }
     public void SpriteIconAnim(Item ScrItem)
     {
@@ -53,7 +53,7 @@ public class AnimUI : MonoBehaviour
     private void OnDestroy()
     {
         //ObjectInHandsManager.OnSwitchWeapon -= IconAnim;
-        ObjectInHandsManager.OnSwitchWeapon -= SpriteIconAnim;
+       //ObjectInHandsManager.OnSwitchWeapon -= SpriteIconAnim;
     }
 }
 

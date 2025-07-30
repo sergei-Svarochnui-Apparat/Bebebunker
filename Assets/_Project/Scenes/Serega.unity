@@ -1007,7 +1007,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!65 &1716147444
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1124,10 +1124,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   LootBox: {fileID: 1716147448}
   subjectPrefab:
-  - {fileID: -9198918841788643323, guid: 057c177ddc2336a428341e42846db8b5, type: 3}
-  - {fileID: 5212206016092538225, guid: ad5c53723128415469823175ed34c203, type: 3}
-  - {fileID: 6273262064723427343, guid: 1ed1b4733bf923e458a64ee560ec26ee, type: 3}
-  - {fileID: 358744596201802822, guid: 5e3eb1ba2bb5160428535556d2b9977b, type: 3}
+  - {fileID: 4086800918358209096, guid: 80a53317d50a33a4d983c1849781e5bd, type: 3}
+  - {fileID: 4252067937953079457, guid: 7e534ac6c0c03fc43969b32c15ca9476, type: 3}
+  - {fileID: 2263022009829878273, guid: 5bf13724d039f9a41978d1939f7c76f4, type: 3}
+  - {fileID: 3050196562704633632, guid: 2ee1dc3c8532c6947b8a95d204475041, type: 3}
 --- !u!1001 &1793399027
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1489,41 +1489,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebfa8504c0259e540b54f662890f78fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shakeCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.5
-      value: 0.9983193
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  returnFactor: 0
-  returnEase: 4
 --- !u!1 &137942669687575096
 GameObject:
   m_ObjectHideFlags: 0
@@ -1727,12 +1692,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 825fbf14121526d45b50193aa519ff05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UiPanelObj: {fileID: 2700754760808213683}
-  UiDotObj: {fileID: 6265301778376607108}
-  IntlayerMask:
-    serializedVersion: 2
-    m_Bits: 64
-  MaxDistance: 9
 --- !u!4 &543321001900002763
 Transform:
   m_ObjectHideFlags: 0
@@ -2246,41 +2205,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebfa8504c0259e540b54f662890f78fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shakeCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.5
-      value: 0.9983193
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  returnFactor: 0
-  returnEase: 4
 --- !u!222 &1629150518051652081
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2419,21 +2343,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be4165ff35fbea04a8f7db38e7eb5291, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementSpeed: 2.5
-  sprintSpeed: 4
-  smoothMovementTime: 0.1
-  jumpHeight: 1.2
-  gravityForce: 6
-  groundedOffset: 1
-  sphereRadius: 0.35
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  boxSize: {x: 0.75, y: 0.2, z: 0.75}
-  isGrounded: 0
-  jumpSound:
-  - {fileID: 8300000, guid: 687394c10dbf4254a99a7c5d20351854, type: 3}
-  fallingSound: {fileID: 8300000, guid: 7e388075f9b168d4c999e14ac8afa882, type: 3}
 --- !u!1 &2116389959609183677
 GameObject:
   m_ObjectHideFlags: 0
@@ -2541,17 +2450,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00d45bf2030ce584ea94806902b28685, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  jumpPunch: {x: -5, y: 2, z: 1}
-  landPunch: {x: 3, y: 1, z: 0}
-  baseDuration: 0.5
-  durationVariance: 0.1
-  punchVariance: 0.226
-  overshootFactor: 1
-  shapeExponent: 1.59
-  punchSmoothTime: 0.05
-  bounceFactor: 0.081
-  bounceDurationFactor: 0.5
-  settleDurationFactor: 1
 --- !u!1 &2557012926254014667
 GameObject:
   m_ObjectHideFlags: 0
@@ -2913,14 +2811,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88e771aa1ba3c36419cc4d95b7667ef2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  jumpPunch: {x: -1, y: 1, z: 1}
-  landPunch: {x: 1, y: 0.3, z: 0}
-  baseDuration: 0.5
-  durationVariance: 0
-  punchVariance: 0.1
-  overshootFactor: 0.24
-  shapeExponent: 2.8
-  punchSmoothTime: 0.05
 --- !u!114 &2971501962880384614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3582,16 +3472,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77c9888065f7aa34db0515f7d2b7d49f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  swayAmount: 0.01
-  swaySlowdown: 10
-  moveSwayAmount: -0.04
-  moveDeadZone: 1
-  moveSwaySmoothTime: 0.25
-  positionSmoothTime: 0.2
-  swayRotAmount: 2
-  swayRotSlowdown: 5
-  moveRotLeanAmount: -5
-  rotationSmoothTime: 0.1
 --- !u!114 &4577951768243716990
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3860,7 +3740,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a581f3cdaca3d8348aae7225d0f1c4ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerCamera: {fileID: 916485764040657222}
 --- !u!114 &5170369978649338697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4247,39 +4126,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88d79bfc6d79d2f4cbf9b55b02d73478, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  objectInHand: {fileID: 0}
-  smoothTime: 0.1
-  yAmplitude: -0.015
-  xAmplitude: -0.012
-  frequency: 16
-  yRotationAmplitude: -0.2
-  sprintFrequency: 20
-  ySprintRotationAmplitude: 3
-  ySprintAmplitude: -0.02
-  xSprintAmplitude: -0.04
-  _zRotationAmplitude: 2
-  _zSprintRotationAmplitude: 5
-  _xRotationAmplitude: -0.5
-  _xSprintRotationAmplitude: 2
-  swayAmount: 0.03
-  swaySlowdown: 500
-  smooth: 0
-  swayRotAmount: 4
-  swayRotSlowdown: 20
-  smoothRot: 5
-  walkBobExponent: 0.2
-  sprintBobExponent: 0.1
-  footstepShakeX: -0.7
-  footstepShakeY: -0.7
-  footstepShakeZ: -0.7
-  footstepShakeDuration: 0.4
-  moveSwayAmount: -0.1
-  moveRotLeanAmount: 10
-  moveDeadZone: 0.01
-  smoothPos: 0.1
-  positionSmoothTime: 0.1
-  rotationSmoothTime: 0.1
-  moveSwaySmoothTime: 0.2
 --- !u!114 &6192621043831804828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4741,12 +4587,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 825fbf14121526d45b50193aa519ff05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UiPanelObj: {fileID: 4475754323880929142}
-  UiDotObj: {fileID: 7556991109683573709}
-  IntlayerMask:
-    serializedVersion: 2
-    m_Bits: 64
-  MaxDistance: 9
 --- !u!114 &7164205618022352325
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4776,25 +4616,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1899d6fbb057bfc489d15e46d4c77617, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  smoothTime: 0.1
-  strafeLeanAngle: 0.025
-  strafeLeanSmoothTime: 0.1
-  yAmplitude: 0.025
-  xAmplitude: 0.005
-  frequency: 16
-  yRotationAmplitude: 0.12
-  sprintFrequency: 20
-  ySprintRotationAmplitude: -0.2
-  ySprintAmplitude: -0.06
-  xSprintAmplitude: -0.02
-  footstepClip:
-  - {fileID: 8300000, guid: d12ddd162cd7b2648bdb328879f585d3, type: 3}
-  footstepShakeX: -0.1
-  footstepShakeY: -0.1
-  footstepShakeZ: -0.1
-  footstepShakeDuration: 0.2
-  weight: 0.3
-  stepShakesMultiplier: 0
 --- !u!114 &7216380254032610608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5471,11 +5292,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71466cf1ee8099f458b09844f5602785, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _inventory:
-  - {fileID: 7201923906704501688, guid: 3f8eb0be7a55ae742a2d332282840bcc, type: 3}
-  - {fileID: 7201923906704501688, guid: 7e9bafd741301a64d9cef1b93ca96f4e, type: 3}
-  - {fileID: 7201923906704501688, guid: 78f9c92df46706641ae21da5aa42924d, type: 3}
-  - {fileID: -6858605007767470245, guid: a64fba7058c0b9146afc0667047f998c, type: 3}
 --- !u!1 &9005239486321715933
 GameObject:
   m_ObjectHideFlags: 0

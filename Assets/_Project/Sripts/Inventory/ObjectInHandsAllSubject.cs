@@ -3,24 +3,12 @@ using UnityEngine;
 
 public class ObjectInHandsAllSubject : MonoBehaviour
 {
-    [SerializeField] private GameObject[] objectInHand;
+    [SerializeField] private UnityEngine.GameObject[] objectInHand;
     [SerializeField] private InventoryStorage invStr;
-    private GameObject _currentSubjct;
-    private GameObject _currentRamka;
+    private UnityEngine.GameObject _currentSubjct;
+    private UnityEngine.GameObject _currentRamka;
     private int _currentSlotNumber = -1;
 
-
-    private void Awake()
-    {
-
-    }
-    private void Start()
-    {
-    }
-    private void InitializeObjeñtInHands()
-    {
-
-    }
     private void ClickSomeOne(int CurrentSubj)
     {
         if (_currentSlotNumber == CurrentSubj)
@@ -43,11 +31,6 @@ public class ObjectInHandsAllSubject : MonoBehaviour
         _currentRamka.SetActive(true);
         _currentSlotNumber = CurrentSubj;
     }
-    private void Destroyl()
-    {
-
-    }
-
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Alpha1))

@@ -6,13 +6,13 @@ using Random = UnityEngine.Random;
 public class ValuablesSpawner : MonoBehaviour
 {
     [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private GameObject[] valuablesPrefabs;
+    [SerializeField] private UnityEngine.GameObject[] valuablesPrefabs;
 
-    private GameObject[] _valuablesStorage;
+    private UnityEngine.GameObject[] _valuablesStorage;
     
     private void Start()
     {
-        _valuablesStorage = new GameObject[spawnPoints.Length];
+        _valuablesStorage = new UnityEngine.GameObject[spawnPoints.Length];
     }
 
     [Button]

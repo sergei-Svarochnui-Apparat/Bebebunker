@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class InventoryAnimUI : MonoBehaviour
 {
-    public GameObject[] _gameObjects;
+    public UnityEngine.GameObject[] _gameObjects;
     [SerializeField] private float _timesInv;
     private int _incrementCounIco;
 
@@ -15,7 +15,7 @@ public class InventoryAnimUI : MonoBehaviour
 
     }
 
-    private void InventoryIcon(Subject subject, GameObject t)
+    private void InventoryIcon(Subject subject, UnityEngine.GameObject t)
     {
         if (_incrementCounIco == _gameObjects.Length) return;
         Sequence sequence = DOTween.Sequence();

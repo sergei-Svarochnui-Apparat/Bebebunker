@@ -3,12 +3,12 @@ using UnityEngine;
 
 public class TestInteractable : AbstractInteractable
 {
-    [SerializeField] private GameObject _panelUI;
-    [SerializeField] private GameObject _dotUI;
+    [SerializeField] private UnityEngine.GameObject _panelUI;
+    [SerializeField] private UnityEngine.GameObject _dotUI;
     [SerializeField] private Subject _subject;
 
 
-    public static event Action<Subject, GameObject> OnSubjAnim;
+    public static event Action<Subject, UnityEngine.GameObject> OnSubjAnim;
 
     public override void OnInteract()
     {

@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class TipsUIObj : MonoBehaviour
 {
-    [SerializeField] private GameObject _panelObj;
-    [SerializeField] private GameObject _dotObj;
+    [SerializeField] private UnityEngine.GameObject _panelObj;
+    [SerializeField] private UnityEngine.GameObject _dotObj;
 
     private void Start()
     {

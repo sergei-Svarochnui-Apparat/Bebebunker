@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ChestSubject : MonoBehaviour
+public class GameObject : MonoBehaviour
 {
 
     void Pickup()

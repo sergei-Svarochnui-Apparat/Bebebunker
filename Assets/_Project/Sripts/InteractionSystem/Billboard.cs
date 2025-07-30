@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Billboard : MonoBehaviour
 {
-    [SerializeField] private GameObject RotateObj;
+    [SerializeField] private UnityEngine.GameObject RotateObj;
     private void Start()
     {
         
