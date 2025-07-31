@@ -27,4 +27,5 @@ public class TestInteractable : AbstractInteractable
         _panelUI.SetActive(false);
         _dotUI.SetActive(true);
     }
+
 }

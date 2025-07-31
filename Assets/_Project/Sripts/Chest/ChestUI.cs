@@ -42,7 +42,6 @@ public class ChestUI : MonoBehaviour
             Vector3 jumpPosition = subjectsSpawnPoint + offset * 1.5f;
 
             yield return subject.transform.DOJump(jumpPosition, 2, 1, 0.7f).SetEase(Ease.OutBounce).WaitForCompletion();
-
         }
         Destroy(gameObject);
         //Debug.Log("Спавн предметов завершен");

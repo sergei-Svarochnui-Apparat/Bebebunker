@@ -21,4 +21,5 @@ public class ChestInteractable : AbstractInteractable
         _panelUI.SetActive(false);
         _dotUI.SetActive(true);
     }
+
 }
