@@ -6,13 +6,14 @@ using Random = UnityEngine.Random;
 public class ValuablesSpawner : MonoBehaviour
 {
     [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private GameObject[] valuablesPrefabs;
+    [SerializeField] private UnityEngine.GameObject[] valuablesPrefabs;
 
-    private GameObject[] _valuablesStorage;
+    private UnityEngine.GameObject[] _valuablesStorage;
     
     private void Start()
     {
-        _valuablesStorage = new GameObject[spawnPoints.Length];
+        TimeOfYear.StartDay += SpawnValuables;
+        _valuablesStorage = new UnityEngine.GameObject[spawnPoints.Length];
     }
 
     [Button]
@@ -36,5 +37,9 @@ public class ValuablesSpawner : MonoBehaviour
         {
             _valuablesStorage[i] = Instantiate(valuablesPrefabs[Random.Range(0, valuablesPrefabs.Length)], spawnPoints[i].position, Quaternion.identity);
         }
+    }
+    private void OnDestroy()
+    {
+        TimeOfYear.StartDay -= SpawnValuables;
     }
 }
