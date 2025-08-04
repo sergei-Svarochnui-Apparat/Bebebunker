@@ -25,7 +25,8 @@ public class TimeOfYear : MonoBehaviour
     {   
         _sequence.Kill();
         _sequence = DOTween.Sequence();
-        
+
+        _sequence.Append(_MoonOrSun.transform.DORotate(_startPosition, 0));
         _sequence.Append(_MoonOrSun.transform.DORotate(_endPosition, _timeSun));
         _sequence.Join(_MoonOrSun.DOColor(_colorDay, 0f));
 
