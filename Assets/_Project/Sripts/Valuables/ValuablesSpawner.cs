@@ -12,7 +12,7 @@ public class ValuablesSpawner : MonoBehaviour
     
     private void Start()
     {
-        TimeOfYear.StartDay += SpawnValuables;
+        BedInteractable.StartDay += SpawnValuables;
         _valuablesStorage = new UnityEngine.GameObject[spawnPoints.Length];
     }
 
@@ -40,6 +40,6 @@ public class ValuablesSpawner : MonoBehaviour
     }
     private void OnDestroy()
     {
-        TimeOfYear.StartDay -= SpawnValuables;
+        BedInteractable.StartDay -= SpawnValuables;
     }
 }

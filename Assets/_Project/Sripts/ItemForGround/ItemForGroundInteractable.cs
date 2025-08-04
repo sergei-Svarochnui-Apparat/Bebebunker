@@ -1,12 +1,11 @@
 using System;
 using UnityEngine;
 
-public class TestInteractable : AbstractInteractable
+public class ItemForGroundInteractable : AbstractInteractable
 {
     [SerializeField] private UnityEngine.GameObject _panelUI;
     [SerializeField] private UnityEngine.GameObject _dotUI;
     [SerializeField] private Subject _subject;
-
 
     public static event Action<Subject> OnSubjAnim;
 
