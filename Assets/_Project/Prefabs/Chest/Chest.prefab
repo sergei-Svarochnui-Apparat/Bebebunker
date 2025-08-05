@@ -498,7 +498,7 @@ GameObject:
   - component: {fileID: 3120898330490883707}
   m_Layer: 8
   m_Name: Chest
-  m_TagString: Untagged
+  m_TagString: Chest
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -622,11 +622,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   LootBox: {fileID: 3120898330490883707}
   subjectPrefab:
-  - {fileID: 4086800918358209096, guid: 80a53317d50a33a4d983c1849781e5bd, type: 3}
-  - {fileID: 4252067937953079457, guid: 7e534ac6c0c03fc43969b32c15ca9476, type: 3}
-  - {fileID: 2263022009829878273, guid: 5bf13724d039f9a41978d1939f7c76f4, type: 3}
-  - {fileID: 3050196562704633632, guid: 2ee1dc3c8532c6947b8a95d204475041, type: 3}
-  _timeToDestroy: 2
+  - {fileID: 2345900736636395136, guid: 276aeeab4dbbbd0449290ed912c8a435, type: 3}
+  - {fileID: 110181001201907193, guid: 76aeddc168f9c8e44b09d672fb60567b, type: 3}
+  - {fileID: 8597026830515969377, guid: 520e08410d43a47409441c6f3f443968, type: 3}
+  - {fileID: 1546050208089446124, guid: 27023cb41ae2eac498b022e335307b75, type: 3}
 --- !u!114 &3120898330490883707
 MonoBehaviour:
   m_ObjectHideFlags: 0

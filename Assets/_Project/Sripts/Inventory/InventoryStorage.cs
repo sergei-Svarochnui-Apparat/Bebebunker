@@ -9,9 +9,7 @@ public class InventoryStorage : MonoBehaviour
     public Subject[] subjects;
     public int _containerIndex;
     private const int _slotInvetory = 4;
-    bool _hasInventory;
 
-    public static event Action<Subject> OnSubjAnim;
     private void Awake()
     {
         subjects = new Subject[_slotInvetory];
@@ -19,7 +17,8 @@ public class InventoryStorage : MonoBehaviour
     }
     private void Start()
     {
-        TestInteractable.OnSubjAnim += AddItem;
+        ItemForGroundInteractable.OnSubjAnim += AddItem;
+        ObjectForChestInteractable.OnSubjAnim += AddItem;
     }
     public void AddItem(Subject _subject)
     {
@@ -29,6 +28,7 @@ public class InventoryStorage : MonoBehaviour
 
     private void OnDestroy()
     {
-        TestInteractable.OnSubjAnim -= AddItem;
+        ItemForGroundInteractable.OnSubjAnim -= AddItem;
+        ObjectForChestInteractable.OnSubjAnim -= AddItem;
     }
 }

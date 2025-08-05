@@ -7,6 +7,7 @@ public class ChestInteractable : AbstractInteractable
     [SerializeField] private UnityEngine.GameObject _dotUI;
     [SerializeField] private ChestUI chestUI;
 
+
     public override void OnInteract()
     {
         chestUI.DoChestOpen();

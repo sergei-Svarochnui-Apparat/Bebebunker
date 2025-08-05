@@ -5,7 +5,7 @@ using UnityEngine;
 public class ChestUI : MonoBehaviour
 {
     [SerializeField] private ChestScale LootBox;
-    [SerializeField] private TestInteractable[] subjectPrefab;
+    [SerializeField] private ObjectForChestInteractable[] subjectPrefab;
     private bool _canScalaSize = true;
 
     public void DoChestOpen()
@@ -34,7 +34,7 @@ public class ChestUI : MonoBehaviour
             if (i != 0)
                 yield return new WaitForSeconds(0.1f);
 
-            TestInteractable subject = Instantiate(subjectPrefab[Random.Range(0, 3)], subjectsSpawnPoint,
+            ObjectForChestInteractable subject = Instantiate(subjectPrefab[Random.Range(0, 3)], subjectsSpawnPoint,
             Quaternion.Euler(0, Random.Range(0, 360), 0));
 
             Vector2 randomOffSet = Random.insideUnitCircle;
