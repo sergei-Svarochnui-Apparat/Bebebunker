@@ -19,9 +19,9 @@ public class InteractionManager : MonoBehaviour
     public void Interact()
     {
         if (_currentInteractable == null) return;
+        if (_check.subjects.Length == _check._containerIndex && !(_currentInteractable is UsefullObjectInteractable)) return;
         
         _currentInteractable.OnInteract();
-        
     }
     public void CheckInteraction()
     {

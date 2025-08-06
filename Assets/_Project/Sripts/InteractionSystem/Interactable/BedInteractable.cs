@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class BedInteractable : AbstractInteractable
+public class BedInteractable : UsefullObjectInteractable
 {
 
     [SerializeField] private GameObject _panelUI;
