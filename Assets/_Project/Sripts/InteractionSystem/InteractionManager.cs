@@ -46,8 +46,8 @@ public class InteractionManager : MonoBehaviour
 
         else if (Physics.Raycast(ray, out hit, _maxDistance, _layerMask[1]))
         {
-            if (!hit.collider.TryGetComponent(out AbstractInteractable _newInteractable)) return; //Если объект имеет коллайдер и пытается получить компонент AbstractInteractable и его нет на объекте return!
-            if (_currentInteractable == _newInteractable) return; //
+            if (!hit.collider.TryGetComponent(out AbstractInteractable _newInteractable)) return; 
+            if (_currentInteractable == _newInteractable) return; 
             if (_currentInteractable)
                 _currentInteractable.HideUI();
 
