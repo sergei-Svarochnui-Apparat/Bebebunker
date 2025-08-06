@@ -9,9 +9,13 @@ public class ItemForGroundInteractable : AbstractInteractable
 
     public static event Action<Subject> OnSubjAnim;
 
+    public void Start()
+    {
+        TimeOfYear.StartDay += DestroyObjectWhenStartNewDay;
+    }
+
     public override void OnInteract()
     {
-
         OnSubjAnim?.Invoke(_subject);
         Destroy(gameObject);
         print("OnInteract");
@@ -27,4 +31,13 @@ public class ItemForGroundInteractable : AbstractInteractable
         _dotUI.SetActive(true);
     }
 
+    private void DestroyObjectWhenStartNewDay()
+    {
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        TimeOfYear.StartDay -= DestroyObjectWhenStartNewDay;
+    }
 }

@@ -15,10 +15,11 @@ public class TimeOfYear : MonoBehaviour
     private Color _colorDay = new Color(0.255f, 0.244f, 0.214f);
 
     public Sequence _sequence;
+    public static Action StartDay;
 
     private void Start()
     {
-        BedInteractable.StartDay += MoonOrSun;
+        StartDay += MoonOrSun;
     }
 
     private void MoonOrSun()
@@ -43,6 +44,6 @@ public class TimeOfYear : MonoBehaviour
     }
     private void OnDestroy()
     {
-        BedInteractable.StartDay -= MoonOrSun;
+        StartDay -= MoonOrSun;
     }
 }
