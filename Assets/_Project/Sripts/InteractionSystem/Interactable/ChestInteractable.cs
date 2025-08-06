@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class ChestInteractable : AbstractInteractable
+public class ChestInteractable : UsefullObjectInteractable
 {
     [SerializeField] private UnityEngine.GameObject _panelUI;
     [SerializeField] private UnityEngine.GameObject _dotUI;

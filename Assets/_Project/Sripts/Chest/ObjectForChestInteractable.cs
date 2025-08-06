@@ -11,7 +11,7 @@ public class ObjectForChestInteractable : AbstractInteractable
     public static event Action<Subject> OnSubjAnim;
     private void Start()
     {
-        BedInteractable.StartDay += DestroyObject;
+
     }
     public override void OnInteract()
     {
@@ -35,6 +35,6 @@ public class ObjectForChestInteractable : AbstractInteractable
     }
     private void OnDestroy()
     {
-        BedInteractable.StartDay -= DestroyObject;
+
     }
 }

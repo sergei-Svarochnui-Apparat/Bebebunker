@@ -1,18 +1,15 @@
 using System;
 using UnityEngine;
 
-public class BedInteractable : AbstractInteractable
+public class BedInteractable : UsefullObjectInteractable
 {
-
     [SerializeField] private GameObject _panelUI;
     [SerializeField] private GameObject _dotUI;
-
-    public static event Action StartDay;
 
     public override void OnInteract()
     {
         print("work?");
-        StartDay?.Invoke();
+        TimeOfYear.StartDay.Invoke();
     }
     public override void ShowUI()
     {
