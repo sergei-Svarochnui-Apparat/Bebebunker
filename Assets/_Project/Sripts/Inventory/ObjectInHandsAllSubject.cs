@@ -29,7 +29,7 @@ public class ObjectInHandsAllSubject : MonoBehaviour
         _currentSubjct = Instantiate(invStr.subjects[CurrentSubj].prefab.gameObject, transform, false);
         _currentRamka = objectInHand[CurrentSubj];
         _currentRamka.SetActive(true);
-        _currentSlotNumber = CurrentSubj; 
+        _currentSlotNumber = CurrentSubj;
     }
     private void Update()
     {
