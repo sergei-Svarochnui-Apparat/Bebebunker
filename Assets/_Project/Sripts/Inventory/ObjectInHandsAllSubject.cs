@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class ObjectInHandsAllSubject : MonoBehaviour
 {
-    [SerializeField] private UnityEngine.GameObject[] objectInHand;
+    [SerializeField] private UnityEngine.GameObject[] _framework;
     [SerializeField] private InventoryStorage invStr;
     private UnityEngine.GameObject _currentSubjct;
     private UnityEngine.GameObject _currentRamka;
@@ -27,7 +27,7 @@ public class ObjectInHandsAllSubject : MonoBehaviour
             _currentRamka.SetActive(false);
         }
         _currentSubjct = Instantiate(invStr.subjects[CurrentSubj].prefab.gameObject, transform, false);
-        _currentRamka = objectInHand[CurrentSubj];
+        _currentRamka = _framework[CurrentSubj];
         _currentRamka.SetActive(true);
         _currentSlotNumber = CurrentSubj;
     }

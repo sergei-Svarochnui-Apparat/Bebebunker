@@ -38,6 +38,7 @@ public class ChestUI : MonoBehaviour
             Quaternion.Euler(0, Random.Range(0, 360), 0));
 
             Vector2 randomOffSet = Random.insideUnitCircle;
+            print(randomOffSet);
             Vector3 offset = new Vector3(randomOffSet.x, 0, randomOffSet.y);
             Vector3 jumpPosition = subjectsSpawnPoint + offset * 1.5f;
 
