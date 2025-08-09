@@ -24,8 +24,9 @@ public class TimeOfYear : MonoBehaviour
     }
 
     private void MoonOrSun()
-    {   
-        _sequence.Kill();
+    {
+        if (_sequence != null)
+            _sequence.Kill();
         _sequence = DOTween.Sequence();
         Image image = _blackScreen.GetComponent<Image>();
         _sequence.Append(image.DOFade(1f, 4f));
