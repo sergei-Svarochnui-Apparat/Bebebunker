@@ -493,10 +493,10 @@ GameObject:
   - component: {fileID: 7507246192158359956}
   - component: {fileID: 2484346160663670116}
   - component: {fileID: 3822530655078264884}
-  - component: {fileID: 4408880218973071999}
+  - component: {fileID: 1831494968864231317}
   - component: {fileID: 8836735234420475408}
   - component: {fileID: 3120898330490883707}
-  m_Layer: 8
+  m_Layer: 6
   m_Name: Chest
   m_TagString: Chest
   m_Icon: {fileID: 0}
@@ -593,7 +593,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &4408880218973071999
+--- !u!114 &1831494968864231317
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -622,10 +622,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   LootBox: {fileID: 3120898330490883707}
   subjectPrefab:
-  - {fileID: 2345900736636395136, guid: 276aeeab4dbbbd0449290ed912c8a435, type: 3}
-  - {fileID: 110181001201907193, guid: 76aeddc168f9c8e44b09d672fb60567b, type: 3}
-  - {fileID: 8597026830515969377, guid: 520e08410d43a47409441c6f3f443968, type: 3}
-  - {fileID: 1546050208089446124, guid: 27023cb41ae2eac498b022e335307b75, type: 3}
+  - {fileID: 436077114900597934, guid: 5a5e3dd100e085b4f82448ca538a818b, type: 3}
+  - {fileID: 3182325440673835072, guid: 9361f55cafd569b41855e867046af15b, type: 3}
+  - {fileID: 6808595999746869677, guid: 8686d3372195e884aad58f56b677ded2, type: 3}
+  - {fileID: 8098041749558116743, guid: d933ae90b1bd72f4691bc3fe753aff01, type: 3}
 --- !u!114 &3120898330490883707
 MonoBehaviour:
   m_ObjectHideFlags: 0

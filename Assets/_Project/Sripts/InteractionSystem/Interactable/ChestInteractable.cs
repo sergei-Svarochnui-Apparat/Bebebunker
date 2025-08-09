@@ -1,18 +1,16 @@
 using System;
 using UnityEngine;
 
-public class BedInteractable : AbstractInteractable
+public class ChestInteractable : UsefullObjectInteractable
 {
+    [SerializeField] private UnityEngine.GameObject _panelUI;
+    [SerializeField] private UnityEngine.GameObject _dotUI;
+    [SerializeField] private ChestUI chestUI;
 
-    [SerializeField] private GameObject _panelUI;
-    [SerializeField] private GameObject _dotUI;
-
-    public static event Action StartDay;
 
     public override void OnInteract()
     {
-        print("work?");
-        StartDay?.Invoke();
+        chestUI.DoChestOpen();
     }
     public override void ShowUI()
     {
