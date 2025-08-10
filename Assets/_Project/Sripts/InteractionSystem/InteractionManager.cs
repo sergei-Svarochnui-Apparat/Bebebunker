@@ -9,7 +9,7 @@ public class InteractionManager : MonoBehaviour
     [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
     [SerializeField] private Camera _camera;
-    [SerializeField] private InventoryStorage _check;
+    [SerializeField] private Inventory _inventory;
     
     private AbstractInteractable _currentInteractable;
     private Ray ray;
@@ -32,7 +32,7 @@ public class InteractionManager : MonoBehaviour
     public void Interact()
     {
         if (_currentInteractable == null) return;
-        if (_check.subjects.Length == _check._containerIndex && !(_currentInteractable is UsefullObjectInteractable)) return;
+        if (_inventory.IsFull && _currentInteractable is ItemForGroundInteractable) return;
         
         _currentInteractable.OnInteract();
     }
@@ -56,6 +56,9 @@ public class InteractionManager : MonoBehaviour
             _currentInteractable = null;
         }
     }
+    
+    
+    
     void Update()
     {
         _interactionStateMachine.Execute();

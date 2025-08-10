@@ -8,5 +8,5 @@ public class Subject : ScriptableObject
 
     public string NameSubj;
     public int CurrentSubj;
-    public UnityEngine.GameObject prefab;
+    public GameObject prefab;
 }

@@ -21,6 +21,7 @@ public class CheckInteractionState : IInteractionState
         {
             _interactionStateMachine.IManager.Interact();
         }
+        
     }
 
     public void Exit()

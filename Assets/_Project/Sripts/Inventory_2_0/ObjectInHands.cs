@@ -1,0 +1,60 @@
+using UnityEngine;
+
+public class ObjectInHands : MonoBehaviour
+{
+    [SerializeField] private Inventory inventory;
+    [SerializeField] private Transform handAnchor;
+    [SerializeField] private GameObject[] frames;
+    
+    public int CurrentIndex { get; private set; } = -1;
+    public Subject CurrentSubject { get; private set; }
+    public GameObject CurrentItemGO { get; private set; }
+    
+    public void SelectSlot(int index)
+    {
+        if (index < 0 || index >= inventory.Capacity) return;
+
+        if (CurrentIndex == index)
+        {
+            DeselectSlot();
+            
+            return;
+        }
+        
+        var item = inventory.Get(index);
+        DeselectSlot();
+        
+        if (item == null) return;
+
+        if (item.prefab)
+        {
+            CurrentItemGO = CurrentItemGO = Object.Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
+        }
+
+        CurrentSubject = item;
+        CurrentIndex = index;
+
+        UpdateFrames();
+    }
+
+    public void DeselectSlot()
+    {
+        if (CurrentItemGO) Destroy(CurrentItemGO);
+        CurrentItemGO = null;
+        CurrentSubject = null;
+        CurrentIndex = -1;
+
+        UpdateFrames();
+    }
+    
+    private void UpdateFrames()
+    {
+        if (frames == null) return;
+        
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (!frames[i]) continue;
+            frames[i].SetActive(i == CurrentIndex && CurrentIndex >= 0);
+        }
+    }
+}

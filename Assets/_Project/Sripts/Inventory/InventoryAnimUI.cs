@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class InventoryAnimUI : MonoBehaviour
 {
-    public UnityEngine.GameObject[] _gameObjects;
+    public GameObject[] _gameObjects;
     [SerializeField] private float _timesInv;
     private int _incrementCounIco;
 
