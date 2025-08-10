@@ -1,5 +1,4 @@
 using DG.Tweening;
-using Microsoft.Unity.VisualStudio.Editor;
 using System.Numerics;
 using TMPro;
 using UnityEngine;
@@ -8,7 +7,7 @@ using Vector3 = UnityEngine.Vector3;
 
 public class AnimUI : MonoBehaviour
 {
-    [Header("Настройки иконок")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё РёРєРѕРЅРѕРє")]
     [SerializeField] private UnityEngine.GameObject[] gameObjectIcon;
     [SerializeField] private UnityEngine.GameObject TestIcon;
     [SerializeField] private float TimePosOrig;

@@ -4,18 +4,31 @@ using UnityEngine;
 
 public class InteractionManager : MonoBehaviour
 {
+    public InteractionStateMachine InteractionStateMachine => _interactionStateMachine;
+    
     [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
+    [SerializeField] private Camera _camera;
+    [SerializeField] private InventoryStorage _check;
+    
     private AbstractInteractable _currentInteractable;
     private Ray ray;
     private RaycastHit hit;
-    [SerializeField] private Camera _camera;
-    [SerializeField] private InventoryStorage _check;
-
+    
+    private InteractionStateMachine _interactionStateMachine;
+    
     private void Awake()
     {
         _camera = Camera.main;
+        _interactionStateMachine = new InteractionStateMachine();
+        
     }
+
+    private void Start()
+    {
+        _interactionStateMachine.Initialize(this ,_interactionStateMachine.CheckInteractionState);
+    }
+
     public void Interact()
     {
         if (_currentInteractable == null) return;
@@ -45,11 +58,6 @@ public class InteractionManager : MonoBehaviour
     }
     void Update()
     {
-        //print(_currentInteractable);
-        CheckInteraction();
-        if (Input.GetKeyDown(KeyCode.E))
-        {
-            Interact();
-        }
+        _interactionStateMachine.Execute();
     }
 }
