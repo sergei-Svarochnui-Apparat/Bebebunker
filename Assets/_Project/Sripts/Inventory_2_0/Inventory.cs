@@ -5,6 +5,8 @@ public class Inventory : MonoBehaviour
 {
     public int Count => count;
     public int Capacity => capacity;
+    public ObjectInHands ObjInHands => objectInHands;
+    public static Action<Subject> OnSubjAnim;
     
     [SerializeField, Min(1)] private int capacity = 4;
     [SerializeField] private Subject[] slots;
@@ -20,7 +22,7 @@ public class Inventory : MonoBehaviour
 
     private void Start()
     {
-        ItemForGroundInteractable.OnSubjAnim += OnPickup;
+        OnSubjAnim += OnPickup;
     }
     
     private void OnPickup(Subject s)
@@ -31,7 +33,7 @@ public class Inventory : MonoBehaviour
             {
                 slots[i] = s;
                 count++;
-                Debug.Log($"[Inventory] + {s.NameSubj}  {count}/{Capacity}");
+                //Debug.Log($"[Inventory] + {s.NameSubj}  {count}/{Capacity}");
                 break;
             }
         }
@@ -41,7 +43,7 @@ public class Inventory : MonoBehaviour
 
     private void OnDestroy()
     {
-        ItemForGroundInteractable.OnSubjAnim -= OnPickup;
+        OnSubjAnim -= OnPickup;
     }
 
     private void Update()

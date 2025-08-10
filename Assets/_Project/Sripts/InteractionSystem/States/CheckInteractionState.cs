@@ -21,7 +21,8 @@ public class CheckInteractionState : IInteractionState
         {
             _interactionStateMachine.IManager.Interact();
         }
-        
+        if (_interactionStateMachine.IManager.InventoryManager.ObjInHands.CurrentSubject)
+            Debug.Log(_interactionStateMachine.IManager.InventoryManager.ObjInHands.CurrentSubject.NameSubj);
     }
 
     public void Exit()

@@ -5,6 +5,7 @@ using UnityEngine;
 public class InteractionManager : MonoBehaviour
 {
     public InteractionStateMachine InteractionStateMachine => _interactionStateMachine;
+    public Inventory InventoryManager => _inventory;
     
     [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
@@ -44,19 +45,23 @@ public class InteractionManager : MonoBehaviour
         {
             if (!hit.collider.TryGetComponent(out AbstractInteractable newInteractable)) return;
             if (_currentInteractable == newInteractable) return;
-            if (_currentInteractable) 
-            _currentInteractable.HideUI();
+            if (_currentInteractable)
+                HideUI();
 
             newInteractable.ShowUI();
             _currentInteractable = newInteractable;
         }
         else if (_currentInteractable)
         {
-            _currentInteractable.HideUI();
+            HideUI();
             _currentInteractable = null;
         }
     }
-    
+
+    public void HideUI()
+    {
+        _currentInteractable?.HideUI();
+    }
     
     
     void Update()

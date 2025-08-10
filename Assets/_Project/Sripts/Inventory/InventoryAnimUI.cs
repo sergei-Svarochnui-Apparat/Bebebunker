@@ -11,7 +11,7 @@ public class InventoryAnimUI : MonoBehaviour
     private void Start()
     {
         _incrementCounIco = 0;
-        ItemForGroundInteractable.OnSubjAnim += InventoryIcon;
+        Inventory.OnSubjAnim += InventoryIcon;
         ObjectForChestInteractable.OnSubjAnim += InventoryIcon;
     }
 
@@ -32,7 +32,7 @@ public class InventoryAnimUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        ItemForGroundInteractable.OnSubjAnim -= InventoryIcon;
+        Inventory.OnSubjAnim -= InventoryIcon;
         ObjectForChestInteractable.OnSubjAnim -= InventoryIcon;
     }
 }

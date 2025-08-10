@@ -4,6 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Subject",menuName = "ScriptableSubject")]
 public class Subject : ScriptableObject
 {
+    public bool canPlace = false;
     public Sprite spriteSubj;
 
     public string NameSubj;

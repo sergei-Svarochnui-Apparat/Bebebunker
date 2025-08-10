@@ -7,6 +7,7 @@ public class FindBuildPlaceState : IInteractionState
     public FindBuildPlaceState(InteractionStateMachine stateMachine)
     {
         _interactionStateMachine = stateMachine;
+        Debug.Log("FindBuildPlaceState");
     }
     
     public void Enter()

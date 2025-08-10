@@ -5,6 +5,7 @@ public class ObjectInHands : MonoBehaviour
     [SerializeField] private Inventory inventory;
     [SerializeField] private Transform handAnchor;
     [SerializeField] private GameObject[] frames;
+    [SerializeField] private InteractionManager interactionManager;
     
     public int CurrentIndex { get; private set; } = -1;
     public Subject CurrentSubject { get; private set; }
@@ -28,12 +29,18 @@ public class ObjectInHands : MonoBehaviour
 
         if (item.prefab)
         {
-            CurrentItemGO = CurrentItemGO = Object.Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
+            CurrentItemGO = Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
         }
 
         CurrentSubject = item;
         CurrentIndex = index;
 
+        if (CurrentSubject.canPlace)
+        {
+            interactionManager.InteractionStateMachine.TransitionTo(interactionManager.InteractionStateMachine.FindBuildPlaceState);
+            interactionManager.HideUI();
+        }
+        
         UpdateFrames();
     }
 
@@ -44,6 +51,7 @@ public class ObjectInHands : MonoBehaviour
         CurrentSubject = null;
         CurrentIndex = -1;
 
+        interactionManager.InteractionStateMachine.TransitionTo(interactionManager.InteractionStateMachine.CheckInteractionState);
         UpdateFrames();
     }
     
