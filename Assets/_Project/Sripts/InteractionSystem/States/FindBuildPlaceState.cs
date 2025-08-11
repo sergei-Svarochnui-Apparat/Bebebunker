@@ -30,6 +30,6 @@ public class FindBuildPlaceState : IInteractionState
 
     public void Exit()
     {
-
+        _interactionStateMachine.IManager.DestroyBuilding();
     }
 }

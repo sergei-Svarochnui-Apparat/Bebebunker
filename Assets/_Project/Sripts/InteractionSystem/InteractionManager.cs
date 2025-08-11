@@ -52,6 +52,12 @@ public class InteractionManager : MonoBehaviour
     {
         _currentBuilding.transform.position = pos;
     }
+
+    public void DestroyBuilding()
+    {
+        Destroy(_currentBuilding);
+        _currentBuilding = null;
+    }
     
     
     
