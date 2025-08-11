@@ -25,7 +25,14 @@ public class FindBuildPlaceState : IInteractionState
         if (Physics.Raycast(ray, out hit, _interactionStateMachine.IManager.MaxDistanceToBuild, _interactionStateMachine.IManager.BuildingLayer))
         {
             _interactionStateMachine.IManager.MoveBuildingToPosition(hit.point);
+            Debug.Log("true");
         }
+        else if (Physics.Raycast(ray, out hit, 15f, _interactionStateMachine.IManager.AnotherPlace))
+        {
+            _interactionStateMachine.IManager.MoveBuildingToPosition(hit.point);
+            Debug.Log("false");
+        }
+        
     }
 
     public void Exit()

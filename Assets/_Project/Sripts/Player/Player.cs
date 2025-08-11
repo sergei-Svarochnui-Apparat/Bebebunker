@@ -23,7 +23,6 @@ namespace PlayerController
         private void OnSprint(InputValue value)
         {
             fpController.sprintInput = value.isPressed;
-            print(fpController.sprintInput);
         }
 
         private void OnJump(InputValue value)

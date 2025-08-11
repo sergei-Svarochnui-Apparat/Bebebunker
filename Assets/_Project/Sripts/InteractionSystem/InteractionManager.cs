@@ -8,11 +8,13 @@ public class InteractionManager : MonoBehaviour
     public Inventory InventoryManager => _inventory;
     public float MaxDistanceToBuild => maxDistanceToBuild;
     public LayerMask BuildingLayer => _buildingLayerMask;
+    public LayerMask AnotherPlace => _anotherLayerMask;
     public Camera PlayerCamera => _camera;
     
     [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
     [SerializeField] private LayerMask _buildingLayerMask;
+    [SerializeField] private LayerMask _anotherLayerMask;
     [SerializeField] private Camera _camera;
     [SerializeField] private Inventory _inventory;
     [SerializeField] private float maxDistanceToBuild;
