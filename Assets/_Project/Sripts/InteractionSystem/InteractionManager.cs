@@ -6,15 +6,21 @@ public class InteractionManager : MonoBehaviour
 {
     public InteractionStateMachine InteractionStateMachine => _interactionStateMachine;
     public Inventory InventoryManager => _inventory;
+    public float MaxDistanceToBuild => maxDistanceToBuild;
+    public LayerMask BuildingLayer => _buildingLayerMask;
+    public Camera PlayerCamera => _camera;
     
     [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
+    [SerializeField] private LayerMask _buildingLayerMask;
     [SerializeField] private Camera _camera;
     [SerializeField] private Inventory _inventory;
+    [SerializeField] private float maxDistanceToBuild;
     
     private AbstractInteractable _currentInteractable;
     private Ray ray;
     private RaycastHit hit;
+    private GameObject _currentBuilding;
     
     private InteractionStateMachine _interactionStateMachine;
     
@@ -22,7 +28,6 @@ public class InteractionManager : MonoBehaviour
     {
         _camera = Camera.main;
         _interactionStateMachine = new InteractionStateMachine();
-        
     }
 
     private void Start()
@@ -37,6 +42,20 @@ public class InteractionManager : MonoBehaviour
         
         _currentInteractable.OnInteract();
     }
+
+    public void SpawnBuilding()
+    {
+        _currentBuilding = Instantiate(_inventory.ObjInHands.CurrentSubject.prefab);
+    }
+
+    public void MoveBuildingToPosition(Vector3 pos)
+    {
+        _currentBuilding.transform.position = pos;
+    }
+    
+    
+    
+    // CheckInteraction Logic, потом унести ее отдельно
     public void CheckInteraction()
     {
         ray = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
@@ -60,7 +79,8 @@ public class InteractionManager : MonoBehaviour
 
     public void HideUI()
     {
-        _currentInteractable?.HideUI();
+        if (_currentInteractable != null)
+            _currentInteractable.HideUI();
     }
     
     
