@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class ItemForGroundInteractable : AbstractInteractable
 {
-    [SerializeField] private UnityEngine.GameObject _panelUI;
-    [SerializeField] private UnityEngine.GameObject _dotUI;
+    [SerializeField] private GameObject _panelUI;
+    [SerializeField] private GameObject _dotUI;
     [SerializeField] private Subject _subject;
 
-    public static event Action<Subject> OnSubjAnim;
+    
 
     public void Start()
     {
@@ -16,9 +16,9 @@ public class ItemForGroundInteractable : AbstractInteractable
 
     public override void OnInteract()
     {
-        OnSubjAnim?.Invoke(_subject);
+        Inventory.OnSubjAnim?.Invoke(_subject);
+        HideUI();
         Destroy(gameObject);
-        print("OnInteract");
     }
     public override void ShowUI() 
     {
