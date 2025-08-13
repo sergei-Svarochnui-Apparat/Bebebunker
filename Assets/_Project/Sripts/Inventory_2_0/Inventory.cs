@@ -59,4 +59,9 @@ public class Inventory : MonoBehaviour
     {
         print(1);
     }
+
+    private void Abobos()
+    {
+        print("Abobos");
+    }
 }
