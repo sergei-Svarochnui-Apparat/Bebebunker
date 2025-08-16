@@ -55,13 +55,4 @@ public class Inventory : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Alpha3)) objectInHands.SelectSlot(2);
         if (Input.GetKeyDown(KeyCode.Alpha4)) objectInHands.SelectSlot(3);
     }
-    private void omg()
-    {
-        print(1);
-    }
-
-    private void Abobos()
-    {
-        print("Abobos");
-    }
 }

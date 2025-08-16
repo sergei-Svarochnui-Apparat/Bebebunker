@@ -22,4 +22,5 @@ public class WorkbenchInteractable : UsefullObjectInteractable
         _panelUItwo.SetActive(false);
         _dotUI.SetActive(true);
     }
+
 }
