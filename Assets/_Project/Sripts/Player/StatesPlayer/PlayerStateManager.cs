@@ -1,8 +1,14 @@
+using PlayerController;
+using System;
 using UnityEngine;
 
 public class PlayerStateManager : MonoBehaviour
 {
+    [SerializeField] private FPController _fpController;
     private PlayerStateMachine _playerStateMachine;
+
+    public static Action StateDeafOrStand;
+
 
     private void Awake()
     {
@@ -10,10 +16,20 @@ public class PlayerStateManager : MonoBehaviour
     }
     private void Start()
     {
-        _playerStateMachine.InitializeState(_playerStateMachine.DefaultState);
+        _playerStateMachine.InitializeState(_fpController, _playerStateMachine.DefaultState);
+        StateDeafOrStand += OnInState;
+
     }
     private void Update()
     {
         _playerStateMachine.UpdateState();
+    }
+    void OnInState()
+    {
+        _playerStateMachine.SwitchState(_playerStateMachine.StandStay);
+    }
+    private void OnDestroy()
+    {
+        StateDeafOrStand -= OnInState;
     }
 }

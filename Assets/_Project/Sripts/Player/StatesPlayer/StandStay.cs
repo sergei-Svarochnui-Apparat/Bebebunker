@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class StandStay : IPlayerStates
@@ -11,9 +12,16 @@ public class StandStay : IPlayerStates
     public void Enter()
     {
 
+        Debug.Log("Стэй");
     }
     public void Execute()
     {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            _playerStateMachine.SwitchState(_playerStateMachine.DefaultState);
+            WorkbenchInteractable._OnCamera.Invoke();
+        }
+        _playerStateMachine.FPControlleR.UpMove();
 
     }
     public void Exit()

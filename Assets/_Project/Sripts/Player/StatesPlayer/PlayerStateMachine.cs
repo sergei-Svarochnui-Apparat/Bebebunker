@@ -1,8 +1,10 @@
+using PlayerController;
 using UnityEngine;
 
 public class PlayerStateMachine
 {
     public IPlayerStates CurrentPlayerStates;
+    public FPController FPControlleR { get; private set; }
 
     public IPlayerStates DefaultState => _defaultState;
     public IPlayerStates StandStay => _standStay;
@@ -15,8 +17,9 @@ public class PlayerStateMachine
         _defaultState = new DeafaultState(this);
         _standStay = new StandStay(this);
     }
-    public void InitializeState(IPlayerStates newState)
+    public void InitializeState(FPController fpcontroller, IPlayerStates newState)
     {
+        FPControlleR = fpcontroller;
         CurrentPlayerStates = newState;
         CurrentPlayerStates.Enter();
     }

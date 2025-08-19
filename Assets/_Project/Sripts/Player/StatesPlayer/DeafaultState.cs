@@ -1,7 +1,9 @@
+using PlayerController;
 using UnityEngine;
 
 public class DeafaultState : IPlayerStates
 {
+
     private PlayerStateMachine _playerStateMachine;
     public DeafaultState(PlayerStateMachine playerStateMachine)
     {
@@ -10,13 +12,14 @@ public class DeafaultState : IPlayerStates
     public void Enter()
     {
 
+        Debug.Log("Дефолт");
+
     }
     public void Execute()
     {
-        //if ()
-        {
-
-        }
+        _playerStateMachine.FPControlleR.MoveUpdate();
+        _playerStateMachine.FPControlleR.LookUpdate();
+        _playerStateMachine.FPControlleR.CameraUpdate();
     }
     public void Exit()
     {

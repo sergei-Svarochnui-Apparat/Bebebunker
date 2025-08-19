@@ -7,8 +7,6 @@ public class ItemForGroundInteractable : AbstractInteractable
     [SerializeField] private GameObject _dotUI;
     [SerializeField] private Subject _subject;
 
-    
-
     public void Start()
     {
         TimeOfYear.StartDay += DestroyObjectWhenStartNewDay;
