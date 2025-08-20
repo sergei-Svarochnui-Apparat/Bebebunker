@@ -3,7 +3,7 @@ using System;
 using UnityEngine;
 
 public class WorkbenchInteractable : UsefullObjectInteractable
-{
+{ 
     [SerializeField] private UnityEngine.GameObject _panelUI;
     [SerializeField] private UnityEngine.GameObject _panelUItwo;
     [SerializeField] private UnityEngine.GameObject _dotUI;

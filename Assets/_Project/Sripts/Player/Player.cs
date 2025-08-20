@@ -7,6 +7,7 @@ namespace PlayerController
     [RequireComponent(typeof(FPController))]
     public class Player : MonoBehaviour
     {
+        private bool _onJump = true;
         [Header("Components")] 
         [SerializeField] private FPController fpController;
 
@@ -24,14 +25,23 @@ namespace PlayerController
         {
             fpController.sprintInput = value.isPressed;
         }
-
+        public void StartJump()
+        {
+            _onJump = true;
+        }
+        public void EndJump()
+        {
+            _onJump = false;
+        }
         private void OnJump(InputValue value)
         {
-            if (value.isPressed)
+
+            if (value.isPressed && _onJump)
             {
                 print("Jump");
                 fpController.TryJump();
             }
+            
         }
 
         private void OnValidate()

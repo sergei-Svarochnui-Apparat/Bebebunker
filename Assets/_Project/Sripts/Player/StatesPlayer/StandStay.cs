@@ -8,10 +8,12 @@ public class StandStay : IPlayerStates
     {
         _playerStateMachine = playerStateMachine;
     }
+    
 
     public void Enter()
     {
-
+        _playerStateMachine.FPControlleR.CurrentVelocityZ();
+        _playerStateMachine.BrainPlayer.EndJump();
         Debug.Log("Стэй");
     }
     public void Execute()
@@ -22,7 +24,7 @@ public class StandStay : IPlayerStates
             WorkbenchInteractable._OnCamera.Invoke();
         }
         _playerStateMachine.FPControlleR.UpMove();
-
+        //_playerStateMachine.BrainPlayer.enabled = false;
     }
     public void Exit()
     {

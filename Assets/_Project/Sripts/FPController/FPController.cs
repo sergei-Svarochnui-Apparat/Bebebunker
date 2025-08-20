@@ -72,11 +72,13 @@ namespace PlayerController
         void Start()
         {
             _characterController = GetComponent<CharacterController>();
+
         }
 
         void Update()
         {
 
+            print(verticalVelocity);
             //MoveUpdate();
             //LookUpdate();
             //CameraUpdate();
@@ -92,6 +94,10 @@ namespace PlayerController
             print(other.gameObject.name);
         }
         
+        public void CurrentVelocityZ()
+        {
+            CurrentVelocity = Vector3.zero;
+        }
         public void UpMove()
         {
             if (isGrounded && verticalVelocity <= 0.01f)
@@ -104,6 +110,7 @@ namespace PlayerController
 
             CollisionFlags flags = _characterController.Move(fullVector * Time.deltaTime);
         }
+
         public void MoveUpdate()
         {
             Vector3 motion = transform.forward * moveInput.y + transform.right * moveInput.x;
@@ -114,6 +121,7 @@ namespace PlayerController
             {
                 CurrentVelocity = Vector3.MoveTowards(CurrentVelocity, motion * MaxSpeed,
                     Acceleration * Time.deltaTime);
+
             }
             else
             {
@@ -165,6 +173,7 @@ namespace PlayerController
 
         public void TryJump()
         {
+
             print(isGrounded);
             if (isGrounded == false)
             {
@@ -172,6 +181,7 @@ namespace PlayerController
                 return;
             }
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y * gravityScale);
+
         }
     }
 }

@@ -5,7 +5,7 @@ public class PlayerStateMachine
 {
     public IPlayerStates CurrentPlayerStates;
     public FPController FPControlleR { get; private set; }
-
+    public Player BrainPlayer { get; private set; }
     public IPlayerStates DefaultState => _defaultState;
     public IPlayerStates StandStay => _standStay;
 
@@ -17,8 +17,9 @@ public class PlayerStateMachine
         _defaultState = new DeafaultState(this);
         _standStay = new StandStay(this);
     }
-    public void InitializeState(FPController fpcontroller, IPlayerStates newState)
+    public void InitializeState(Player brainPlayer, FPController fpcontroller, IPlayerStates newState)
     {
+        BrainPlayer = brainPlayer;
         FPControlleR = fpcontroller;
         CurrentPlayerStates = newState;
         CurrentPlayerStates.Enter();

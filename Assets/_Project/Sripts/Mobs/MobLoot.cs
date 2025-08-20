@@ -24,8 +24,6 @@ public class MobLoot : MonoBehaviour
             _onEnabled = false;
             StartCoroutine(ProcessDeathMob());
         }
-
-
     }
     void Update()
     {
