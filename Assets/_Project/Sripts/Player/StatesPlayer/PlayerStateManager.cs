@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class PlayerStateManager : MonoBehaviour
 {
+    public PlayerStateMachine StateMachine => _playerStateMachine;
+    
     [SerializeField] private FPController _fpController;
     [SerializeField] private Player _player;
+    
     private PlayerStateMachine _playerStateMachine;
 
     public static Action StateDeafOrStand;

@@ -10,6 +10,7 @@ namespace PlayerController
         private bool _onJump = true;
         [Header("Components")] 
         [SerializeField] private FPController fpController;
+        [SerializeField] private InteractionManager interactionManager;
 
         private void OnMove(InputValue value)
         {
@@ -25,14 +26,7 @@ namespace PlayerController
         {
             fpController.sprintInput = value.isPressed;
         }
-        public void StartJump()
-        {
-            _onJump = true;
-        }
-        public void EndJump()
-        {
-            _onJump = false;
-        }
+
         private void OnJump(InputValue value)
         {
 
@@ -42,6 +36,20 @@ namespace PlayerController
                 fpController.TryJump();
             }
             
+        }
+        
+        private void OnInteract(InputValue value)
+        {
+            interactionManager.OnCheckEnum(value.isPressed);
+        }
+        
+        public void StartJump()
+        {
+            _onJump = true;
+        }
+        public void EndJump()
+        {
+            _onJump = false;
         }
 
         private void OnValidate()
