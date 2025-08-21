@@ -17,7 +17,7 @@ public class PlayerStateManager : MonoBehaviour
     }
     private void Start()
     {
-        _playerStateMachine.InitializeState(_player,_fpController, _playerStateMachine.DefaultState);
+        _playerStateMachine.InitializeState(_player, _fpController, _playerStateMachine.DefaultState);
         StateDeafOrStand += OnInState;
 
     }
