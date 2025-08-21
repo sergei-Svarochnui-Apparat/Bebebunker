@@ -4,14 +4,14 @@ using UnityEngine.UI;
 
 public class InventoryAnimUI : MonoBehaviour
 {
-    public UnityEngine.GameObject[] _gameObjects;
+    public GameObject[] _gameObjects;
     [SerializeField] private float _timesInv;
     private int _incrementCounIco;
 
     private void Start()
     {
         _incrementCounIco = 0;
-        ItemForGroundInteractable.OnSubjAnim += InventoryIcon;
+        Inventory.OnSubjAnim += InventoryIcon;
         ObjectForChestInteractable.OnSubjAnim += InventoryIcon;
     }
 
@@ -32,7 +32,7 @@ public class InventoryAnimUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        ItemForGroundInteractable.OnSubjAnim -= InventoryIcon;
+        Inventory.OnSubjAnim -= InventoryIcon;
         ObjectForChestInteractable.OnSubjAnim -= InventoryIcon;
     }
 }

@@ -41,9 +41,9 @@ namespace PlayerController
         public float verticalVelocity;
         public Vector3 CurrentVelocity { get; private set; }
         public float CurrentSpeed { get; private set; }
-        
         public bool isGrounded => _characterController.isGrounded;
-        
+        [SerializeField] private bool _onStay = true;
+        public bool OnStay => _onStay;
         public bool isSprinting
         {
             get
@@ -72,13 +72,16 @@ namespace PlayerController
         void Start()
         {
             _characterController = GetComponent<CharacterController>();
+
         }
 
         void Update()
         {
-            MoveUpdate();
-            LookUpdate();
-            CameraUpdate();
+
+            print(verticalVelocity);
+            //MoveUpdate();
+            //LookUpdate();
+            //CameraUpdate();
 
             if (Input.GetKeyDown(KeyCode.R))
             {
@@ -91,8 +94,24 @@ namespace PlayerController
             print(other.gameObject.name);
         }
         
+        public void CurrentVelocityZ()
+        {
+            CurrentVelocity = Vector3.zero;
+        }
+        public void UpMove()
+        {
+            if (isGrounded && verticalVelocity <= 0.01f)
+                verticalVelocity = -gravityScale;
+            else
+            {
+                verticalVelocity += Physics.gravity.y * (gravityScale * Time.deltaTime);
+            }
+            Vector3 fullVector = new Vector3(CurrentVelocity.x, verticalVelocity, CurrentVelocity.z);
 
-        private void MoveUpdate()
+            CollisionFlags flags = _characterController.Move(fullVector * Time.deltaTime);
+        }
+
+        public void MoveUpdate()
         {
             Vector3 motion = transform.forward * moveInput.y + transform.right * moveInput.x;
             motion.y = 0f;
@@ -102,19 +121,20 @@ namespace PlayerController
             {
                 CurrentVelocity = Vector3.MoveTowards(CurrentVelocity, motion * MaxSpeed,
                     Acceleration * Time.deltaTime);
+
             }
             else
             {
                 CurrentVelocity = Vector3.MoveTowards(CurrentVelocity, Vector3.zero, Acceleration * Time.deltaTime);
             }
-            
+
             if (isGrounded && verticalVelocity <= 0.01f)
                 verticalVelocity = -gravityScale;
             else
             {
                 verticalVelocity += Physics.gravity.y * (gravityScale * Time.deltaTime);
             }
-            
+
             Vector3 fullVector = new Vector3(CurrentVelocity.x, verticalVelocity, CurrentVelocity.z);
             
             CollisionFlags flags = _characterController.Move(fullVector * Time.deltaTime);
@@ -127,7 +147,7 @@ namespace PlayerController
             CurrentSpeed = CurrentVelocity.magnitude;
         }
 
-        private void LookUpdate()
+        public void LookUpdate()
         {
             Vector2 input = new Vector2(lookInput.x * lookSensitivity.x, lookInput.y * lookSensitivity.y);
             
@@ -137,7 +157,7 @@ namespace PlayerController
             transform.Rotate(Vector3.up * input.x);
         }
 
-        private void CameraUpdate()
+        public void CameraUpdate()
         {
             float targetFOV = cameraNormalFOV;
 
@@ -153,6 +173,7 @@ namespace PlayerController
 
         public void TryJump()
         {
+
             print(isGrounded);
             if (isGrounded == false)
             {
@@ -160,6 +181,7 @@ namespace PlayerController
                 return;
             }
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y * gravityScale);
+
         }
     }
 }
