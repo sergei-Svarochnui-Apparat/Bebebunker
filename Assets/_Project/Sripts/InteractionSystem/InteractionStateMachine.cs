@@ -23,7 +23,6 @@ public class InteractionStateMachine
     public void Initialize(InteractionManager interactionManager ,IInteractionState newState)
     {
         IManager = interactionManager;
-        
         CurrentState = newState;
         CurrentState.Enter();
     }
