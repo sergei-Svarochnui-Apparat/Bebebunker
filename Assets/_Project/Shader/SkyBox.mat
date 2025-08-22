@@ -29,7 +29,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 2000
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
@@ -51,14 +51,16 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DayNightSlider: 1
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _StarHeight: 187.22
+    - _StarHeight: 150.6
     - _StarHeiht: 169.24
     - _StarIntensity: 167
     - _StarIntensive: 223
     - _StarPower: 53
     m_Colors:
+    - _NightSkyColor: {r: 0.04138484, g: 0.043127373, b: 0.056603767, a: 1}
     - _NormalizedAxes: {r: 0, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
