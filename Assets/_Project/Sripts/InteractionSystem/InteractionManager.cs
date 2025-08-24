@@ -1,6 +1,7 @@
 using System;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class InteractionManager : MonoBehaviour
 {
@@ -10,6 +11,10 @@ public class InteractionManager : MonoBehaviour
     public LayerMask BuildingLayer => _buildingLayerMask;
     public LayerMask AnotherPlace => _anotherLayerMask;
     public Camera PlayerCamera => _camera;
+    public bool InteractPressed { get; private set; }
+    public PlayerStateManager PlayerManger => _playerStateManager;
+
+    public Action<bool> OnCheckEnum;
     
     [SerializeField] private float _maxDistance;
     [SerializeField] private LayerMask _layerMask;
@@ -18,11 +23,13 @@ public class InteractionManager : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private Inventory _inventory;
     [SerializeField] private float maxDistanceToBuild;
+    [SerializeField] private PlayerStateManager _playerStateManager;
     
     private AbstractInteractable _currentInteractable;
     private Ray ray;
     private RaycastHit hit;
     private GameObject _currentBuilding;
+
     
     private InteractionStateMachine _interactionStateMachine;
     
@@ -36,6 +43,7 @@ public class InteractionManager : MonoBehaviour
     {
         _interactionStateMachine.Initialize(this ,_interactionStateMachine.CheckInteractionState);
     }
+    
 
     public void Interact()
     {
@@ -43,6 +51,26 @@ public class InteractionManager : MonoBehaviour
         if (_inventory.IsFull && _currentInteractable is ItemForGroundInteractable) return;
         
         _currentInteractable.OnInteract();
+        
+        if (_currentInteractable is WorkbenchInteractable)
+            _interactionStateMachine.TransitionTo(_interactionStateMachine.OnTheUseInteractableState);
+    }
+
+    public void OnTakeUseInteractable()
+    {
+        if (_currentInteractable == null) return;
+        if (_inventory.IsFull && _currentInteractable is WorkbenchInteractable) return;
+        
+        _currentInteractable.OnTakeUseInteractable();
+    }
+
+    public void OnUnUseInteractable()
+    {
+        if (_currentInteractable == null) return;
+        if (_currentInteractable is UsefullObjectInteractable)
+        {
+            _currentInteractable.OnUnUseInteractable();
+        }
     }
 
     public void SpawnBuilding()
@@ -55,8 +83,17 @@ public class InteractionManager : MonoBehaviour
         _currentBuilding.transform.position = pos;
     }
 
+    public void SetPlaceBuilding()
+    {
+        _currentBuilding = null;
+        _interactionStateMachine.TransitionTo(_interactionStateMachine.CheckInteractionState);
+        _inventory.RemoveCurrentFromHands();
+    }
+
     public void DestroyBuilding()
     {
+        if (_currentBuilding == null) return;
+        
         Destroy(_currentBuilding);
         _currentBuilding = null;
     }

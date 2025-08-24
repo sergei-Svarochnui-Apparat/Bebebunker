@@ -16,4 +16,5 @@ public class UsefullObjectInteractable : AbstractInteractable
     {
         _abstractInteractableImplementation.HideUI();
     }
+    
 }

@@ -39,6 +39,21 @@ public class Inventory : MonoBehaviour
         }
     }
     
+    public void RemoveCurrentFromHands()
+    {
+        if (objectInHands == null) return;
+        if (objectInHands.CurrentIndex < 0) return;
+
+        int index = objectInHands.CurrentIndex;
+
+        if (slots[index] != null)
+        {
+            slots[index] = null;
+            count = Mathf.Max(0, count - 1);
+            objectInHands.DeselectSlot();
+        }
+    }
+    
     public Subject Get(int index) => (index >= 0 && index < slots.Length) ? slots[index] : null;
 
     private void OnDestroy()
@@ -55,4 +70,5 @@ public class Inventory : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Alpha3)) objectInHands.SelectSlot(2);
         if (Input.GetKeyDown(KeyCode.Alpha4)) objectInHands.SelectSlot(3);
     }
+    
 }
