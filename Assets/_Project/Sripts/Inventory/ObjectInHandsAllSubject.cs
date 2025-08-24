@@ -3,33 +3,46 @@ using UnityEngine;
 
 public class ObjectInHandsAllSubject : MonoBehaviour
 {
-    [SerializeField] private UnityEngine.GameObject[] objectInHand;
+    [SerializeField] private GameObject[] _framework;
     [SerializeField] private InventoryStorage invStr;
-    private UnityEngine.GameObject _currentSubjct;
-    private UnityEngine.GameObject _currentRamka;
+    public GameObject CurrentItemGO => _currentItemGO;
+    public Subject CurrentSubject => _currentSubject;       
+
+    private GameObject _currentItemGO;
+    private GameObject _currentRamka;
+    private Subject _currentSubject;                           
     private int _currentSlotNumber = -1;
 
-    private void ClickSomeOne(int CurrentSubj)
+    private void ClearCurrent()
     {
-        if (_currentSlotNumber == CurrentSubj)
+        if (_currentItemGO) Destroy(_currentItemGO);
+        if (_currentRamka)  _currentRamka.SetActive(false);
+
+        _currentItemGO = null;
+        _currentRamka  = null;
+        _currentSubject = null;
+        _currentSlotNumber = -1;
+    }
+
+    private void ClickSomeOne(int slotIndex)
+    {
+        var subject = invStr.subjects[slotIndex];
+        if (subject == null) return;
+
+        if (_currentSlotNumber == slotIndex)
         {
-            Destroy(_currentSubjct);
-            _currentSubjct = null;
-            _currentRamka.SetActive(false);
-            _currentRamka = null;
-            _currentSlotNumber = -1;
+            ClearCurrent();
             return;
         }
 
-        if (_currentSubjct != null && _currentRamka != null)
-        {
-            Destroy(_currentSubjct);
-            _currentRamka.SetActive(false);
-        }
-        _currentSubjct = Instantiate(invStr.subjects[CurrentSubj].prefab.gameObject, transform, false);
-        _currentRamka = objectInHand[CurrentSubj];
+        ClearCurrent();
+
+        _currentItemGO = Instantiate(subject.prefab, transform, false);
+        _currentRamka  = _framework[slotIndex];
         _currentRamka.SetActive(true);
-        _currentSlotNumber = CurrentSubj;
+
+        _currentSubject = subject;                
+        _currentSlotNumber = slotIndex;
     }
     private void Update()
     {
