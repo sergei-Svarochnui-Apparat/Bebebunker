@@ -77,12 +77,6 @@ namespace PlayerController
 
         void Update()
         {
-
-            print(verticalVelocity);
-            //MoveUpdate();
-            //LookUpdate();
-            //CameraUpdate();
-
             if (Input.GetKeyDown(KeyCode.R))
             {
                 verticalVelocity = 0;
@@ -173,8 +167,6 @@ namespace PlayerController
 
         public void TryJump()
         {
-
-            print(isGrounded);
             if (isGrounded == false)
             {
                 

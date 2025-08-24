@@ -9,7 +9,7 @@ public class BedInteractable : UsefullObjectInteractable
     public override void OnInteract()
     {
         print("work?");
-        TimeOfYear.StartDay.Invoke();
+        TimeOfYear.StartDay?.Invoke();
     }
     public override void ShowUI()
     {
