@@ -12,9 +12,9 @@ public class UsefullObjectInteractable : AbstractInteractable
     {
         _abstractInteractableImplementation.ShowUI();
     }
-
     public override void HideUI()
     {
         _abstractInteractableImplementation.HideUI();
     }
+    
 }
