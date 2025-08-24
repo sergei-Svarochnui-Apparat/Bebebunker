@@ -32,10 +32,14 @@ namespace PlayerController
 
             if (value.isPressed && _onJump)
             {
-                print("Jump");
                 fpController.TryJump();
             }
             
+        }
+
+        private void OnAttack(InputValue value)
+        {
+            interactionManager.SetPlaceBuilding();
         }
         
         private void OnInteract(InputValue value)
@@ -62,5 +66,7 @@ namespace PlayerController
             Cursor.visible = false;
             Cursor.lockState = CursorLockMode.Locked;
         }
+        
+        
     }
 }

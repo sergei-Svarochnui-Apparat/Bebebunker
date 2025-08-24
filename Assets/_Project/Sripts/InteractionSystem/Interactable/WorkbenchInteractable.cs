@@ -1,14 +1,15 @@
-using PlayerController;
-using System;
 using UnityEngine;
 
 public class WorkbenchInteractable : UsefullObjectInteractable
 { 
-    [SerializeField] private UnityEngine.GameObject _panelUItwo;
-    [SerializeField] private UnityEngine.GameObject _dotUI;
-    [SerializeField] private UnityEngine.GameObject _billBoard;
-    private bool _active;
     public GameObject ObjCamera;
+    
+    [SerializeField] private GameObject _panelUItwo;
+    [SerializeField] private GameObject _dotUI;
+    [SerializeField] private GameObject _billBoard;
+    [SerializeField] private Subject subject;
+    
+    private bool _active;
     
     public override void OnInteract()
     {
@@ -19,6 +20,8 @@ public class WorkbenchInteractable : UsefullObjectInteractable
     public override void OnTakeUseInteractable()
     {
         Destroy(gameObject);
+        Inventory.OnSubjAnim?.Invoke(subject);
+        HideUI();
     }
 
     public override void OnUnUseInteractable()

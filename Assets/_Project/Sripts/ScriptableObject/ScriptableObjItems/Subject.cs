@@ -1,7 +1,7 @@
 using UnityEngine;
 
 
-[CreateAssetMenu(fileName = "Subject",menuName = "ScriptableSubject")]
+[CreateAssetMenu(fileName = "Subject",menuName = "Interactables/Subject")]
 public class Subject : ScriptableObject
 {
     public bool canPlace = false;

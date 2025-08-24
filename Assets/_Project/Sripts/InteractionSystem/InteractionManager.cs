@@ -83,8 +83,17 @@ public class InteractionManager : MonoBehaviour
         _currentBuilding.transform.position = pos;
     }
 
+    public void SetPlaceBuilding()
+    {
+        _currentBuilding = null;
+        _interactionStateMachine.TransitionTo(_interactionStateMachine.CheckInteractionState);
+        _inventory.RemoveCurrentFromHands();
+    }
+
     public void DestroyBuilding()
     {
+        if (_currentBuilding == null) return;
+        
         Destroy(_currentBuilding);
         _currentBuilding = null;
     }

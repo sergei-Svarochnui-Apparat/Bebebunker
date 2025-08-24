@@ -167,7 +167,6 @@ namespace PlayerController
 
         public void TryJump()
         {
-            print(isGrounded);
             if (isGrounded == false)
             {
                 
