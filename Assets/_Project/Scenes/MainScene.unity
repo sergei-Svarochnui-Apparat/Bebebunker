@@ -162419,6 +162419,17 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!114 &681694264 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1663171371693996525, guid: e41a63227cb02a34681746edd30b1fe6, type: 3}
+  m_PrefabInstance: {fileID: 1463370406}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ada32b24e58a5e34c8bdb13fff402ae0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!43 &682069148
 Mesh:
   m_ObjectHideFlags: 0
@@ -346096,6 +346107,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1581494307285830075, guid: e41a63227cb02a34681746edd30b1fe6, type: 3}
+      propertyPath: interactionManager
+      value: 
+      objectReference: {fileID: 681694264}
     - target: {fileID: 4081781302370189357, guid: e41a63227cb02a34681746edd30b1fe6, type: 3}
       propertyPath: m_LocalPosition.x
       value: -35.959564
