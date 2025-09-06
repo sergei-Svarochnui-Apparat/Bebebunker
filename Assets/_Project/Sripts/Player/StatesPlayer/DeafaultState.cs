@@ -12,7 +12,7 @@ public class DeafaultState : IPlayerStates
     public void Enter()
     {
         _playerStateMachine.BrainPlayer.StartJump();
-        Debug.Log("Дефолт");
+        //Debug.Log("Дефолт");
 
     }
     public void Execute()
