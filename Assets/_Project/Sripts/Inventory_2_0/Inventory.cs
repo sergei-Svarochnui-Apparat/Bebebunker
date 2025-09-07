@@ -38,6 +38,7 @@ public class Inventory : MonoBehaviour
                 break;
             }
         }
+
     }
     
     public void RemoveCurrentFromHands()

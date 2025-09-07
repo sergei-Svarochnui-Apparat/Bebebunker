@@ -6,7 +6,7 @@ public class ObjectInHands : MonoBehaviour
     [SerializeField] private Transform handAnchor;
     [SerializeField] private GameObject[] frames;
     [SerializeField] private InteractionManager interactionManager;
-
+    private WorkbenchInteractable interactable;
     public int CurrentIndexForUI { get; private set;}
     public int CurrentIndex { get; private set; } = -1;
     public Subject CurrentSubject { get; private set; }
@@ -19,7 +19,6 @@ public class ObjectInHands : MonoBehaviour
         if (CurrentIndex == index)
         {
             DeselectSlot();
-            
             return;
         }
         
@@ -31,13 +30,11 @@ public class ObjectInHands : MonoBehaviour
         if (item.prefab)
         {
             CurrentItemGO = Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
-
-            Transform gg = CurrentItemGO.transform.Find("AllActions");
-            gg.gameObject.SetActive(false);
         }
 
         CurrentSubject = item;
         CurrentIndex = index;
+        CurrentIndexForUI = index;
 
         if (CurrentSubject.canPlace)
         {
@@ -46,7 +43,7 @@ public class ObjectInHands : MonoBehaviour
         }
         
         UpdateFrames();
-        CurrentIndexForUI = index;
+
     }
 
     public void DeselectSlot()

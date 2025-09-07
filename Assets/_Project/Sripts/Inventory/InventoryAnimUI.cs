@@ -26,7 +26,7 @@ public class InventoryAnimUI : MonoBehaviour
     }
     private void FixedUpdate()
     {
-        print(_objinventory.CurrentIndexForUI);
+        //print(_objinventory.CurrentIndexForUI);
     }
     private void InventoryIcon(Subject subject)
     {

@@ -53,6 +53,7 @@ public class InteractionManager : MonoBehaviour
         _currentInteractable.OnInteract();
         
         if (_currentInteractable is WorkbenchInteractable)
+
             _interactionStateMachine.TransitionTo(_interactionStateMachine.OnTheUseInteractableState);
     }
 
@@ -60,8 +61,9 @@ public class InteractionManager : MonoBehaviour
     {
         if (_currentInteractable == null) return;
         if (_inventory.IsFull && _currentInteractable is WorkbenchInteractable) return;
-        
+
         _currentInteractable.OnTakeUseInteractable();
+
     }
 
     public void OnUnUseInteractable()

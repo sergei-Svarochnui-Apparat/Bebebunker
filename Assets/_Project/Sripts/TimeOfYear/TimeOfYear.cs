@@ -3,6 +3,7 @@ using DG.Tweening;
 using System;
 using EditorAttributes;
 using UnityEngine.UI;
+using static UnityEngine.Rendering.DebugUI;
 
 public class TimeOfYear : MonoBehaviour
 {
@@ -16,51 +17,55 @@ public class TimeOfYear : MonoBehaviour
 
     [Header("Shader Settings")]
     [SerializeField] private Material _skyboxMaterial;
-    [SerializeField] private string _floatParameter = "_BlendValue";
+    [SerializeField] private string _ñloudScale = "";
+    [SerializeField] private string _panSpeed = "";
+    [SerializeField] private string _blendHeight = "";
+    [SerializeField] private string _cloudDensity = "";
+    [SerializeField] private string _cloudScatter = "";
+    [SerializeField] private string _cloudIntensity = "";
+    [SerializeField] private string _dayNightSlider = "";
+    [SerializeField] private string _test = "";
+    [SerializeField] private string _starHeight = "";
+    [SerializeField] private string _starPower = "";
+    [SerializeField] private string _starIntensity = "";
 
     public Sequence _sequence;
     public static Action StartDay;
 
     private void Start()
     {
-        StartDay += MoonOrSun;
-        _skyboxMaterial.SetFloat(_floatParameter, 0f);
+        StartDay += ImSleepy;
+        MoonOrSun();
+        //_skyboxMaterial.SetFloat(_floatParameter, 0f);
     }
-
+    private void ImSleepy()
+    {
+        _skyboxMaterial.SetFloat(_dayNightSlider,0f);
+    }
     private void MoonOrSun()
     {
         if (_sequence != null)
-            _sequence.Kill();
-        _sequence = DOTween.Sequence();
-        
-        _sequence.Append(_MoonOrSun.transform.DORotate(_startPosition, 0));
-        _sequence.Append(_MoonOrSun.transform.DORotate(_endPosition, _timeSun));
-        _sequence.Join(_MoonOrSun.DOColor(_colorDay, 0f));
-        _sequence.Join(DOTween.To(() => GetBlendValue(), x => SetBlendValue(x), 1f, _timeSun));
-
-
-        _sequence.Append(_MoonOrSun.transform.DORotate(_startPosition, 0f));
-        _sequence.Append(_MoonOrSun.transform.DORotate(_endPosition, _timeMoon));
-        _sequence.Join(_MoonOrSun.DOColor(_colorNight, 0f));
-        _sequence.Join(DOTween.To(() => GetBlendValue(), x => SetBlendValue(x), 2f, _timeMoon));
-
+        _sequence.Kill();
+        _sequence = DOTween.Sequence()
+            .Append(DOTween.To(() => GetValueDayNight(), x => SetValueDayNight(x), 1f, _timeMoon))
+            .Append(DOTween.To(() => GetValueDayNight(), x => SetValueDayNight(x), 0f, _timeSun))
+            .SetLoops(-1);
     }
-    private float GetBlendValue()
+    private float GetValueDayNight()
     {
-
-        return _skyboxMaterial.GetFloat(_floatParameter);
+        return _skyboxMaterial.GetFloat(_dayNightSlider);
     }
-    private void SetBlendValue(float value)
+    private void SetValueDayNight(float value)
     {
-        _skyboxMaterial.SetFloat(_floatParameter, value);
+        _skyboxMaterial.SetFloat(_dayNightSlider, value);
     }
     [Button] 
     private void StartNewDay()
     {
-        MoonOrSun();
+        ImSleepy();
     }
     private void OnDestroy()
     {
-        StartDay -= MoonOrSun;
+        StartDay -= ImSleepy;
     }
 }
