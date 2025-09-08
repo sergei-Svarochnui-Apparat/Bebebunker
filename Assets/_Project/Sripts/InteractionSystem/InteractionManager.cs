@@ -128,6 +128,7 @@ public class InteractionManager : MonoBehaviour
     {
         if (_currentInteractable != null)
             _currentInteractable.HideUI();
+        
     }
     
     

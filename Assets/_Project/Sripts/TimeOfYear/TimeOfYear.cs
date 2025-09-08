@@ -3,7 +3,6 @@ using DG.Tweening;
 using System;
 using EditorAttributes;
 using UnityEngine.UI;
-using static UnityEngine.Rendering.DebugUI;
 
 public class TimeOfYear : MonoBehaviour
 {
@@ -28,28 +27,66 @@ public class TimeOfYear : MonoBehaviour
     [SerializeField] private string _starHeight = "";
     [SerializeField] private string _starPower = "";
     [SerializeField] private string _starIntensity = "";
-
-    public Sequence _sequence;
+    //public float testSky ; 
+    //public float testSky1; 
+    //public float testSky2;
+    [SerializeField] private float currentTweenValue = 0.5f;
+    [SerializeField] private float currentTweenV = 0.5f;
+    [SerializeField] private float TestMF = 0f;
+    public Sequence _sequenceTime;
     public static Action StartDay;
 
     private void Start()
     {
         StartDay += ImSleepy;
-        MoonOrSun();
+        DooTweenToScale();
         //_skyboxMaterial.SetFloat(_floatParameter, 0f);
+    }
+    private void Update()
+    {
+        //float currentIn = GetValueTest();
+        //float currentT = GetValueDayNight();
+
+        //Mathf.Lerp(testSky1, testSky2, testSky);
+        MoonOrSun();
     }
     private void ImSleepy()
     {
-        _skyboxMaterial.SetFloat(_dayNightSlider,0f);
+        if (_sequenceTime != null)
+        _sequenceTime.Kill();
+        //_skyboxMaterial.SetFloat(_dayNightSlider,0f);
+        //MoonOrSun();
+    }
+
+    private void DooTweenToScale()
+    {
+        DOTween.To(() => GetValueDayNight(), x =>
+        {
+            currentTweenValue = x;
+            SetValueDayNight(x);
+        }, 1f, _timeMoon);
     }
     private void MoonOrSun()
     {
-        if (_sequence != null)
-        _sequence.Kill();
-        _sequence = DOTween.Sequence()
-            .Append(DOTween.To(() => GetValueDayNight(), x => SetValueDayNight(x), 1f, _timeMoon))
-            .Append(DOTween.To(() => GetValueDayNight(), x => SetValueDayNight(x), 0f, _timeSun))
-            .SetLoops(-1);
+
+        float setValueDayNight = GetValueDayNight();
+        float setValueTest = GetValueTest();
+        float mathf = Mathf.Lerp(currentTweenValue, 1f, currentTweenV);
+        SetValueTest(mathf);
+
+
+        if (_sequenceTime != null)
+        _sequenceTime.Kill();
+
+
+
+
+
+
+        //float matf = Mathf.Lerp(setValueDayNight, setValueTest, currentTweenValue);
+        //SetValueTest(matf);
+        //print(matf);    
+
     }
     private float GetValueDayNight()
     {
@@ -58,6 +95,14 @@ public class TimeOfYear : MonoBehaviour
     private void SetValueDayNight(float value)
     {
         _skyboxMaterial.SetFloat(_dayNightSlider, value);
+    }
+    private float GetValueTest()
+    {
+        return _skyboxMaterial.GetFloat(_test);
+    }
+    private void SetValueTest(float value)
+    {
+        _skyboxMaterial.SetFloat(_test, value);
     }
     [Button] 
     private void StartNewDay()

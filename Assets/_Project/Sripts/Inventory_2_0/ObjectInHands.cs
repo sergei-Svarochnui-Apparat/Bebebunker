@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ObjectInHands : MonoBehaviour
@@ -11,7 +13,11 @@ public class ObjectInHands : MonoBehaviour
     public int CurrentIndex { get; private set; } = -1;
     public Subject CurrentSubject { get; private set; }
     public GameObject CurrentItemGO { get; private set; }
-    
+
+    private void Awake()
+    {
+
+    }
     public void SelectSlot(int index)
     {
         if (index < 0 || index >= inventory.Capacity) return;
@@ -30,20 +36,26 @@ public class ObjectInHands : MonoBehaviour
         if (item.prefab)
         {
             CurrentItemGO = Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
+            CurrentItemGO.TryGetComponent<WorkbenchInteractable>(out interactable);
         }
 
         CurrentSubject = item;
         CurrentIndex = index;
         CurrentIndexForUI = index;
-
         if (CurrentSubject.canPlace)
         {
             interactionManager.InteractionStateMachine.TransitionTo(interactionManager.InteractionStateMachine.FindBuildPlaceState);
             interactionManager.HideUI();
+            interactable.ObjField.SetActive(false);
+            interactable = null;
         }
         
         UpdateFrames();
 
+    }
+    private void Update()
+    {
+        //print(itemComponents);
     }
 
     public void DeselectSlot()
