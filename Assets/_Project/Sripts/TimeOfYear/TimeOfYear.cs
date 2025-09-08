@@ -3,6 +3,7 @@ using DG.Tweening;
 using System;
 using EditorAttributes;
 using UnityEngine.UI;
+using Unity.Mathematics;
 
 public class TimeOfYear : MonoBehaviour
 {
@@ -30,9 +31,10 @@ public class TimeOfYear : MonoBehaviour
     //public float testSky ; 
     //public float testSky1; 
     //public float testSky2;
-    [SerializeField] private float currentTweenValue = 0.5f;
+    [SerializeField] private float currentTweenValue;
     [SerializeField] private float currentTweenV = 0.5f;
     [SerializeField] private float TestMF = 0f;
+    float mathf = 0.000f;
     public Sequence _sequenceTime;
     public static Action StartDay;
 
@@ -40,10 +42,16 @@ public class TimeOfYear : MonoBehaviour
     {
         StartDay += ImSleepy;
         DooTweenToScale();
+        //float mathff = (currentTweenValue - 1f) * (-1f);
+        //print(mathff.ToString("F6"));
         //_skyboxMaterial.SetFloat(_floatParameter, 0f);
+
     }
     private void Update()
     {
+
+        //float mathff = (0.1f - 1f)*(-1f);
+        //print(mathff);
         //float currentIn = GetValueTest();
         //float currentT = GetValueDayNight();
 
@@ -69,20 +77,14 @@ public class TimeOfYear : MonoBehaviour
     private void MoonOrSun()
     {
 
-        float setValueDayNight = GetValueDayNight();
-        float setValueTest = GetValueTest();
-        float mathf = Mathf.Lerp(currentTweenValue, 1f, currentTweenV);
+        //if (mathf <=  ) return;
+        print(mathf);
+        mathf = Mathf.Lerp(1f, 0f, currentTweenValue);
         SetValueTest(mathf);
+        print(mathf);
 
-
-        if (_sequenceTime != null)
-        _sequenceTime.Kill();
-
-
-
-
-
-
+        //if (_sequenceTime != null)
+        //_sequenceTime.Kill();
         //float matf = Mathf.Lerp(setValueDayNight, setValueTest, currentTweenValue);
         //SetValueTest(matf);
         //print(matf);    
