@@ -22,101 +22,133 @@ public class TimeOfYear : MonoBehaviour
     [SerializeField] private string _starPower = "";
     [SerializeField] private string _starIntensity = "";
 
-    private float mathf = 0.000f;
+
+
+
     private float _allTime;
-    private float _dayNightCycleDuration = 300f;
+    private float _dayNightCycleDuration = 100f;
     private float timeForPeriod;
     public Sequence _sequenceTime;
     public static Action StartDay;
-    private bool sss; 
+    private bool switchDawn;
+    [SerializeField] private bool switchTime;
+    private void Awake()
+    {
 
+    }
     private void Start()
     {
         SetValueDayNight(0);
-        SetValueTest(1);
+        SetValueTest(0.8f);
+
         StartDay += ImSleepy;
         //DooTweenToScale();
     }
     
     private void Update()
     {
-        _allTime += Time.deltaTime;
-        timeForPeriod = Mathf.Repeat(_allTime, _dayNightCycleDuration) / _dayNightCycleDuration;
+        if (switchTime != true)
+        {
+            AllTimePlus();
+        }
+        if (switchTime == true)
+        {
+            AllTimeMinus();
+        }
+
         GlobalPeriod();
     }
-    private void DefualtValue()
+    private void AllTimePlus()
+    {
+        if (_allTime <= 100f)
+        {
+            _allTime += Time.deltaTime;
+        }
+        timeForPeriod = Mathf.Repeat(_allTime, _dayNightCycleDuration) / _dayNightCycleDuration;
+    }
+    private void AllTimeMinus()
+    {
+        if (_allTime >= 0f)
+        {
+            _allTime -= Time.deltaTime;
+        }
+        timeForPeriod = Mathf.Repeat(_allTime, _dayNightCycleDuration) / _dayNightCycleDuration;
+    }
+    private void MorningDawnValue()
     {
         float morningRegress = GetValueTest();
-        SetValueTest(morningRegress + 0.005f);
+        SetValueTest(morningRegress + 0.0025f);
         if (morningRegress <= 1f)
         {
-            Invoke("DefualtValue",0.1f);
+            Invoke("DefualtDawnValue", 0.1f);
+        }
+    }
+    private void NightDawnValue()
+    {
+        float nightingRegress = GetValueTest();
+        SetValueTest(nightingRegress - 0.0025f);
+        if (nightingRegress >= 0.75f)
+        {
+            Invoke("NightDawnValue", 0.1f);
         }
     }
     private void GlobalPeriod()
     {
-        if (_allTime > 0 && _allTime <= 75f)
+
+        //MorningPeriod
+        if (_allTime > 0 && _allTime <= 25f)
         {
             SetValueDayNight(timeForPeriod);
 
-            if (_allTime > 0f && _allTime < 15f)
+            //if (_allTime > 40f && _allTime < 60f)
+            //{
+            //    float morningProgress = (_allTime - 0f) / 75f;
+            //    SetValueTest(1f - morningProgress);
+            //    print("Рассвет");
+            //}
+            if (_allTime > 3f && _allTime < 25f && switchDawn != true)
             {
-                float morningProgress = (_allTime - 0f) / 75f;
-                SetValueTest(1f - morningProgress);
-                print("Рассвет");
-            }
-            if (_allTime > 20f && _allTime < 75f)
-            {
-                float morningProgress = (_allTime - 0f) / 75f;
-                if (sss != true)
-                {
-                    DefualtValue();
-                    sss = true;
-                }
+                //MorningDawnValue();
+                StartCoroutine(MorningDawnValueCor());
+                switchDawn = true;
                 print("Рассвет убирается");
             }
             print("MorningPeriod");
         }
-        if (_allTime > 75f && _allTime <= 150f)
+        //DayPeriod
+        if (_allTime > 25f && _allTime <= 50f)
         {
             SetValueDayNight(timeForPeriod);
-           
+
             print("DayPeriod");
         }
-        if (_allTime > 150f && _allTime <= 225f)
+        //EveningPeriod
+        if (_allTime > 50f && _allTime <= 75f)
         {
             SetValueDayNight(timeForPeriod);
 
             print("EveningPeriod");
         }
-        if (_allTime > 225f && _allTime <= 300f)
+        //NightPeriod
+        if (_allTime > 75f && _allTime <= 100f)
         {
-            SetValueDayNight(timeForPeriod);
 
-            print("EveningPeriod");
+            SetValueDayNight(timeForPeriod);
+            if (_allTime > 80f && _allTime < 90f && switchDawn == true)
+            {
+                NightDawnValue();
+                switchDawn = false;
+            }
+            print("NightPeriod");
         }
+
     }
     private void ImSleepy()
     {
         if (_sequenceTime != null)
         _sequenceTime.Kill();
-        //_skyboxMaterial.SetFloat(_dayNightSlider,0f);
-        //MoonOrSun();
-    }
-    private void DooTweenToScale()
-    {
-        //DOTween.To(() => GetValueDayNight(), x =>
-        //{
-        //    currentTweenValue = x;
-        //    SetValueDayNight(x);
-        //}, 1f, _timeMoon);
-    }
-    private void MoonOrSun()
-    {
-        //print(mathf);
-        //mathf = Mathf.Lerp(1f, 0f, currentTweenValue);
-        //SetValueTest(mathf);
-        //print(mathf);
+        SetValueDayNight(0);
+        SetValueTest(0.8f);
     }
     private float GetValueDayNight()
     {
@@ -142,5 +174,27 @@ public class TimeOfYear : MonoBehaviour
     private void OnDestroy()
     {
         StartDay -= ImSleepy;
+    }
+    private IEnumerator MorningDawnValueCor()
+    {
+        float targetValue = 1f;
+        float currentValue = GetValueTest();
+        while (currentValue < targetValue)
+        {
+            currentValue = Mathf.MoveTowards(currentValue, targetValue, 0.0025f);
+            SetValueTest(currentValue);
+            yield return new WaitForSeconds(0.1f);
+        }
+    }
+    private IEnumerator NightDawnValueCor()
+    {
+        float targetValue = 0f;// Переделать эту хуйню
+        float currentValue = GetValueTest();
+        while (currentValue < targetValue)
+        {
+            currentValue = Mathf.MoveTowards(currentValue, targetValue, 0.0025f);
+            SetValueTest(currentValue);
+            yield return new WaitForSeconds(0.1f);
+        }
     }
 }
