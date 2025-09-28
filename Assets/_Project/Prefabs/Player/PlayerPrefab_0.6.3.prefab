@@ -972,6 +972,7 @@ MonoBehaviour:
   _camera: {fileID: 6929685343327035821}
   _inventory: {fileID: 7633089038140604721}
   maxDistanceToBuild: 8
+  _playerStateManager: {fileID: 6936957609652039621}
 --- !u!114 &7633089038140604721
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1575,7 +1576,7 @@ Transform:
   m_GameObject: {fileID: 6432934131519588498}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 5.01, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1651,8 +1652,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca3f691520a750f469bab4ef3663674b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  walkSpeed: 5
-  runSpeed: 12
+  walkSpeed: 7
+  runSpeed: 14
   accelerationWalkSpeed: 50
   accelerationRunSpeed: 100
   jumpHeight: 2
@@ -1682,6 +1683,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fpController: {fileID: 4643484766200398185}
+  interactionManager: {fileID: 1663171371693996525}
 --- !u!1 &6640293050775399052
 GameObject:
   m_ObjectHideFlags: 0
