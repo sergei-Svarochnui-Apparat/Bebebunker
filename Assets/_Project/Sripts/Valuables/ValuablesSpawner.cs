@@ -14,6 +14,7 @@ public class ValuablesSpawner : MonoBehaviour
     {
         TimeOfYear.StartDay += SpawnValuables;
         _valuablesStorage = new GameObject[spawnPoints.Length];
+        SpawnValuables();
     }
 
     [Button]
@@ -35,7 +36,9 @@ public class ValuablesSpawner : MonoBehaviour
         
         for (int i = 0; i < spawnPoints.Length; i++)
         {
-            _valuablesStorage[i] = Instantiate(valuablesPrefabs[Random.Range(0, valuablesPrefabs.Length)], spawnPoints[i].position, Quaternion.identity);
+            int randomIndex = Random.Range(0, 4);
+            if (randomIndex == 0)
+                _valuablesStorage[i] = Instantiate(valuablesPrefabs[Random.Range(0, valuablesPrefabs.Length)], spawnPoints[i].position, Quaternion.identity);
         }
     }
     private void OnDestroy()
