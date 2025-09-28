@@ -111,23 +111,23 @@ public class TimeOfYear : MonoBehaviour
                 //MorningDawnValue();
                 StartCoroutine(MorningDawnValueCor());
                 switchDawn = true;
-                print("Рассвет убирается");
+                //print("Рассвет убирается");
             }
-            print("MorningPeriod");
+            //print("MorningPeriod");
         }
         //DayPeriod
         if (_allTime > 25f && _allTime <= 50f)
         {
             SetValueDayNight(timeForPeriod);
 
-            print("DayPeriod");
+            //print("DayPeriod");
         }
         //EveningPeriod
         if (_allTime > 50f && _allTime <= 75f)
         {
             SetValueDayNight(timeForPeriod);
 
-            print("EveningPeriod");
+            //print("EveningPeriod");
         }
         //NightPeriod
         if (_allTime > 75f && _allTime <= 100f)
@@ -139,7 +139,7 @@ public class TimeOfYear : MonoBehaviour
                 NightDawnValue();
                 switchDawn = false;
             }
-            print("NightPeriod");
+            //print("NightPeriod");
         }
 
     }
@@ -188,7 +188,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private IEnumerator NightDawnValueCor()
     {
-        float targetValue = 0f;// Переделать эту хуйню
+        float targetValue = 0f;// Переделать
         float currentValue = GetValueTest();
         while (currentValue < targetValue)
         {

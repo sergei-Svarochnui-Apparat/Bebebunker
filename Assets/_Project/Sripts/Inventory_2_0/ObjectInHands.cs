@@ -36,7 +36,7 @@ public class ObjectInHands : MonoBehaviour
         if (item.prefab)
         {
             CurrentItemGO = Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
-            CurrentItemGO.TryGetComponent<WorkbenchInteractable>(out interactable);
+            CurrentItemGO.TryGetComponent<WorkbenchInteractable>(out interactable); //фикс бага с точкой
         }
 
         CurrentSubject = item;
@@ -46,8 +46,8 @@ public class ObjectInHands : MonoBehaviour
         {
             interactionManager.InteractionStateMachine.TransitionTo(interactionManager.InteractionStateMachine.FindBuildPlaceState);
             interactionManager.HideUI();
-            interactable.ObjField.SetActive(false);
-            interactable = null;
+            interactable.ObjField.SetActive(false);//фикс бага с точкой
+            interactable = null;//фикс бага с точкой
         }
         
         UpdateFrames();
