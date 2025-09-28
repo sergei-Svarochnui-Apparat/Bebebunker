@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ObjectInHands : MonoBehaviour
@@ -6,11 +8,16 @@ public class ObjectInHands : MonoBehaviour
     [SerializeField] private Transform handAnchor;
     [SerializeField] private GameObject[] frames;
     [SerializeField] private InteractionManager interactionManager;
-    
+    private WorkbenchInteractable interactable;
+    public int CurrentIndexForUI { get; private set;}
     public int CurrentIndex { get; private set; } = -1;
     public Subject CurrentSubject { get; private set; }
     public GameObject CurrentItemGO { get; private set; }
-    
+
+    private void Awake()
+    {
+
+    }
     public void SelectSlot(int index)
     {
         if (index < 0 || index >= inventory.Capacity) return;
@@ -18,7 +25,6 @@ public class ObjectInHands : MonoBehaviour
         if (CurrentIndex == index)
         {
             DeselectSlot();
-            
             return;
         }
         
@@ -30,18 +36,26 @@ public class ObjectInHands : MonoBehaviour
         if (item.prefab)
         {
             CurrentItemGO = Instantiate(item.prefab, handAnchor ? handAnchor : transform, false);
+            CurrentItemGO.TryGetComponent<WorkbenchInteractable>(out interactable); //фикс бага с точкой
         }
 
         CurrentSubject = item;
         CurrentIndex = index;
-
+        CurrentIndexForUI = index;
         if (CurrentSubject.canPlace)
         {
             interactionManager.InteractionStateMachine.TransitionTo(interactionManager.InteractionStateMachine.FindBuildPlaceState);
             interactionManager.HideUI();
+            interactable.ObjField.SetActive(false);//фикс бага с точкой
+            interactable = null;//фикс бага с точкой
         }
         
         UpdateFrames();
+
+    }
+    private void Update()
+    {
+        //print(itemComponents);
     }
 
     public void DeselectSlot()

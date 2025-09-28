@@ -17,7 +17,7 @@ public class InventoryStorage : MonoBehaviour
     }
     private void Start()
     {
-        Inventory.OnSubjAnim += AddItem;
+        //Inventory.OnSubjAnim += AddItem;
         ObjectForChestInteractable.OnSubjAnim += AddItem;
     }
     public void AddItem(Subject _subject)
@@ -28,7 +28,7 @@ public class InventoryStorage : MonoBehaviour
 
     private void OnDestroy()
     {
-        Inventory.OnSubjAnim -= AddItem;
+        //Inventory.OnSubjAnim -= AddItem;
         ObjectForChestInteractable.OnSubjAnim -= AddItem;
     }
 }
