@@ -3,64 +3,198 @@ using DG.Tweening;
 using System;
 using EditorAttributes;
 using UnityEngine.UI;
+using Unity.Mathematics;
+using System.Collections;
 
 public class TimeOfYear : MonoBehaviour
 {
-    [SerializeField] private Light _MoonOrSun;
-    [SerializeField] private float _timeSun;
-    [SerializeField] private float _timeMoon;
-    [SerializeField] private Vector3 _startPosition;
-    [SerializeField] private Vector3 _endPosition;
-    private Color _colorNight = new Color(0.37f, 0.47f, 0.65f);
-    private Color _colorDay = new Color(0.255f, 0.244f, 0.214f);
-
     [Header("Shader Settings")]
     [SerializeField] private Material _skyboxMaterial;
-    [SerializeField] private string _floatParameter = "_BlendValue";
+    [SerializeField] private string _сloudScale = "";
+    [SerializeField] private string _panSpeed = "";
+    [SerializeField] private string _blendHeight = "";
+    [SerializeField] private string _cloudDensity = "";
+    [SerializeField] private string _cloudScatter = "";
+    [SerializeField] private string _cloudIntensity = "";
+    [SerializeField] private string _dayNightSlider = "";
+    [SerializeField] private string _test = "";
+    [SerializeField] private string _starHeight = "";
+    [SerializeField] private string _starPower = "";
+    [SerializeField] private string _starIntensity = "";
 
-    public Sequence _sequence;
+
+
+
+    private float _allTime;
+    private float _dayNightCycleDuration = 100f;
+    private float timeForPeriod;
+    public Sequence _sequenceTime;
     public static Action StartDay;
+    private bool switchDawn;
+    [SerializeField] private bool switchTime;
+    private void Awake()
+    {
 
+    }
     private void Start()
     {
-        StartDay += MoonOrSun;
-        _skyboxMaterial.SetFloat(_floatParameter, 0f);
+        SetValueDayNight(0);
+        SetValueTest(0.8f);
+
+        StartDay += ImSleepy;
+        //DooTweenToScale();
     }
-
-    private void MoonOrSun()
+    
+    private void Update()
     {
-        if (_sequence != null)
-            _sequence.Kill();
-        _sequence = DOTween.Sequence();
-        
-        _sequence.Append(_MoonOrSun.transform.DORotate(_startPosition, 0));
-        _sequence.Append(_MoonOrSun.transform.DORotate(_endPosition, _timeSun));
-        _sequence.Join(_MoonOrSun.DOColor(_colorDay, 0f));
-        _sequence.Join(DOTween.To(() => GetBlendValue(), x => SetBlendValue(x), 1f, _timeSun));
+        if (switchTime != true)
+        {
+            AllTimePlus();
+        }
+        if (switchTime == true)
+        {
+            AllTimeMinus();
+        }
 
+        GlobalPeriod();
+    }
+    private void AllTimePlus()
+    {
+        if (_allTime <= 100f)
+        {
+            _allTime += Time.deltaTime;
+        }
+        timeForPeriod = Mathf.Repeat(_allTime, _dayNightCycleDuration) / _dayNightCycleDuration;
+    }
+    private void AllTimeMinus()
+    {
+        if (_allTime >= 0f)
+        {
+            _allTime -= Time.deltaTime;
+        }
+        timeForPeriod = Mathf.Repeat(_allTime, _dayNightCycleDuration) / _dayNightCycleDuration;
+    }
+    private void MorningDawnValue()
+    {
+        float morningRegress = GetValueTest();
+        SetValueTest(morningRegress + 0.0025f);
+        if (morningRegress <= 1f)
+        {
+            Invoke("DefualtDawnValue", 0.1f);
+        }
+    }
+    private void NightDawnValue()
+    {
+        float nightingRegress = GetValueTest();
+        SetValueTest(nightingRegress - 0.0025f);
+        if (nightingRegress >= 0.75f)
+        {
+            Invoke("NightDawnValue", 0.1f);
+        }
+    }
+    private void GlobalPeriod()
+    {
 
-        _sequence.Append(_MoonOrSun.transform.DORotate(_startPosition, 0f));
-        _sequence.Append(_MoonOrSun.transform.DORotate(_endPosition, _timeMoon));
-        _sequence.Join(_MoonOrSun.DOColor(_colorNight, 0f));
-        _sequence.Join(DOTween.To(() => GetBlendValue(), x => SetBlendValue(x), 2f, _timeMoon));
+        //MorningPeriod
+        if (_allTime > 0 && _allTime <= 25f)
+        {
+            SetValueDayNight(timeForPeriod);
+
+            //if (_allTime > 40f && _allTime < 60f)
+            //{
+            //    float morningProgress = (_allTime - 0f) / 75f;
+            //    SetValueTest(1f - morningProgress);
+            //    print("Рассвет");
+            //}
+            if (_allTime > 3f && _allTime < 25f && switchDawn != true)
+            {
+                //MorningDawnValue();
+                StartCoroutine(MorningDawnValueCor());
+                switchDawn = true;
+                //print("Рассвет убирается");
+            }
+            //print("MorningPeriod");
+        }
+        //DayPeriod
+        if (_allTime > 25f && _allTime <= 50f)
+        {
+            SetValueDayNight(timeForPeriod);
+
+            //print("DayPeriod");
+        }
+        //EveningPeriod
+        if (_allTime > 50f && _allTime <= 75f)
+        {
+            SetValueDayNight(timeForPeriod);
+
+            //print("EveningPeriod");
+        }
+        //NightPeriod
+        if (_allTime > 75f && _allTime <= 100f)
+        {
+
+            SetValueDayNight(timeForPeriod);
+            if (_allTime > 80f && _allTime < 90f && switchDawn == true)
+            {
+                NightDawnValue();
+                switchDawn = false;
+            }
+            //print("NightPeriod");
+        }
 
     }
-    private float GetBlendValue()
+    private void ImSleepy()
     {
-
-        return _skyboxMaterial.GetFloat(_floatParameter);
+        if (_sequenceTime != null)
+        _sequenceTime.Kill();
+        SetValueDayNight(0);
+        SetValueTest(0.8f);
     }
-    private void SetBlendValue(float value)
+    private float GetValueDayNight()
     {
-        _skyboxMaterial.SetFloat(_floatParameter, value);
+        return _skyboxMaterial.GetFloat(_dayNightSlider);
+    }
+    private void SetValueDayNight(float value)
+    {
+        _skyboxMaterial.SetFloat(_dayNightSlider, value);
+    }
+    private float GetValueTest()
+    {
+        return _skyboxMaterial.GetFloat(_test);
+    }
+    private void SetValueTest(float value)
+    {
+        _skyboxMaterial.SetFloat(_test, value);
     }
     [Button] 
     private void StartNewDay()
     {
-        MoonOrSun();
+        ImSleepy();
     }
     private void OnDestroy()
     {
-        StartDay -= MoonOrSun;
+        StartDay -= ImSleepy;
+    }
+    private IEnumerator MorningDawnValueCor()
+    {
+        float targetValue = 1f;
+        float currentValue = GetValueTest();
+        while (currentValue < targetValue)
+        {
+            currentValue = Mathf.MoveTowards(currentValue, targetValue, 0.0025f);
+            SetValueTest(currentValue);
+            yield return new WaitForSeconds(0.1f);
+        }
+    }
+    private IEnumerator NightDawnValueCor()
+    {
+        float targetValue = 0f;// Переделать
+        float currentValue = GetValueTest();
+        while (currentValue < targetValue)
+        {
+            currentValue = Mathf.MoveTowards(currentValue, targetValue, 0.0025f);
+            SetValueTest(currentValue);
+            yield return new WaitForSeconds(0.1f);
+        }
     }
 }

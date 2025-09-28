@@ -3,9 +3,10 @@ using UnityEngine;
 
 public class Inventory : MonoBehaviour
 {
-    public int Count => count;
+    public int Counting => count;
     public int Capacity => capacity;
     public ObjectInHands ObjInHands => objectInHands;
+
     public static Action<Subject> OnSubjAnim;
     
     [SerializeField, Min(1)] private int capacity = 4;
@@ -37,6 +38,7 @@ public class Inventory : MonoBehaviour
                 break;
             }
         }
+
     }
     
     public void RemoveCurrentFromHands()
@@ -52,6 +54,7 @@ public class Inventory : MonoBehaviour
             count = Mathf.Max(0, count - 1);
             objectInHands.DeselectSlot();
         }
+        InventoryAnimUI.RemoveSlot.Invoke();
     }
     
     public Subject Get(int index) => (index >= 0 && index < slots.Length) ? slots[index] : null;
