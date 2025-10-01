@@ -10,7 +10,7 @@ public class TimeOfYear : MonoBehaviour
 {
     [Header("Shader Settings")]
     [SerializeField] private Material _skyboxMaterial;
-    [SerializeField] private string _сloudScale = "";
+    //[SerializeField] private string _пїЅloudScale = "";
     [SerializeField] private string _panSpeed = "";
     [SerializeField] private string _blendHeight = "";
     [SerializeField] private string _cloudDensity = "";
@@ -56,7 +56,7 @@ public class TimeOfYear : MonoBehaviour
             AllTimeMinus();
         }
 
-        GlobalPeriod();
+        //GlobalPeriod();
     }
     private void AllTimePlus()
     {
@@ -104,14 +104,14 @@ public class TimeOfYear : MonoBehaviour
             //{
             //    float morningProgress = (_allTime - 0f) / 75f;
             //    SetValueTest(1f - morningProgress);
-            //    print("Рассвет");
+            //    print("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ");
             //}
             if (_allTime > 3f && _allTime < 25f && switchDawn != true)
             {
                 //MorningDawnValue();
                 StartCoroutine(MorningDawnValueCor());
                 switchDawn = true;
-                //print("Рассвет убирается");
+                //print("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ");
             }
             //print("MorningPeriod");
         }
@@ -156,7 +156,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private void SetValueDayNight(float value)
     {
-        _skyboxMaterial.SetFloat(_dayNightSlider, value);
+//        _skyboxMaterial.SetFloat(_dayNightSlider, value);
     }
     private float GetValueTest()
     {
@@ -164,7 +164,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private void SetValueTest(float value)
     {
-        _skyboxMaterial.SetFloat(_test, value);
+//        _skyboxMaterial.SetFloat(_test, value);
     }
     [Button] 
     private void StartNewDay()
@@ -188,7 +188,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private IEnumerator NightDawnValueCor()
     {
-        float targetValue = 0f;// Переделать
+        float targetValue = 0f;// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         float currentValue = GetValueTest();
         while (currentValue < targetValue)
         {
