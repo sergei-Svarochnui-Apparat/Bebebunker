@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System.Collections;
 
 public class TestVillage : AbstractVillage
 {
@@ -14,24 +14,35 @@ public class TestVillage : AbstractVillage
 
     public override Transform GetDots(int index) //ƒелаем перегрузку метода.ѕолучаем номер точки
     {
+
         //EatBarPoints2[0][0].transform;
         print(index);
-        index %= DefaultWalkingPoints.Length; //Ќачинаем с нулевой точки потом возращаем 1..2...5.  1 % 5 = 1 и т.д
+        index %= DefaultWalkingPoints.Length; //Ќачинаем с нулевой точки потом возращаем 1..2...5.  1 % 5 = 1, 2 % 5 = 2 и т.д
         
         return DefaultWalkingPoints[index]; // об€зательно инкремент после возращени€ точки, а то к нулевой никогда не придЄм
     }
+
     public override Transform GetBeds(int indexBed)
     {
-
         Transform _transformDot = listBeds[indexBed];
-
-        listBedsBusy.Add(listBeds[indexBed]);
-        listBeds.RemoveAt(indexBed);
-
-        //listBeds[index].add;
-
+        if (listBeds != null)
+        {
+            listBedsBusy.Add(listBeds[indexBed]);
+            listBeds.RemoveAt(indexBed);
+        }
+        else
+        {
+            //StartCoroutine(WaitBeds());
+        }
         return _transformDot;
-
+    }
+    public override void ReturnBeds()
+    {
+        //foreach (Transform BedsBusy in listBedsBusy)
+        //{
+        listBeds.AddRange(listBedsBusy);
+        listBedsBusy.Clear();
+        //}
     }
     public override Transform GetBar(int indexBar)
     {
@@ -39,4 +50,9 @@ public class TestVillage : AbstractVillage
         //EatBarPoints
         return null;
     }
+    //private IEnumerator WaitBeds()
+    //{
+
+    //    return null;
+    //}
 }

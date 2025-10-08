@@ -30,7 +30,7 @@ public class DefaultVillagerState : IVillagerState
         _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
         //Debug.Log(_stateMachine.currentVillager.Eat);
         //Debug.Log(_stateMachine.currentVillager.Sentiment);
-        //Debug.Log(_stateMachine.currentVillager.Energy);
+        Debug.Log(_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
@@ -41,11 +41,23 @@ public class DefaultVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
             && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)// остановится и идти к след. точке
         {
-            if (_stateMachine.currentVillager.Energy <= 0.50f)
+
+            if (_stateMachine.currentVillager.Energy <= 0.40f) //Сначала чекаем статы
             {
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
-                //Debug.Log("Million");
                 return; //Сделал для того что не выполнять следующее движение к точке 
+            }
+            else if (_stateMachine.currentVillager.Eat <= 0.25f)
+            {
+
+            }
+            else if (_stateMachine.currentVillager.Sentiment <= 0.10f)
+            {
+
+            }
+            else
+            {
+
             }
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
         }

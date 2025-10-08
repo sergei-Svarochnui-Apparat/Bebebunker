@@ -38,43 +38,8 @@ public class Villager : MonoBehaviour
         _stateMachine.Init(this, _stateMachine.DefaultState);
     }
 
-
     void Update()
     {
         _stateMachine.Execute();
-
-
-        //if (!_stateMachine._active)
-        //{
-        //    _stateMachine.Execute(); //Выполнение в Update состояния 
-        //}
-        //else
-        //{
-        //    //if (_eat <= 0.55f)
-        //    //{
-        //    //    _stateMachine.TransitionTo(stateMachine.EatState);
-        //    //    _stateMachine._active = false;
-        //    //}
-        //    //else if (_sentiment <= 0.25f)
-        //    //{
-        //    //    _stateMachine.TransitionTo(stateMachine.Sentiment);
-        //    //    _stateMachine._active = false;
-        //    //}
-        //    if (_energy <= 0.50)
-        //    {
-        //        _stateMachine.TransitionTo(stateMachine.EnergyState);
-        //        _stateMachine._active = false;
-        //    }
-        //    else
-        //    {
-        //        _stateMachine.TransitionTo(stateMachine.DefaultState);
-        //        _stateMachine._active = false;
-        //    }
-        //}
-
-
-
     }
-    
-    
 }
