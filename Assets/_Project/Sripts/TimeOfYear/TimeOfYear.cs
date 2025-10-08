@@ -22,9 +22,6 @@ public class TimeOfYear : MonoBehaviour
     [SerializeField] private string _starPower = "";
     [SerializeField] private string _starIntensity = "";
 
-
-
-
     private float _allTime;
     private float _dayNightCycleDuration = 100f;
     private float timeForPeriod;

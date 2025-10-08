@@ -25,12 +25,12 @@ public class DefaultVillagerState : IVillagerState
 
     public void Execute()
     {
-        _stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
-        _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
-        _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
+        //_stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
+        //_stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
+        //_stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
         //Debug.Log(_stateMachine.currentVillager.Eat);
         //Debug.Log(_stateMachine.currentVillager.Sentiment);
-        Debug.Log(_stateMachine.currentVillager.Energy);
+        //Debug.Log(_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
@@ -41,7 +41,6 @@ public class DefaultVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
             && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)// остановится и идти к след. точке
         {
-
             if (_stateMachine.currentVillager.Energy <= 0.40f) //Сначала чекаем статы
             {
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
@@ -57,9 +56,9 @@ public class DefaultVillagerState : IVillagerState
             }
             else
             {
-
+                _stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
             }
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
+            
         }
     }
 
