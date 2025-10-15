@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class EatVillagerState : IVillagerState
 {
+    string fff = "dfgdsgd";
     private VillagerStateMachine _stateMachine;
     private AbstractVillage _village;
     private int _villageIndex = 0;
@@ -18,7 +19,7 @@ public class EatVillagerState : IVillagerState
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return; 
 
         _village = village; 
-        _stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(_villageIndex).position); 
+        //_stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(_villageIndex).position); 
     }
     public void Execute()
     {

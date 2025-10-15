@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class Villager : MonoBehaviour
+public class Villager : MonoBehaviour //Хранить маршруты
 {
     public VillagerStateMachine stateMachine => _stateMachine; 
     public LayerMask VillageLayerMask;
@@ -14,12 +15,13 @@ public class Villager : MonoBehaviour
     private VillagerStateMachine _stateMachine;
     private NavMeshAgent _navMeshAgent;
 
+    public Transform[] _targetNpc;
 
     [Header("NeedsParameters")]
     public float EatEndTime { get; set; }
     public float SentimentEndTime { get; set; }
     public float EnergyEndTime { get; set; }
-
+    
     Villager()
     {
         _stateMachine = new VillagerStateMachine();

@@ -412,6 +412,7 @@ MonoBehaviour:
   VillageLayerMask:
     serializedVersion: 2
     m_Bits: 4096
+  _targetNpc: []
 --- !u!136 &60771033
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4981,6 +4982,7 @@ MonoBehaviour:
   VillageLayerMask:
     serializedVersion: 2
     m_Bits: 4096
+  _targetNpc: []
 --- !u!136 &730170059
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -8499,6 +8501,7 @@ MonoBehaviour:
   VillageLayerMask:
     serializedVersion: 2
     m_Bits: 4096
+  _targetNpc: []
 --- !u!1 &1055747385
 GameObject:
   m_ObjectHideFlags: 0
@@ -12798,7 +12801,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa328145855e7c4087eb393df530761, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DefaultWalkingPoints: []
   DefaultWalkingPointsList: []
   TargetPath0:
   - {fileID: 1346599066}
@@ -12817,7 +12819,6 @@ MonoBehaviour:
   - {fileID: 899416087}
   - {fileID: 898903801}
   - {fileID: 2017672564}
-  ListTargetPath: []
   listBeds:
   - {fileID: 1279251436}
   - {fileID: 241226612}
@@ -17526,6 +17527,7 @@ MonoBehaviour:
   VillageLayerMask:
     serializedVersion: 2
     m_Bits: 4096
+  _targetNpc: []
 --- !u!136 &1850366152
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -17675,6 +17677,7 @@ MonoBehaviour:
   VillageLayerMask:
     serializedVersion: 2
     m_Bits: 4096
+  _targetNpc: []
 --- !u!136 &1886984019
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -18730,15 +18733,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa328145855e7c4087eb393df530761, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DefaultWalkingPoints:
-  - {fileID: 1649859090}
-  - {fileID: 1532875289}
-  - {fileID: 473132228}
   DefaultWalkingPointsList: []
   TargetPath0: []
   TargetPath1: []
   TargetPath2: []
-  ListTargetPath: []
   listBeds:
   - {fileID: 317027322}
   listBedsBusy: []
@@ -20608,7 +20606,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!195 &2122904557
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -20646,6 +20644,7 @@ MonoBehaviour:
   VillageLayerMask:
     serializedVersion: 2
     m_Bits: 4096
+  _targetNpc: []
 --- !u!136 &2122904559
 CapsuleCollider:
   m_ObjectHideFlags: 0

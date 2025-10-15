@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
-using System;
+
 using Unity.VisualScripting;
 using System.Linq;
 
-public class TestVillage : AbstractVillage
+public class TestVillage : AbstractVillage //Только позиициииии
 {
-    public Transform[] DefaultWalkingPoints; //Массив Transform то есть позиции
+    //public Transform[] DefaultWalkingPoints; //Массив Transform то есть позиции
     public List<Transform> DefaultWalkingPointsList;
     //public Transform[] EatBarPoints;
     [Header("Настройка маршрутов")]
@@ -24,56 +24,51 @@ public class TestVillage : AbstractVillage
     {
         StageListTargetPath = new List<List<Transform>>();
         DefaultWalkingPointsList = new List<Transform>();
-        //StageListTargetPath.Add(new List<Transform>());
-        //StageListTargetPath.Add(ListTargetPath);
         StageListTargetPath.Add(new List<Transform>(TargetPath0));
         StageListTargetPath.Add(new List<Transform>(TargetPath1));
         StageListTargetPath.Add(new List<Transform>(TargetPath2));
-        string str = "";
-        foreach (List<Transform> sL in StageListTargetPath)
-        {
-            foreach (Transform sTemp in sL)
-            {
-                if (sTemp != null)
-                {
-                    str += " | " + sTemp;
-                } 
-                else
-                {
-                    str += " | ";
-                }
-            }
-            str += " | \n";
-        }
-        print(str);
-    }  
-    public override Transform GetDots(int index) //Делаем перегрузку метода.Получаем номер точки
-    {
-
-        //TargetPath = new Transform[5, DefaultWalkingPoints.Length];
-        //for (int i = 0; DefaultWalkingPoints.Length > i; i++)
+        //string str = "";
+        //foreach (List<Transform> sL in StageListTargetPath)
         //{
-        //    TargetPath[0, i] = DefaultWalkingPoints[i];
-
+        //    foreach (Transform sTemp in sL)
+        //    {
+        //        if (sTemp != null)
+        //        {
+        //            str += " | " + sTemp;
+        //        } 
+        //        else
+        //        {
+        //            str += " | ";
+        //        }
+        //    }
+        //    str += " | \n";
         //}
-        //print(TargetPath);
-        //ListTargetPath
+        //print(str);
+    }          
+    public override Transform[] GetDots() //Делаем перегрузку метода.Получаем номер точки
+    {
+        //int num = StageListTargetPath.Count;
+        //num = Mathf.Max(0, num);
+        int random = Random.Range(0, StageListTargetPath.Count);
 
-        //EatBarPoints2[0][0].transform;
-        //print(index);
-        if (StageListTargetPath != null)
+        if (StageListTargetPath.Count != 0)
         {
-            DefaultWalkingPointsList = StageListTargetPath[1];
+            DefaultWalkingPointsList = StageListTargetPath[random];
+
+            //StageListTargetPath.RemoveAt(random); //Незнаю нужно ли убирать маршрут
+
         }
         else print("Нет маршрутов надо бы поставить");
 
-        index %= DefaultWalkingPointsList.Count; //Начинаем с нулевой точки потом возращаем 1..2...5.  1 % 5 = 1, 2 % 5 = 2 и т.д
-        
-        return DefaultWalkingPointsList[index].transform; // обязательно инкремент после возращения точки, а то к нулевой никогда не придём
+        //index %= DefaultWalkingPointsList.Count; //Начинаем с нулевой точки потом возращаем 1..2...5.  1 % 5 = 1, 2 % 5 = 2 и т.д
+        //Делается это для того чтобы нельзя было заити за границу списка или массива
+        return DefaultWalkingPointsList.ToArray(); // обязательно инкремент после возращения точки, а то к нулевой никогда не придём
     }
-    public override void ReturnDots()
+    public override Transform ReturnDots(int index) //Через состояние Default +инкремент возращаются точки списка
     {
-        
+
+        index %= DefaultWalkingPointsList.Count;
+        return DefaultWalkingPointsList[index].transform;
     }
 
     public override Transform GetBeds(int indexBed)

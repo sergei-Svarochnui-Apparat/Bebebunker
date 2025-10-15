@@ -1,10 +1,12 @@
+using System.Linq;
 using UnityEngine;
 
 public class DefaultVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine; //Через неё получаем все состояния
     private AbstractVillage _village; //
-    private int _villageIndex = 0; 
+    private int _villageIndex = 0;
+    Transform[] VillageTarget;
     static readonly Collider[] _one = new Collider[1]; //
     public DefaultVillagerState(VillagerStateMachine stateMachine) //Через конструктор при созданни с DefaultVillagerState присваиваем _stateMachine
     {
@@ -19,7 +21,12 @@ public class DefaultVillagerState : IVillagerState
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return; //Если !true = false то всё, если true выполняем дальше
         
         _village = village; //Нашли AbstractVillage назначаем в _village
-        _stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(_villageIndex).position); //Получаем нулевая точка и идём
+        VillageTarget = _village.GetDots();
+        //Debug.Log(VillageTarget);
+
+        _stateMachine.currentVillager._targetNpc = VillageTarget;
+
+        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position); //Получаем нулевая точка и идём
 
     }
 
@@ -56,7 +63,10 @@ public class DefaultVillagerState : IVillagerState
             }
             else
             {
-                _stateMachine.currentVillager.navMeshAgent.SetDestination(_village.GetDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
+                Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
+                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position);
+                _villageIndex %= _stateMachine.currentVillager._targetNpc.Length;
+                //_stateMachine.currentVillager.navMeshAgent.SetDestination(_village.ReturnDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
             }
             
         }
