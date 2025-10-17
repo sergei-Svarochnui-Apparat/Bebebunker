@@ -16,6 +16,7 @@ public class Villager : MonoBehaviour //Хранить маршруты
     private NavMeshAgent _navMeshAgent;
 
     public Transform[] _targetNpc;
+    public int _targetNpcIndex = 0;
 
     [Header("NeedsParameters")]
     public float EatEndTime { get; set; }
@@ -32,9 +33,9 @@ public class Villager : MonoBehaviour //Хранить маршруты
         Eat = 1f;
         Sentiment = 1f;
         Energy = 1f;
-        EatEndTime = 5f;
-        SentimentEndTime = 7f;
-        EnergyEndTime = 9f;
+        EatEndTime = 7f;
+        SentimentEndTime = 8f;
+        EnergyEndTime = 50f;
         if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
             _navMeshAgent = navMesh; //Получаем 
         

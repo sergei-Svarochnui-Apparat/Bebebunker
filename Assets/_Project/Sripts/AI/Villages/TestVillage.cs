@@ -20,55 +20,30 @@ public class TestVillage : AbstractVillage //Только позиициииии
     [Header("Кровати которые заняты")]
     public List<Transform> listBedsBusy;
 
-    private void Start()
+    private void Awake() //Пришлось сделать awake т.к если СДЕЛАТЬ СТАРТ. Метод GetDots() вызывается ДО выполнения Start() и get dots скажем так не успевал взять там точки и всё 
     {
         StageListTargetPath = new List<List<Transform>>();
         DefaultWalkingPointsList = new List<Transform>();
         StageListTargetPath.Add(new List<Transform>(TargetPath0));
         StageListTargetPath.Add(new List<Transform>(TargetPath1));
         StageListTargetPath.Add(new List<Transform>(TargetPath2));
-        //string str = "";
-        //foreach (List<Transform> sL in StageListTargetPath)
-        //{
-        //    foreach (Transform sTemp in sL)
-        //    {
-        //        if (sTemp != null)
-        //        {
-        //            str += " | " + sTemp;
-        //        } 
-        //        else
-        //        {
-        //            str += " | ";
-        //        }
-        //    }
-        //    str += " | \n";
-        //}
-        //print(str);
     }          
     public override Transform[] GetDots() //Делаем перегрузку метода.Получаем номер точки
     {
-        //int num = StageListTargetPath.Count;
-        //num = Mathf.Max(0, num);
-        int random = Random.Range(0, StageListTargetPath.Count);
 
+        int random = Random.Range(0, StageListTargetPath.Count);
+        print(StageListTargetPath.Count);
         if (StageListTargetPath.Count != 0)
         {
             DefaultWalkingPointsList = StageListTargetPath[random];
 
             //StageListTargetPath.RemoveAt(random); //Незнаю нужно ли убирать маршрут
-
         }
         else print("Нет маршрутов надо бы поставить");
 
-        //index %= DefaultWalkingPointsList.Count; //Начинаем с нулевой точки потом возращаем 1..2...5.  1 % 5 = 1, 2 % 5 = 2 и т.д
+        //index %= DefaultWalkingPointsList.Count; //Начинаем с нулевой точки потом возращаем 1..2...5.  1 % 5 = 1, 2 % 5 = 2 и т.
         //Делается это для того чтобы нельзя было заити за границу списка или массива
         return DefaultWalkingPointsList.ToArray(); // обязательно инкремент после возращения точки, а то к нулевой никогда не придём
-    }
-    public override Transform ReturnDots(int index) //Через состояние Default +инкремент возращаются точки списка
-    {
-
-        index %= DefaultWalkingPointsList.Count;
-        return DefaultWalkingPointsList[index].transform;
     }
 
     public override Transform GetBeds(int indexBed)

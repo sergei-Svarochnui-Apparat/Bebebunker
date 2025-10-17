@@ -5,7 +5,7 @@ public class DefaultVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine; //Через неё получаем все состояния
     private AbstractVillage _village; //
-    private int _villageIndex = 0;
+    //private int _villageIndex = 0; //На вопросе ?
     Transform[] VillageTarget;
     static readonly Collider[] _one = new Collider[1]; //
     public DefaultVillagerState(VillagerStateMachine stateMachine) //Через конструктор при созданни с DefaultVillagerState присваиваем _stateMachine
@@ -26,7 +26,7 @@ public class DefaultVillagerState : IVillagerState
 
         _stateMachine.currentVillager._targetNpc = VillageTarget;
 
-        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position); //Получаем нулевая точка и идём
+        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_stateMachine.currentVillager._targetNpcIndex++].position); //Получаем нулевая точка и идём
 
     }
 
@@ -34,10 +34,10 @@ public class DefaultVillagerState : IVillagerState
     {
         //_stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
         //_stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
-        //_stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
+        _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
         //Debug.Log(_stateMachine.currentVillager.Eat);
         //Debug.Log(_stateMachine.currentVillager.Sentiment);
-        //Debug.Log(_stateMachine.currentVillager.Energy);
+        Debug.Log(_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
@@ -48,14 +48,14 @@ public class DefaultVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
             && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)// остановится и идти к след. точке
         {
-            if (_stateMachine.currentVillager.Energy <= 0.40f) //Сначала чекаем статы
+            if (_stateMachine.currentVillager.Energy <= 0.30f) //Сначала чекаем статы
             {
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
                 return; //Сделал для того что не выполнять следующее движение к точке 
             }
             else if (_stateMachine.currentVillager.Eat <= 0.25f)
             {
-
+                //_stateMachine.TransitionTo()
             }
             else if (_stateMachine.currentVillager.Sentiment <= 0.10f)
             {
@@ -63,9 +63,9 @@ public class DefaultVillagerState : IVillagerState
             }
             else
             {
-                Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
-                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position);
-                _villageIndex %= _stateMachine.currentVillager._targetNpc.Length;
+                //Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
+                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_stateMachine.currentVillager._targetNpcIndex++].position);
+                _stateMachine.currentVillager._targetNpcIndex %= _stateMachine.currentVillager._targetNpc.Length;
                 //_stateMachine.currentVillager.navMeshAgent.SetDestination(_village.ReturnDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
             }
             
@@ -74,6 +74,6 @@ public class DefaultVillagerState : IVillagerState
 
     public void Exit()
     {
-
+        _stateMachine.currentVillager._targetNpcIndex = 0;
     }
 }

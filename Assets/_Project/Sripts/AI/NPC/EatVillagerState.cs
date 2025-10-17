@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class EatVillagerState : IVillagerState
 {
-    string fff = "dfgdsgd";
     private VillagerStateMachine _stateMachine;
     private AbstractVillage _village;
     private int _villageIndex = 0;
