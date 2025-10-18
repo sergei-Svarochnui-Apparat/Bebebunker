@@ -33,8 +33,8 @@ public class Villager : MonoBehaviour //Хранить маршруты
         Eat = 1f;
         Sentiment = 1f;
         Energy = 1f;
-        EatEndTime = 7f;
-        SentimentEndTime = 8f;
+        EatEndTime = 35f;
+        SentimentEndTime = 40f;
         EnergyEndTime = 50f;
         if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
             _navMeshAgent = navMesh; //Получаем 

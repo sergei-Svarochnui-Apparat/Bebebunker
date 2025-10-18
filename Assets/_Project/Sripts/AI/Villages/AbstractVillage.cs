@@ -3,7 +3,11 @@ using UnityEngine;
 public abstract class AbstractVillage : MonoBehaviour
 {
     public abstract Transform[] GetDots();
-    public abstract Transform GetBeds(int b);
-    public abstract void ReturnBeds(int c);
-    public abstract Transform GetBar(int d);
+    public abstract Transform GetBeds(int index);
+    public abstract void ReturnBeds(int index);
+    public abstract Transform GetBar(int index);
+    public abstract void ReturnBar(int index);
+    public abstract Transform GetSentimentsPoint(int index);
+    public abstract void ReturnSentimentsPoint(int index);
+
 }

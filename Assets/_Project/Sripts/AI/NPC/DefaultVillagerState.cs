@@ -33,11 +33,12 @@ public class DefaultVillagerState : IVillagerState
     public void Execute()
     {
         //_stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
-        //_stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
-        _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
-        //Debug.Log(_stateMachine.currentVillager.Eat);
-        //Debug.Log(_stateMachine.currentVillager.Sentiment);
-        Debug.Log(_stateMachine.currentVillager.Energy);
+        _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
+        //_stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
+
+        //Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
+        Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
+        //Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
@@ -55,11 +56,13 @@ public class DefaultVillagerState : IVillagerState
             }
             else if (_stateMachine.currentVillager.Eat <= 0.25f)
             {
-                //_stateMachine.TransitionTo()
+                _stateMachine.TransitionTo(_stateMachine.EatState);
+                return;
             }
-            else if (_stateMachine.currentVillager.Sentiment <= 0.10f)
+            else if (_stateMachine.currentVillager.Sentiment <= 0.50f)
             {
-
+                _stateMachine.TransitionTo(_stateMachine.Sentiment);
+                return;
             }
             else
             {

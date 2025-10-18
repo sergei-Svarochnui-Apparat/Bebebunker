@@ -19,6 +19,14 @@ public class TestVillage : AbstractVillage //Только позиициииии
     public List<Transform> listBeds;
     [Header("Кровати которые заняты")]
     public List<Transform> listBedsBusy;
+    [Header("Настройка столовки")]
+    public List<Transform> listEatPlace;
+    [Header("Занятые места в столовке")]
+    public List<Transform> listEatPlaceBusy;
+    [Header("Настройка настроения")]
+    public List<Transform> listSentiments;
+    [Header("Занятые места настрояния")]
+    public List<Transform> listSentimentsBusy;
 
     private void Awake() //Пришлось сделать awake т.к если СДЕЛАТЬ СТАРТ. Метод GetDots() вызывается ДО выполнения Start() и get dots скажем так не успевал взять там точки и всё 
     {
@@ -48,15 +56,16 @@ public class TestVillage : AbstractVillage //Только позиициииии
 
     public override Transform GetBeds(int indexBed)
     {
-        Transform _transformDot = listBeds[indexBed];
-        if (listBeds != null)
-        {
 
+        Transform _transformDot = listBeds[indexBed];
+        if (listBeds.Count != 0)
+        {
             listBedsBusy.Add(listBeds[indexBed]);
             listBeds.RemoveAt(indexBed);
         }
         else
         {
+            return null;
             //StartCoroutine(WaitBeds());
         }
         return _transformDot;
@@ -68,9 +77,43 @@ public class TestVillage : AbstractVillage //Только позиициииии
     }
     public override Transform GetBar(int indexBar)
     {
-
+        int random = Mathf.Max(0, listEatPlace.Count);
+        Transform _transformBar = listEatPlace[indexBar];
+        if (listEatPlace.Count != 0)
+        {
+            listEatPlaceBusy.Add(listEatPlace[indexBar]);
+            listEatPlace.RemoveAt(indexBar);
+        }
+        else
+        {
+            
+        }
         //EatBarPoints
-        return null;
+        return _transformBar;
+    }
+    public override void ReturnBar(int g)
+    {
+        listEatPlace.Add(listEatPlaceBusy[g]);
+        listEatPlaceBusy.Remove(listEatPlaceBusy[g]);
+    }
+    public override Transform GetSentimentsPoint(int indexSentiment)
+    {
+        Transform sentimentPoint = null;
+        if (listSentiments.Count != 0)
+        {
+            listSentimentsBusy.Add(listSentiments[indexSentiment]);
+            listSentiments.RemoveAt(indexSentiment);
+        }
+        else
+        {
+            return null;
+        }
+        return sentimentPoint;
+    }
+    public override void ReturnSentimentsPoint(int indexSentiment)
+    {
+        listSentiments.Add(listSentimentsBusy[indexSentiment]);
+        listSentimentsBusy.Remove(listSentimentsBusy[indexSentiment]);
     }
     //private IEnumerator WaitBeds()
     //{

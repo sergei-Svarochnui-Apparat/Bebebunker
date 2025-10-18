@@ -58,7 +58,7 @@ public class EnergyVillagerState : IVillagerState
         if (_sleepTime < 0.00000f)
         {
             Debug.Log("Спит");
-            _stateMachine.currentVillager.Energy = 1;
+            _stateMachine.currentVillager.Energy = 1f;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
 
         }
