@@ -44,7 +44,7 @@ public class SentimentVillagerState : IVillagerState
     public void Exit()
     {
         _sentimentTime = 10f;
-        //_village.ReturnSentimentsPoint(_villageIndex);
+        _village.ReturnSentimentsPoint(_villageIndex);
     }
     void DoSentiment()
     {

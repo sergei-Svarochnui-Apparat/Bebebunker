@@ -8,6 +8,7 @@ public class EnergyVillagerState : IVillagerState
     private AbstractVillage _village;
     private int _villageIndexDots = 0;
     private float _sleepTime = 10f;
+    private float _sleepTimeNight = 100f;
 
     static readonly Collider[] _one = new Collider[1];
 
@@ -43,7 +44,13 @@ public class EnergyVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending
         && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
+            if (TimeOfYear.OnNight == true)
+            {
+                DoSleepNight();
+                return;
+            }
             DoSleep();
+
         }
     }
     public void Exit()
@@ -59,6 +66,19 @@ public class EnergyVillagerState : IVillagerState
         {
             Debug.Log("Спит");
             _stateMachine.currentVillager.Energy = 1f;
+            _stateMachine.TransitionTo(_stateMachine.DefaultState);
+
+        }
+    }
+    void DoSleepNight()
+    {
+        _sleepTimeNight -= Time.deltaTime;
+        Debug.Log(_sleepTimeNight);
+        if (_sleepTimeNight < 0.00000f)
+        {
+            Debug.Log("Спит");
+            _stateMachine.currentVillager.Energy = 1f;
+            TimeOfYear.OnNight = false;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
 
         }

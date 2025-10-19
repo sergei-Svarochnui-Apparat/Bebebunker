@@ -24,7 +24,11 @@ public class EatVillagerState : IVillagerState
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(bar.position);
         }
-        else _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        else
+        {
+            //_stateMachine.currentVillager.Eat = 1f;
+            _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        }
     }
     public void Execute()
     {

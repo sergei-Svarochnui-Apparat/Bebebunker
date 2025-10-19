@@ -32,13 +32,13 @@ public class DefaultVillagerState : IVillagerState
 
     public void Execute()
     {
-        //_stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
+        _stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
         _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
-        //_stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
+        _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
 
-        //Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
+        Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
         Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
-        //Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
+        Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
@@ -49,17 +49,17 @@ public class DefaultVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
             && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)// остановится и идти к след. точке
         {
-            if (_stateMachine.currentVillager.Energy <= 0.30f) //Сначала чекаем статы
+            if (_stateMachine.currentVillager.Energy <= 0.12f) //Сначала чекаем статы
             {
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
                 return; //Сделал для того что не выполнять следующее движение к точке 
             }
-            else if (_stateMachine.currentVillager.Eat <= 0.25f)
+            else if (_stateMachine.currentVillager.Eat <= 0.15f)
             {
                 _stateMachine.TransitionTo(_stateMachine.EatState);
                 return;
             }
-            else if (_stateMachine.currentVillager.Sentiment <= 0.50f)
+            else if (_stateMachine.currentVillager.Sentiment <= 0.18f)
             {
                 _stateMachine.TransitionTo(_stateMachine.Sentiment);
                 return;

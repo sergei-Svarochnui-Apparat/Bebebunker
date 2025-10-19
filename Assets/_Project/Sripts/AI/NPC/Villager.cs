@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -17,6 +18,7 @@ public class Villager : MonoBehaviour //Хранить маршруты
 
     public Transform[] _targetNpc;
     public int _targetNpcIndex = 0;
+    public static Action TriggerNPCGoHome;
 
     [Header("NeedsParameters")]
     public float EatEndTime { get; set; }
@@ -30,20 +32,23 @@ public class Villager : MonoBehaviour //Хранить маршруты
     
     void Start()
     {
+
         Eat = 1f;
         Sentiment = 1f;
         Energy = 1f;
-        EatEndTime = 35f;
-        SentimentEndTime = 40f;
+        EatEndTime = 40f;
+        SentimentEndTime = 45f;
         EnergyEndTime = 50f;
         if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
             _navMeshAgent = navMesh; //Получаем 
         
         _stateMachine.Init(this, _stateMachine.DefaultState);
+
     }
 
     void Update()
     {
         _stateMachine.Execute();
     }
+
 }

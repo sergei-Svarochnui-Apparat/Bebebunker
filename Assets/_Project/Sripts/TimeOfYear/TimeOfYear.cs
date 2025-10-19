@@ -22,13 +22,16 @@ public class TimeOfYear : MonoBehaviour
     [SerializeField] private string _starPower = "";
     [SerializeField] private string _starIntensity = "";
 
-    private float _allTime;
+    private float _allTime = 0f;
     private float _dayNightCycleDuration = 100f;
     private float timeForPeriod;
     public Sequence _sequenceTime;
     public static Action StartDay;
     private bool switchDawn;
     [SerializeField] private bool switchTime;
+    public static bool OnNight {get; set;}
+
+
     private void Awake()
     {
 
@@ -53,10 +56,11 @@ public class TimeOfYear : MonoBehaviour
             AllTimeMinus();
         }
 
-        //GlobalPeriod();
+        GlobalPeriod();
     }
     private void AllTimePlus()
     {
+        Debug.Log(_allTime);
         if (_allTime <= 100f)
         {
             _allTime += Time.deltaTime;
@@ -97,15 +101,15 @@ public class TimeOfYear : MonoBehaviour
         {
             SetValueDayNight(timeForPeriod);
 
-            //if (_allTime > 40f && _allTime < 60f)
-            //{
-            //    float morningProgress = (_allTime - 0f) / 75f;
-            //    SetValueTest(1f - morningProgress);
-            //    print("�������");
-            //}
+            if (_allTime > 40f && _allTime < 60f)
+            {
+                float morningProgress = (_allTime - 0f) / 75f;
+                SetValueTest(1f - morningProgress);
+                print("�������");
+            }
             if (_allTime > 3f && _allTime < 25f && switchDawn != true)
             {
-                //MorningDawnValue();
+                MorningDawnValue();
                 StartCoroutine(MorningDawnValueCor());
                 switchDawn = true;
                 //print("������� ���������");
@@ -129,12 +133,15 @@ public class TimeOfYear : MonoBehaviour
         //NightPeriod
         if (_allTime > 75f && _allTime <= 100f)
         {
-
+            OnNight = true;
+            
             SetValueDayNight(timeForPeriod);
             if (_allTime > 80f && _allTime < 90f && switchDawn == true)
             {
+
                 NightDawnValue();
                 switchDawn = false;
+
             }
             //print("NightPeriod");
         }
@@ -153,7 +160,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private void SetValueDayNight(float value)
     {
-//        _skyboxMaterial.SetFloat(_dayNightSlider, value);
+        _skyboxMaterial.SetFloat(_dayNightSlider, value);
     }
     private float GetValueTest()
     {
@@ -161,7 +168,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private void SetValueTest(float value)
     {
-//        _skyboxMaterial.SetFloat(_test, value);
+        _skyboxMaterial.SetFloat(_test, value);
     }
     [Button] 
     private void StartNewDay()

@@ -57,9 +57,10 @@ public class TestVillage : AbstractVillage //Только позиициииии
     public override Transform GetBeds(int indexBed)
     {
 
-        Transform _transformDot = listBeds[indexBed];
+        Transform _transformDot = null; 
         if (listBeds.Count != 0)
         {
+            _transformDot = listBeds[indexBed];
             listBedsBusy.Add(listBeds[indexBed]);
             listBeds.RemoveAt(indexBed);
         }
@@ -72,35 +73,50 @@ public class TestVillage : AbstractVillage //Только позиициииии
     }
     public override void ReturnBeds(int a)
     {
-        listBeds.Add(listBedsBusy[a]);
-        listBedsBusy.Remove(listBedsBusy[a]);
+        if (listBedsBusy.Count != 0)
+        {
+            listBeds.Add(listBedsBusy[a]);
+            listBedsBusy.Remove(listBedsBusy[a]);
+        }
+        else
+        {
+            return;
+        }
     }
     public override Transform GetBar(int indexBar)
     {
         int random = Mathf.Max(0, listEatPlace.Count);
-        Transform _transformBar = listEatPlace[indexBar];
+        Transform _transformBar = null;
         if (listEatPlace.Count != 0)
         {
+            _transformBar = listEatPlace[indexBar];
             listEatPlaceBusy.Add(listEatPlace[indexBar]);
             listEatPlace.RemoveAt(indexBar);
         }
         else
         {
-            
+            return null;
         }
-        //EatBarPoints
         return _transformBar;
     }
     public override void ReturnBar(int g)
     {
-        listEatPlace.Add(listEatPlaceBusy[g]);
-        listEatPlaceBusy.Remove(listEatPlaceBusy[g]);
+        if (listEatPlaceBusy.Count != 0)
+        {
+            listEatPlace.Add(listEatPlaceBusy[g]);
+            listEatPlaceBusy.Remove(listEatPlaceBusy[g]);
+        }
+        else 
+        {
+            Debug.Log("ReturnBar");
+        }
     }
     public override Transform GetSentimentsPoint(int indexSentiment)
     {
         Transform sentimentPoint = null;
         if (listSentiments.Count != 0)
         {
+            sentimentPoint = listSentiments[indexSentiment];
             listSentimentsBusy.Add(listSentiments[indexSentiment]);
             listSentiments.RemoveAt(indexSentiment);
         }
@@ -112,8 +128,15 @@ public class TestVillage : AbstractVillage //Только позиициииии
     }
     public override void ReturnSentimentsPoint(int indexSentiment)
     {
-        listSentiments.Add(listSentimentsBusy[indexSentiment]);
-        listSentimentsBusy.Remove(listSentimentsBusy[indexSentiment]);
+        if (listSentimentsBusy.Count != 0)
+        {
+            listSentiments.Add(listSentimentsBusy[indexSentiment]);
+            listSentimentsBusy.Remove(listSentimentsBusy[indexSentiment]);
+        }
+        else
+        {
+            Debug.Log("ReturnSentimentsPoint");
+        }
     }
     //private IEnumerator WaitBeds()
     //{
