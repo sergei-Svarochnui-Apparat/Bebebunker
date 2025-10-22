@@ -10,7 +10,7 @@ public class TimeOfYear : MonoBehaviour
 {
     [Header("Shader Settings")]
     [SerializeField] private Material _skyboxMaterial;
-    [SerializeField] private string _сloudScale = "";
+    //[SerializeField] private string _пїЅloudScale = "";
     [SerializeField] private string _panSpeed = "";
     [SerializeField] private string _blendHeight = "";
     [SerializeField] private string _cloudDensity = "";
@@ -22,16 +22,16 @@ public class TimeOfYear : MonoBehaviour
     [SerializeField] private string _starPower = "";
     [SerializeField] private string _starIntensity = "";
 
-
-
-
-    private float _allTime;
+    private float _allTime = 0f;
     private float _dayNightCycleDuration = 100f;
     private float timeForPeriod;
     public Sequence _sequenceTime;
     public static Action StartDay;
     private bool switchDawn;
     [SerializeField] private bool switchTime;
+    public static bool OnNight {get; set;}
+
+
     private void Awake()
     {
 
@@ -60,6 +60,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private void AllTimePlus()
     {
+        Debug.Log(_allTime);
         if (_allTime <= 100f)
         {
             _allTime += Time.deltaTime;
@@ -100,18 +101,18 @@ public class TimeOfYear : MonoBehaviour
         {
             SetValueDayNight(timeForPeriod);
 
-            //if (_allTime > 40f && _allTime < 60f)
-            //{
-            //    float morningProgress = (_allTime - 0f) / 75f;
-            //    SetValueTest(1f - morningProgress);
-            //    print("Рассвет");
-            //}
+            if (_allTime > 40f && _allTime < 60f)
+            {
+                float morningProgress = (_allTime - 0f) / 75f;
+                SetValueTest(1f - morningProgress);
+                print("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ");
+            }
             if (_allTime > 3f && _allTime < 25f && switchDawn != true)
             {
-                //MorningDawnValue();
+                MorningDawnValue();
                 StartCoroutine(MorningDawnValueCor());
                 switchDawn = true;
-                //print("Рассвет убирается");
+                //print("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ");
             }
             //print("MorningPeriod");
         }
@@ -132,12 +133,15 @@ public class TimeOfYear : MonoBehaviour
         //NightPeriod
         if (_allTime > 75f && _allTime <= 100f)
         {
-
+            OnNight = true;
+            
             SetValueDayNight(timeForPeriod);
             if (_allTime > 80f && _allTime < 90f && switchDawn == true)
             {
+
                 NightDawnValue();
                 switchDawn = false;
+
             }
             //print("NightPeriod");
         }
@@ -188,7 +192,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private IEnumerator NightDawnValueCor()
     {
-        float targetValue = 0f;// Переделать
+        float targetValue = 0f;// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         float currentValue = GetValueTest();
         while (currentValue < targetValue)
         {
