@@ -8,8 +8,8 @@ namespace PlayerController
     public class FPController : MonoBehaviour
     {
         [Header("Movement Parameters")] 
-        public float MaxSpeed => sprintInput ? runSpeed : walkSpeed;
-        public float Acceleration => sprintInput ? accelerationRunSpeed : accelerationWalkSpeed;
+        public float MaxSpeed => sprintInput & moveInput.y >= 1 ? runSpeed : moveInput.y <= -0.5f ?  walkSpeed / 2 : walkSpeed;
+        public float Acceleration => sprintInput & moveInput.y >= 1 ? accelerationRunSpeed : moveInput.y <= -0.5f ? accelerationWalkSpeed / 2 : accelerationRunSpeed;
         
         [SerializeField] private float walkSpeed = 15;
         [SerializeField] private float runSpeed = 60;
@@ -32,7 +32,8 @@ namespace PlayerController
         private CharacterController _characterController;
         
         [Header("Look Parameters")]
-        public Vector2 lookSensitivity = new Vector2(0.1f, 0.1f);
+        public Vector2 lookSensitivity = new Vector2(0.01f, 0.01f);
+        public int lookSensMultiplier = 10;
         public float pitchLimit = 90f;
         [SerializeField] private float currentPitch = 0f;
 
@@ -56,7 +57,7 @@ namespace PlayerController
         {
             get
             {
-                return isSprinting ? cameraSprintFOV : cameraNormalFOV;
+                return isSprinting & moveInput.y >= 1 ? cameraSprintFOV : cameraNormalFOV;
             }
         }
         
@@ -72,22 +73,17 @@ namespace PlayerController
         void Start()
         {
             _characterController = GetComponent<CharacterController>();
-
         }
 
-        void Update()
+        private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                verticalVelocity = 0;
-            }
+            LookUpdate();
+            CameraUpdate();
+            MoveUpdate();
+            UpMove();
         }
 
-        private void OnCollisionEnter(Collision other)
-        {
-            print(other.gameObject.name);
-        }
-        
+
         public void CurrentVelocityZ()
         {
             CurrentVelocity = Vector3.zero;
@@ -143,7 +139,7 @@ namespace PlayerController
 
         public void LookUpdate()
         {
-            Vector2 input = new Vector2(lookInput.x * lookSensitivity.x, lookInput.y * lookSensitivity.y);
+            Vector2 input = new Vector2(lookInput.x * lookSensitivity.x * lookSensMultiplier, lookInput.y * lookSensitivity.y * lookSensMultiplier);
             
             CurrentPitch -= input.y;
             fpCamera.transform.localRotation = Quaternion.Euler(currentPitch, 0f, 0f);
