@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class Billboard : MonoBehaviour
 {
-    [SerializeField] private UnityEngine.GameObject RotateObj;
     private Camera _mainCamera;
+    [SerializeField] float refDist = 3f, refScale = 1f;
     private void Start()
     {
         _mainCamera = Camera.main;
@@ -12,7 +12,10 @@ public class Billboard : MonoBehaviour
     private void Update()
     {
         if (_mainCamera == null) return;
-        Quaternion lookRot = Quaternion.LookRotation(_mainCamera.transform.position - RotateObj.transform.position);
-        RotateObj.transform.rotation = lookRot;
+        var toCam = _mainCamera.transform.position - gameObject.transform.position;
+        gameObject.transform.rotation = Quaternion.LookRotation(toCam, Vector3.up);
+        
+        float d = toCam.magnitude;
+        gameObject.transform.localScale = Vector3.one * (refScale * d / refDist);
     }
 }
