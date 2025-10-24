@@ -16,7 +16,7 @@ public class HintCulling : MonoBehaviour
     private BoundingSphere[] _spheres;
 
     private readonly List<Transform> _anchors = new();
-    private readonly List<GameObject> _hintRoots = new();
+    private readonly List<AbstractHintCullingObj> _hintRoots = new();
     private int _count;
 
     void Awake()
@@ -35,7 +35,7 @@ public class HintCulling : MonoBehaviour
         _cg.SetBoundingSpheres(_spheres);
         _cg.SetBoundingSphereCount(0);
         _cg.SetBoundingDistances(new float[] { showDistance });
-        _cg.SetDistanceReferencePoint(_cam.transform);       // ★ дистанция считается от камеры
+        _cg.SetDistanceReferencePoint(_cam.transform);       
         _cg.onStateChanged += OnStateChanged;
     }
 
@@ -59,7 +59,7 @@ public class HintCulling : MonoBehaviour
         }
     }
 
-    public void Register(Transform anchor, GameObject hintRoot)
+    public void Register(Transform anchor, AbstractHintCullingObj hintRoot)
     {
         int i = _count++;
         _anchors.Add(anchor);
@@ -74,18 +74,17 @@ public class HintCulling : MonoBehaviour
         _spheres[i] = new BoundingSphere(anchor.position, sphereRadius);
         _cg.SetBoundingSphereCount(_count);
 
-        if (hintRoot) hintRoot.SetActive(false);
+        //if (hintRoot) hintRoot.gameObject.SetActive(false);
     }
 
     void OnStateChanged(CullingGroupEvent e)
     {
-        // ★ только дистанция: band 0 => ближе showDistance
-        bool on = e.currentDistance == 0 & e.isVisible;
-        var go = _hintRoots[e.index];
-        if (go) go.SetActive(on);
+        //bool on = e.currentDistance == 0 & e.isVisible;
+        var obj = _hintRoots[e.index];
+        if (obj) obj.Interact(e);
+        //obj.gameObject.SetActive(on);
     }
-
-    // Gizmos: радиус у камеры + сферы объектов
+    
     void OnDrawGizmos()
     {
         var cam = _cam ? _cam : Camera.main;

@@ -1,9 +1,15 @@
+using System;
 using UnityEngine;
 
 public class Billboard : MonoBehaviour
 {
-    private Camera _mainCamera;
     [SerializeField] float refDist = 3f, refScale = 1f;
+    [SerializeField] private Renderer _planeRenderer;
+    [SerializeField] private Renderer _textRenderer;
+    
+    private Camera _mainCamera;
+    
+
     private void Start()
     {
         _mainCamera = Camera.main;
@@ -17,5 +23,18 @@ public class Billboard : MonoBehaviour
         
         float d = toCam.magnitude;
         gameObject.transform.localScale = Vector3.one * (refScale * d / refDist);
+        
+    }
+
+    public void Visible()
+    {
+        _planeRenderer.enabled = true;
+        _textRenderer.enabled = true;
+    }
+    
+    public void Invisible()
+    {
+        _planeRenderer.enabled = false;
+        _textRenderer.enabled = false;
     }
 }
