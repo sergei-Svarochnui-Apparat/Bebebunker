@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,27 +11,32 @@ namespace PlayerController
 
         private FPController fpController;
         private InteractionSystem _interactionSystem;
+        private PlayerInput _playerInput;
+        private InputAction _move, _look, _jump, _sprint, _interact;
 
-
-        private void OnMove(InputValue value)
+        private void Awake()
         {
-            fpController.moveInput = value.Get<Vector2>();
+            _playerInput = GetComponent<PlayerInput>();
         }
 
-        private void OnLook(InputValue value)
+        private void OnMove(InputAction.CallbackContext context)
         {
-            fpController.lookInput = value.Get<Vector2>();
+            fpController.moveInput = context.ReadValue<Vector2>();
         }
 
-        private void OnSprint(InputValue value)
+        private void OnLook(InputAction.CallbackContext context)
         {
-            fpController.sprintInput = value.isPressed;
+            fpController.lookInput = context.ReadValue<Vector2>();
         }
 
-        private void OnJump(InputValue value)
+        private void OnSprint(InputAction.CallbackContext context)
         {
+            fpController.sprintInput = context.ReadValueAsButton();
+        }
 
-            if (value.isPressed && _onJump)
+        private void OnJump(InputAction.CallbackContext context)
+        {
+            if (context.ReadValueAsButton())
             {
                 fpController.TryJump();
             }
@@ -46,6 +52,8 @@ namespace PlayerController
         {
             if (!value.isPressed) // обычное нажатие
                 _interactionSystem.Interact();
+            
+            
         }
 
         public void StartJump()
@@ -63,10 +71,33 @@ namespace PlayerController
         {
             fpController = GetComponent<FPController>();
             _interactionSystem = GetComponent<InteractionSystem>();
+
             
+
             Cursor.visible = false;
             Cursor.lockState = CursorLockMode.Locked;
         }
 
+        private void OnEnable()
+        {
+            var map = _playerInput.currentActionMap;
+            
+            _move = map["Move"];
+            _look = map["Look"];
+            _jump = map["Jump"];
+            _sprint = map["Sprint"];
+            _interact = map["Interact"];
+            
+            _move.performed += OnMove;
+            
+            _look.performed += OnLook;
+
+            _sprint.started += OnSprint;
+            _sprint.canceled += OnSprint;
+
+            _jump.started += OnJump;
+            _jump.canceled += OnJump;
+
+        }
     }
 }

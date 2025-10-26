@@ -12,12 +12,12 @@ public class DeafaultState : IPlayerStates
     public void Enter()
     {
         _playerStateMachine.BrainPlayer.StartJump();
-        //Debug.Log("Äåôîëò");
+        //Debug.Log("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 
     }
     public void Execute()
     {
-        _playerStateMachine.FPControlleR.MoveUpdate();
+        _playerStateMachine.FPControlleR.Movement();
         _playerStateMachine.FPControlleR.LookUpdate();
         _playerStateMachine.FPControlleR.CameraUpdate();
     }

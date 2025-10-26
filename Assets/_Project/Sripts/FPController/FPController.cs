@@ -4,13 +4,12 @@ using UnityEngine;
 
 namespace PlayerController
 {
-    [RequireComponent(typeof(CharacterController))]
+
     public class FPController : MonoBehaviour
     {
         [Header("Movement Parameters")] 
-        public float MaxSpeed => sprintInput & moveInput.y >= 1 ? runSpeed : moveInput.y <= -0.5f ?  walkSpeed / 2 : walkSpeed;
-        public float Acceleration => sprintInput & moveInput.y >= 1 ? accelerationRunSpeed : moveInput.y <= -0.5f ? accelerationWalkSpeed / 2 : accelerationRunSpeed;
-        
+        [SerializeField] float coyoteTime = 0.15f;
+        [SerializeField] float jumpBufferTime = 0.10f;
         [SerializeField] private float walkSpeed = 15;
         [SerializeField] private float runSpeed = 60;
         [SerializeField] private float accelerationWalkSpeed = 90;
@@ -43,8 +42,16 @@ namespace PlayerController
         public Vector3 CurrentVelocity { get; private set; }
         public float CurrentSpeed { get; private set; }
         public bool isGrounded => _characterController.isGrounded;
-        [SerializeField] private bool _onStay = true;
-        public bool OnStay => _onStay;
+        
+        //public bool OnStay => _onStay;
+        
+        
+        private float _currSpeed => sprintInput & moveInput.y >= 1 ? runSpeed : moveInput.y <= -0.5f ?  walkSpeed / 2 : walkSpeed;
+        private float Acceleration => sprintInput & moveInput.y >= 1 ? accelerationRunSpeed : moveInput.y <= -0.5f ? accelerationWalkSpeed / 2 : accelerationRunSpeed;
+        private float _coyoteTimer;
+        private bool _groundedPrev;
+        private float _jumpBufferTimer;
+        
         public bool isSprinting
         {
             get
@@ -79,15 +86,55 @@ namespace PlayerController
         {
             LookUpdate();
             CameraUpdate();
-            MoveUpdate();
-            UpMove();
+            Movement();
         }
-
 
         public void CurrentVelocityZ()
         {
             CurrentVelocity = Vector3.zero;
         }
+
+        
+
+        public void Movement()
+        {
+            if (_coyoteTimer > 0f) _coyoteTimer -= Time.deltaTime;
+            if (_jumpBufferTimer > 0f) _jumpBufferTimer -= Time.deltaTime;
+            
+            Vector3 dir = transform.right * moveInput.x + transform.forward * moveInput.y;
+            if (dir.sqrMagnitude > 1f) dir.Normalize();
+            Vector3 vel = dir * _currSpeed;
+            
+            if (_groundedPrev && verticalVelocity <= 0f) verticalVelocity = -2f;
+            else verticalVelocity += Physics.gravity.y * gravityScale * Time.deltaTime;
+            
+            if (_jumpBufferTimer > 0f && (_groundedPrev || _coyoteTimer > 0f))
+            {
+                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y * gravityScale);
+                _jumpBufferTimer = 0f;
+                _coyoteTimer = 0f;
+                _groundedPrev = false;
+            }
+
+            vel.y = verticalVelocity;
+            
+            CollisionFlags flags = _characterController.Move(vel * Time.deltaTime);
+            
+            if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
+                verticalVelocity = 0f;
+            
+            bool groundedNow = (flags & CollisionFlags.Below) != 0;
+            if (groundedNow)
+            {
+                _coyoteTimer = coyoteTime; 
+                if (verticalVelocity < 0f) verticalVelocity = -2f;
+            }
+            _groundedPrev = groundedNow;
+            
+        }
+
+        
+        
         public void UpMove()
         {
             if (isGrounded && verticalVelocity <= 0.01f)
@@ -98,45 +145,9 @@ namespace PlayerController
             }
             Vector3 fullVector = new Vector3(CurrentVelocity.x, verticalVelocity, CurrentVelocity.z);
 
-            CollisionFlags flags = _characterController.Move(fullVector * Time.deltaTime);
+            _characterController.Move(fullVector * Time.deltaTime);
         }
-
-        public void MoveUpdate()
-        {
-            Vector3 motion = transform.forward * moveInput.y + transform.right * moveInput.x;
-            motion.y = 0f;
-            motion.Normalize();
-            
-            if (motion.sqrMagnitude > 0.01f)
-            {
-                CurrentVelocity = Vector3.MoveTowards(CurrentVelocity, motion * MaxSpeed,
-                    Acceleration * Time.deltaTime);
-
-            }
-            else
-            {
-                CurrentVelocity = Vector3.MoveTowards(CurrentVelocity, Vector3.zero, Acceleration * Time.deltaTime);
-            }
-
-            if (isGrounded && verticalVelocity <= 0.01f)
-                verticalVelocity = -gravityScale;
-            else
-            {
-                verticalVelocity += Physics.gravity.y * (gravityScale * Time.deltaTime);
-            }
-
-            Vector3 fullVector = new Vector3(CurrentVelocity.x, verticalVelocity, CurrentVelocity.z);
-            
-            CollisionFlags flags = _characterController.Move(fullVector * Time.deltaTime);
-
-            if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0.1f)
-            {
-                verticalVelocity = 0;
-            }
-            
-            CurrentSpeed = CurrentVelocity.magnitude;
-        }
-
+        
         public void LookUpdate()
         {
             Vector2 input = new Vector2(lookInput.x * lookSensitivity.x * lookSensMultiplier, lookInput.y * lookSensitivity.y * lookSensMultiplier);
@@ -163,13 +174,7 @@ namespace PlayerController
 
         public void TryJump()
         {
-            if (isGrounded == false)
-            {
-                
-                return;
-            }
-            verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y * gravityScale);
-
+            _jumpBufferTimer = jumpBufferTime;
         }
     }
 }

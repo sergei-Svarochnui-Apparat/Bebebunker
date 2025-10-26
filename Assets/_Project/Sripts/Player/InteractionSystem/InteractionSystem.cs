@@ -27,7 +27,7 @@ public class InteractionSystem : MonoBehaviour
     public void CheckInteraction()
     {
         ray = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-
+        
         if (Physics.Raycast(ray, out hit, MaxDistance, LayerMask))
         {
             if (!hit.collider.TryGetComponent(out AbstractInteractor newInteractor) && _currentInteractor != null)
@@ -47,7 +47,6 @@ public class InteractionSystem : MonoBehaviour
         {
             _currentInteractor.Deselect();
             _currentInteractor = null;
-            print("No interaction found");
         }
     }
 
