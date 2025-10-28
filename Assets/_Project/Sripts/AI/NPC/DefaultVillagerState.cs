@@ -32,9 +32,9 @@ public class DefaultVillagerState : IVillagerState
 
     public void Execute()
     {
-        _stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
+        //_stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
         _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
-        _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
+        //_stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
 
         Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
         Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);

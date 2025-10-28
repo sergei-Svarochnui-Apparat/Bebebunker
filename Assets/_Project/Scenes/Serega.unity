@@ -16148,6 +16148,7 @@ GameObject:
   - component: {fileID: 1405698506}
   - component: {fileID: 1405698505}
   - component: {fileID: 1405698509}
+  - component: {fileID: 1405698510}
   m_Layer: 12
   m_Name: SphereVillage
   m_TagString: Untagged
@@ -16183,6 +16184,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   barManager: {fileID: 1405698509}
+  sentimentManager: {fileID: 1405698510}
   DefaultWalkingPointsList: []
   TargetPath0:
   - {fileID: 1346599066}
@@ -16210,10 +16212,6 @@ MonoBehaviour:
   - {fileID: 152401476}
   - {fileID: 1941566287}
   listBedsBusy: []
-  listSentiments:
-  - {fileID: 1672219267}
-  - {fileID: 815987378}
-  listSentimentsBusy: []
 --- !u!65 &1405698506
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16305,6 +16303,22 @@ MonoBehaviour:
   - {fileID: 2121263603}
   - {fileID: 615090897}
   listEatPlaceBusy: []
+--- !u!114 &1405698510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405698503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b20b0c335673c94ab67f57ae7c4771b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  listSentiments:
+  - {fileID: 1672219267}
+  - {fileID: 815987378}
+  listSentimentsBusy: []
 --- !u!1 &1408865137
 GameObject:
   m_ObjectHideFlags: 0
@@ -22756,6 +22770,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   barManager: {fileID: 0}
+  sentimentManager: {fileID: 0}
   DefaultWalkingPointsList: []
   TargetPath0: []
   TargetPath1: []
@@ -22763,8 +22778,6 @@ MonoBehaviour:
   listBeds:
   - {fileID: 317027322}
   listBedsBusy: []
-  listSentiments: []
-  listSentimentsBusy: []
 --- !u!1001 &2003560014
 PrefabInstance:
   m_ObjectHideFlags: 0

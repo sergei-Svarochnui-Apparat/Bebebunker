@@ -13,7 +13,7 @@ public class BarManager : MonoBehaviour
     public Transform RequestBarDot(int indexDot)
     {
         if (listEatPlace.Count == 0) return null;
-        
+        //int random = Mathf.Max(0, listEatPlace.Count);
         Transform barDot = listEatPlace[indexDot];
         listEatPlaceBusy.Add(listEatPlace[indexDot]);
         listEatPlace.RemoveAt(indexDot);
