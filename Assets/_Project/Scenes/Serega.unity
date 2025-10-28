@@ -16147,8 +16147,10 @@ GameObject:
   - component: {fileID: 1405698507}
   - component: {fileID: 1405698506}
   - component: {fileID: 1405698505}
+  - component: {fileID: 1405698511}
   - component: {fileID: 1405698509}
   - component: {fileID: 1405698510}
+  - component: {fileID: 1405698512}
   m_Layer: 12
   m_Name: SphereVillage
   m_TagString: Untagged
@@ -16185,33 +16187,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   barManager: {fileID: 1405698509}
   sentimentManager: {fileID: 1405698510}
-  DefaultWalkingPointsList: []
-  TargetPath0:
-  - {fileID: 1346599066}
-  - {fileID: 1553782759}
-  - {fileID: 950570624}
-  TargetPath1:
-  - {fileID: 525752547}
-  - {fileID: 1098298072}
-  - {fileID: 1577828477}
-  - {fileID: 357033470}
-  - {fileID: 803087368}
-  - {fileID: 1408865138}
-  TargetPath2:
-  - {fileID: 1815358948}
-  - {fileID: 1099492473}
-  - {fileID: 899416087}
-  - {fileID: 898903801}
-  - {fileID: 2017672564}
-  listBeds:
-  - {fileID: 1279251436}
-  - {fileID: 241226612}
-  - {fileID: 195422657}
-  - {fileID: 349818410}
-  - {fileID: 496380253}
-  - {fileID: 152401476}
-  - {fileID: 1941566287}
-  listBedsBusy: []
+  bedManager: {fileID: 1405698511}
+  targetManager: {fileID: 1405698512}
 --- !u!65 &1405698506
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16319,6 +16296,56 @@ MonoBehaviour:
   - {fileID: 1672219267}
   - {fileID: 815987378}
   listSentimentsBusy: []
+--- !u!114 &1405698511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405698503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bbff6f74b12e234bb4547deb740d7b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  listBeds:
+  - {fileID: 241226612}
+  - {fileID: 195422657}
+  - {fileID: 349818410}
+  - {fileID: 496380253}
+  - {fileID: 152401476}
+  - {fileID: 1941566287}
+  listBedsBusy: []
+--- !u!114 &1405698512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405698503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19622c812022a6142836ad263512bd70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  TargetPath0:
+  - {fileID: 1346599066}
+  - {fileID: 1553782759}
+  - {fileID: 950570624}
+  TargetPath1:
+  - {fileID: 525752547}
+  - {fileID: 1098298072}
+  - {fileID: 1577828477}
+  - {fileID: 357033470}
+  - {fileID: 803087368}
+  - {fileID: 1408865138}
+  TargetPath2:
+  - {fileID: 1815358948}
+  - {fileID: 1099492473}
+  - {fileID: 899416087}
+  - {fileID: 898903801}
+  - {fileID: 2017672564}
+  DefaultWalkingPointsList: []
 --- !u!1 &1408865137
 GameObject:
   m_ObjectHideFlags: 0
@@ -22771,13 +22798,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   barManager: {fileID: 0}
   sentimentManager: {fileID: 0}
-  DefaultWalkingPointsList: []
-  TargetPath0: []
-  TargetPath1: []
-  TargetPath2: []
-  listBeds:
-  - {fileID: 317027322}
-  listBedsBusy: []
+  bedManager: {fileID: 0}
+  targetManager: {fileID: 0}
 --- !u!1001 &2003560014
 PrefabInstance:
   m_ObjectHideFlags: 0

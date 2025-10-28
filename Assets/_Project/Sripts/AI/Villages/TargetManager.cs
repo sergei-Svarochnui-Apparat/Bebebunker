@@ -15,6 +15,10 @@ public class TargetManager : MonoBehaviour
     private void Awake()
     {
         StageListTargetPath = new List<List<Transform>>();
+        DefaultWalkingPointsList = new List<Transform>();
+        StageListTargetPath.Add(new List<Transform>(TargetPath0));
+        StageListTargetPath.Add(new List<Transform>(TargetPath1));
+        StageListTargetPath.Add(new List<Transform>(TargetPath2));
     }
 
     public Transform[] RequestTargetDots()
