@@ -31,7 +31,7 @@ public class SentimentVillagerState : IVillagerState
     {
         if (_village == null)
         {
-            Debug.Log("Ты где меня заспавнил,ало");
+            Debug.Log("пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,пїЅпїЅпїЅ");
 
             return;
         }
@@ -51,7 +51,7 @@ public class SentimentVillagerState : IVillagerState
         _sentimentTime -= Time.deltaTime;
         if (_sentimentTime < 0.00000f)
         {
-            Debug.Log("Типок почилил");
+            //Debug.Log("пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ");
             _stateMachine.currentVillager.Sentiment = 1f;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }

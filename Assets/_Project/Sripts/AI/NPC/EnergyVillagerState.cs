@@ -24,8 +24,8 @@ public class EnergyVillagerState : IVillagerState
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
 
         _village = village;
-        Transform bed = _village.GetBeds(_villageIndexDots); //ЗАТЫЧКА!!!
-        if (bed != null) // крч если кроватей не осталось ну или по какой то причине всё занято переходим в состояние дефолт 
+        Transform bed = _village.GetBeds(_villageIndexDots);
+        if (bed != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(bed.position);
         }
@@ -37,7 +37,7 @@ public class EnergyVillagerState : IVillagerState
     {
         if (_village == null)
         {
-            Debug.Log("Ты где меня заспавнил,ало");
+            //Debug.Log("пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,пїЅпїЅпїЅ");
 
             return;
         }
@@ -64,7 +64,7 @@ public class EnergyVillagerState : IVillagerState
         //Debug.Log(_sleepTime);
         if (_sleepTime < 0.00000f)
         {
-            Debug.Log("Спит");
+            
             _stateMachine.currentVillager.Energy = 1f;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
 
@@ -76,7 +76,7 @@ public class EnergyVillagerState : IVillagerState
         Debug.Log(_sleepTimeNight);
         if (_sleepTimeNight < 0.00000f)
         {
-            Debug.Log("Спит");
+            
             _stateMachine.currentVillager.Energy = 1f;
             TimeOfYear.OnNight = false;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
