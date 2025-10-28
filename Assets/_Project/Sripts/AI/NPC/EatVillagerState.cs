@@ -34,7 +34,7 @@ public class EatVillagerState : IVillagerState
     {
         if (_village == null)
         {
-            Debug.Log("�� ��� ���� ���������,���");
+            Debug.Log("ты куда меня заспавнил алё");
 
             return;
         }
@@ -47,15 +47,14 @@ public class EatVillagerState : IVillagerState
     public void Exit() 
     {
         timeEat = 10f;
-        _village.ReturnBar(_villageIndex);
     }
     void DoEat()
     {
         timeEat -= Time.deltaTime;
         if (timeEat < 0.00000f)
         {
-
             _stateMachine.currentVillager.Eat = 1f;
+            _village.ReturnBar(_villageIndex);
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }

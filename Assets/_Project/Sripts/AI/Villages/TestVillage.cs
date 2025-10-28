@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using System.Collections;
 
 public class TestVillage : AbstractVillage
 {
@@ -19,7 +17,7 @@ public class TestVillage : AbstractVillage
     }
     public override void ReturnBeds(int indexBed)
     {
-        bedManager.RequestBedDot(indexBed);
+        bedManager.ReturnBedDot(indexBed);
     }
     public override Transform GetBar(int indexBar)
     {
@@ -35,7 +33,7 @@ public class TestVillage : AbstractVillage
     }
     public override void ReturnSentimentsPoint(int indexSentiment)
     {
-        sentimentManager.RequestSentimentDot(indexSentiment);
+        sentimentManager.ReturnSentimentDot(indexSentiment);
     }
     //private IEnumerator WaitBeds()
     //{

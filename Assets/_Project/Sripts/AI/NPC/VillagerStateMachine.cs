@@ -38,7 +38,7 @@ public class VillagerStateMachine
         currentState.Exit();
         currentState = nextState;
         currentState.Enter();
-        Debug.Log(currentState);
+        //Debug.Log(currentState);
     }
 
     public void Execute()

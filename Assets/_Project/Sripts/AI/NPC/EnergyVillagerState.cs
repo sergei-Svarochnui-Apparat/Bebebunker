@@ -56,7 +56,6 @@ public class EnergyVillagerState : IVillagerState
     public void Exit()
     {            
         _sleepTime = 10f;
-        _village.ReturnBeds(_villageIndexDots);
     }
     void DoSleep()
     {
@@ -66,6 +65,7 @@ public class EnergyVillagerState : IVillagerState
         {
             
             _stateMachine.currentVillager.Energy = 1f;
+            _village.ReturnBeds(_villageIndexDots);
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
 
         }
@@ -78,6 +78,7 @@ public class EnergyVillagerState : IVillagerState
         {
             
             _stateMachine.currentVillager.Energy = 1f;
+            
             TimeOfYear.OnNight = false;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
 

@@ -44,15 +44,15 @@ public class SentimentVillagerState : IVillagerState
     public void Exit()
     {
         _sentimentTime = 10f;
-        _village.ReturnSentimentsPoint(_villageIndex);
     }
     void DoSentiment()
     {
         _sentimentTime -= Time.deltaTime;
         if (_sentimentTime < 0.00000f)
         {
-            //Debug.Log("����� �������");
+
             _stateMachine.currentVillager.Sentiment = 1f;
+            _village.ReturnSentimentsPoint(_villageIndex);
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }
