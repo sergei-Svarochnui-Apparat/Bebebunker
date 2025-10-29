@@ -6,7 +6,7 @@ public class PressInteractor : AbstractInteractor
     [SerializeField] private Billboard _billboard;
     
 
-    private void Start()
+    private void Awake()
     {
         Deselect();
     }
@@ -23,7 +23,7 @@ public class PressInteractor : AbstractInteractor
         _billboard.enabled = false;
     }
 
-    public override void Interact()
+    public override void InteractTap()
     {
         Debug.Log("<color=green>Взял Предмет</color>");
     }

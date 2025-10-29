@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Interactions;
 
 namespace PlayerController
 {
@@ -13,6 +14,10 @@ namespace PlayerController
         private InteractionSystem _interactionSystem;
         private PlayerInput _playerInput;
         private InputAction _move, _look, _jump, _sprint, _interact;
+        
+        bool _holdActive;
+        double _holdStart;
+        float  _holdDuration;
 
         private void Awake()
         {
@@ -40,6 +45,7 @@ namespace PlayerController
             {
                 fpController.TryJump();
             }
+            
 
         }
 
@@ -48,22 +54,31 @@ namespace PlayerController
 
         }
 
-        private void OnInteract(InputValue value)
+        private void OnInteract(InputAction.CallbackContext context)
+        {
+            if (context.started && context.interaction is HoldInteraction hold)
+            {
+                _holdDuration = hold.duration > 0 ? hold.duration : InputSystem.settings.defaultHoldTime;
+                _holdStart = Time.realtimeSinceStartupAsDouble;
+                _holdActive = true;
+                _interactionSystem.BeginHold(_holdDuration);
+            }
+            else if (context.performed)
+            {
+                _holdActive = false;
+                _interactionSystem.Interact();
+            }
+            else if (context.canceled && context.interaction is HoldInteraction)
+            {
+                _holdActive = false;
+                _interactionSystem.CancelHold();
+            }
+        }
+        
+        private void OnInteractLegacy(InputValue value)
         {
             if (!value.isPressed) // обычное нажатие
                 _interactionSystem.Interact();
-            
-            
-        }
-
-        public void StartJump()
-        {
-            _onJump = true;
-        }
-
-        public void EndJump()
-        {
-            _onJump = false;
         }
 
 
@@ -97,7 +112,21 @@ namespace PlayerController
 
             _jump.started += OnJump;
             _jump.canceled += OnJump;
+            
+            _interact.started += OnInteract;
+            _interact.performed += OnInteract;
+            _interact.canceled += OnInteract;
 
+        }
+        
+        private void Update()
+        {
+            if (!_holdActive) return;
+            
+            double elapsed = Time.realtimeSinceStartupAsDouble - _holdStart;
+            float t = Mathf.Clamp01((float)(elapsed / _holdDuration));
+            _interactionSystem.UpdateHoldProgress(t);
+            
         }
     }
 }
