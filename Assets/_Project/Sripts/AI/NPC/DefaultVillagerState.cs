@@ -5,7 +5,7 @@ public class DefaultVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine; //Через неё получаем все состояния
     private AbstractVillage _village; //
-    //private int _villageIndex = 0; //На вопросе ?
+    private int _villageIndex = 0;
     Transform[] VillageTarget;
     static readonly Collider[] _one = new Collider[1]; //
     public DefaultVillagerState(VillagerStateMachine stateMachine) //Через конструктор при созданни с DefaultVillagerState присваиваем _stateMachine
@@ -26,7 +26,7 @@ public class DefaultVillagerState : IVillagerState
 
         _stateMachine.currentVillager._targetNpc = VillageTarget;
 
-        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_stateMachine.currentVillager._targetNpcIndex++].position); //Получаем нулевая точка и идём
+        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position); //Получаем нулевая точка и идём
 
     }
 
@@ -67,8 +67,8 @@ public class DefaultVillagerState : IVillagerState
             else
             {
                 //Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
-                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_stateMachine.currentVillager._targetNpcIndex++].position);
-                _stateMachine.currentVillager._targetNpcIndex %= _stateMachine.currentVillager._targetNpc.Length;
+                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position);
+                _villageIndex %= _stateMachine.currentVillager._targetNpc.Length;
                 //_stateMachine.currentVillager.navMeshAgent.SetDestination(_village.ReturnDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
             }
             
@@ -77,6 +77,6 @@ public class DefaultVillagerState : IVillagerState
 
     public void Exit()
     {
-        _stateMachine.currentVillager._targetNpcIndex = 0;
+        _villageIndex = 0;
     }
 }

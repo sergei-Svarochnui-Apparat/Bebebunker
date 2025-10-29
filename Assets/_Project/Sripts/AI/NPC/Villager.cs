@@ -4,7 +4,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class Villager : MonoBehaviour //Хранить маршруты
+public class Villager : MonoBehaviour
 {
     public VillagerStateMachine stateMachine => _stateMachine; 
     public LayerMask VillageLayerMask;
@@ -17,10 +17,9 @@ public class Villager : MonoBehaviour //Хранить маршруты
     private NavMeshAgent _navMeshAgent;
 
     public Transform[] _targetNpc;
-    public int _targetNpcIndex = 0;
     public static Action TriggerNPCGoHome;
 
-    [Header("NeedsParameters")]
+    [Header("NeedsParameters")] 
     public float EatEndTime { get; set; }
     public float SentimentEndTime { get; set; }
     public float EnergyEndTime { get; set; }
@@ -39,8 +38,8 @@ public class Villager : MonoBehaviour //Хранить маршруты
         EatEndTime = 40f;
         SentimentEndTime = 45f;
         EnergyEndTime = 50f;
-        if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
-            _navMeshAgent = navMesh; //Получаем 
+        if (TryGetComponent(out NavMeshAgent navMesh)) //РїС‹С‚Р°РµРјСЃСЏ РїРѕР»СѓС‡РёС‚СЊ NavMesh
+            _navMeshAgent = navMesh;
         
         _stateMachine.Init(this, _stateMachine.DefaultState);
 
