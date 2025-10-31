@@ -36,9 +36,9 @@ public class DefaultVillagerState : IVillagerState
         _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
         _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
 
-        Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
-        Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
-        Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
+        //Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
+        //Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
+        //Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
