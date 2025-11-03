@@ -17518,6 +17518,7 @@ GameObject:
   - component: {fileID: 1525516324}
   - component: {fileID: 1525516323}
   - component: {fileID: 1525516325}
+  - component: {fileID: 1525516326}
   m_Layer: 3
   m_Name: TimerTxt
   m_TagString: Untagged
@@ -17629,7 +17630,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -62.010536, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -17656,7 +17657,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _timerTxt: {fileID: 1525516323}
-  delta: 60
+  _delta1: 60
+  _delta2: 1
+--- !u!114 &1525516326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525516321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 540c1ed8d276ccd4dbc1b32a93ae9b80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _timeForWorld: {fileID: 1525516325}
 --- !u!1 &1532875288
 GameObject:
   m_ObjectHideFlags: 0

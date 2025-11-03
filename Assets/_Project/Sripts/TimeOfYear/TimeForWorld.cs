@@ -2,52 +2,40 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class TimeForWorld : MonoBehaviour
 {
+    public int Sec => sec;
+    public int Min => min;
+    public int Hour => hour;
     private int sec = 0;
     private int min = 0;
     private int hour = 0;
-    [SerializeField] private TMP_Text _timerTxt;
     
-    [Header("Настройка времени")]
-    [SerializeField] private int delta = 0;
+    [SerializeField] private TMP_Text _timerTxt;
+    [Header("Настройка времени в игре")]
+    [SerializeField] private int _delta1 = 0;
+    [Header("Настройка времени в реальной жизни")]
+    [SerializeField] private int _delta2 = 0;
 
     private void Start()
     {
         StartCoroutine(ITimer());
     }
-
     private void FixedUpdate()
     {
-        print(sec);
+        //print(sec);
     }
-
     private IEnumerator ITimer()
     {
         while (true)
         {
-            //min = (sec / 60) % 60;
-            //hour = min / 3600;
-            if (sec >= 60)
-            {
-                min += 1;
-                sec = 0;
-            }
-            if (min >= 60)
-            {
-                hour  += 1;
-                min = 0;
-            }
-            if (hour >= 24)
-            {
-                hour = 0;
-                min = 0;
-                sec = 0;
-            }
-            _timerTxt.text = hour.ToString("D2") + " : " + min.ToString("D2");
-            yield return new WaitForSeconds(0.5f);
-            sec += delta;
+            sec += _delta1;
+            min = (sec / 60) % 60;
+            hour = sec / 3600;
+            _timerTxt.text = hour.ToString("D2") + " : " + min.ToString("D2") + " : " + sec.ToString("D2");
+            yield return new WaitForSeconds(_delta2);
         }
     }
 }
