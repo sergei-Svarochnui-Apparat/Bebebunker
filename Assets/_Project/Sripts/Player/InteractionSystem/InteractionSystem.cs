@@ -61,11 +61,6 @@ public class InteractionSystem : MonoBehaviour
 
     public void Interact()
     {
-        /*if (_currentInteractor != null)
-        {
-            _currentInteractor.Interact();
-        }*/
-        
         if (_currentInteractor == null) return;
 
         if (_intent == Intent.Hold)

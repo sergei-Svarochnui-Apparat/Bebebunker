@@ -87,10 +87,9 @@ namespace PlayerController
             fpController = GetComponent<FPController>();
             _interactionSystem = GetComponent<InteractionSystem>();
 
-            
 
-            Cursor.visible = false;
-            Cursor.lockState = CursorLockMode.Locked;
+            //Cursor.visible = false;
+            //Cursor.lockState = CursorLockMode.Locked;
         }
 
         private void OnEnable()

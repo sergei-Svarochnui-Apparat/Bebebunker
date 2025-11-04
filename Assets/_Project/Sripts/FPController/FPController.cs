@@ -46,8 +46,7 @@ namespace PlayerController
         //public bool OnStay => _onStay;
         
         
-        private float _currSpeed => sprintInput & moveInput.y >= 1 ? runSpeed : moveInput.y <= -0.5f ?  walkSpeed / 2 : walkSpeed;
-        private float Acceleration => sprintInput & moveInput.y >= 1 ? accelerationRunSpeed : moveInput.y <= -0.5f ? accelerationWalkSpeed / 2 : accelerationRunSpeed;
+        private float _currSpeed => sprintInput & moveInput.y >= 0.5f ? runSpeed : moveInput.y <= -0.5f ?  walkSpeed / 2 : walkSpeed;
         private float _coyoteTimer;
         private bool _groundedPrev;
         private float _jumpBufferTimer;
