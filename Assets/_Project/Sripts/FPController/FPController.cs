@@ -81,8 +81,10 @@ namespace PlayerController
             _characterController = GetComponent<CharacterController>();
         }
 
+        public bool isInventory;
         private void Update()
         {
+            if (isInventory) return;
             LookUpdate();
             CameraUpdate();
             Movement();

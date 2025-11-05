@@ -7,7 +7,7 @@ public class PressInteractor : AbstractInteractor
 
     [Header("Pickup")]
     [SerializeField] private ItemDef itemDef;
-    [Tooltip("Что уничтожать после подбора. Пусто = этот GameObject")]
+
 
     private void Awake() => Deselect();
 
@@ -32,7 +32,7 @@ public class PressInteractor : AbstractInteractor
         if (bp.TryAdd(itemDef, out var _))
         {
             Debug.Log($"Picked up: {itemDef.id}");
-            //Destroy(gameObject); // предмет из мира убираем
+            Destroy(gameObject); // предмет из мира убираем
         }
         else
         {

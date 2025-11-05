@@ -13,7 +13,7 @@ namespace PlayerController
         private FPController fpController;
         private InteractionSystem _interactionSystem;
         private PlayerInput _playerInput;
-        private InputAction _move, _look, _jump, _sprint, _interact;
+        private InputAction _move, _look, _jump, _sprint, _interact, _inventory;
         
         bool _holdActive;
         double _holdStart;
@@ -81,6 +81,19 @@ namespace PlayerController
                 _interactionSystem.Interact();
         }
 
+        private void OnOpenInventory(InputAction.CallbackContext context)
+        {
+            fpController.isInventory = true;
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+        }
+
+        private void OnCloseInventory(InputAction.CallbackContext context)
+        {
+            fpController.isInventory = false;
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
 
         private void Start()
         {
@@ -88,8 +101,8 @@ namespace PlayerController
             _interactionSystem = GetComponent<InteractionSystem>();
 
 
-            //Cursor.visible = false;
-            //Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
         }
 
         private void OnEnable()
@@ -101,6 +114,8 @@ namespace PlayerController
             _jump = map["Jump"];
             _sprint = map["Sprint"];
             _interact = map["Interact"];
+            _inventory = map["Inventory"];
+            
             
             _move.performed += OnMove;
             
@@ -115,8 +130,14 @@ namespace PlayerController
             _interact.started += OnInteract;
             _interact.performed += OnInteract;
             _interact.canceled += OnInteract;
+            
+            
+            _inventory.started += OnOpenInventory;
+            _inventory.canceled += OnCloseInventory;
 
         }
+
+        private bool isInventory;
         
         private void Update()
         {
