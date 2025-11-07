@@ -12,7 +12,7 @@ public class TimeForWorld : MonoBehaviour
     private int sec = 0;
     private int min = 0;
     private int hour = 0;
-    
+    private Coroutine _timerCoroutine;
     [SerializeField] private TMP_Text _timerTxt;
     [Header("Настройка времени в игре")]
     [SerializeField] private int _delta1 = 0;
@@ -21,21 +21,25 @@ public class TimeForWorld : MonoBehaviour
 
     private void Start()
     {
-        StartCoroutine(ITimer());
+        StartTimer();
     }
-    private void FixedUpdate()
-    {
-        //print(sec);
-    }
-    private IEnumerator ITimer()
+    public IEnumerator ITimer()
     {
         while (true)
         {
             sec += _delta1;
             min = (sec / 60) % 60;
-            hour = sec / 3600;
+            hour = (sec / 3600) % 24;
             _timerTxt.text = hour.ToString("D2") + " : " + min.ToString("D2") + " : " + sec.ToString("D2");
             yield return new WaitForSeconds(_delta2);
         }
+    }
+    public void StartTimer() //стартуем через метод иначе будет ошибка Coroutine continue failure
+    { 
+        _timerCoroutine = StartCoroutine(ITimer());
+    }
+    public void StopTimer() //останавливаем
+    {
+        StopCoroutine(_timerCoroutine);
     }
 }

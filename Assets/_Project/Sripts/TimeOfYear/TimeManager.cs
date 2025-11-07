@@ -1,24 +1,33 @@
+using System.Collections;
 using System;
 using UnityEngine;
 
 public class TimeManager : MonoBehaviour
 {
-    [SerializeField] private TimeForWorld _timeForWorld;
+    private TimeForWorld _timeForWorld;
     public static Action TriggerNightCycle;
-    public bool SwitchTime;
 
     [Header("Во сколько сработает событие")]
-    public int delta = 1;
+    [SerializeField] private int delta = 1; //20:00
+    public bool dawn;
     private void Start()
     {
-        
+        _timeForWorld = GetComponent<TimeForWorld>();
     }
-    private void Update()
+    public void Update()
     {
-        if(_timeForWorld.Hour == delta)
+        if(_timeForWorld.Hour >= delta) //если подписки есть тогда выполняем дальше
         {
-            //print(_timeForWorld.Hour);
-            TriggerNightCycle?.Invoke();
+            TriggerNightCycle?.Invoke(); //
         }
+        //ещё миллиард событии
+        if (dawn)
+        {
+            _timeForWorld.StopTimer();
+            print("Выполнилось?");
+            dawn = false;
+        }
+
     }
+    
 }
