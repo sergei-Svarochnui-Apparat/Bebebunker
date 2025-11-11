@@ -5,7 +5,7 @@ public class DefaultVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine; //Через неё получаем все состояния
     private AbstractVillage _village; //
-    //private int _villageIndex = 0; //На вопросе ?
+    private int _villageIndex = 0;
     Transform[] VillageTarget;
     static readonly Collider[] _one = new Collider[1]; //
     public DefaultVillagerState(VillagerStateMachine stateMachine) //Через конструктор при созданни с DefaultVillagerState присваиваем _stateMachine
@@ -13,8 +13,14 @@ public class DefaultVillagerState : IVillagerState
         _stateMachine = stateMachine; // stateMachine получаем через this => _defaultState = new DefaultVillagerState(this); 
     }
 
+    private void SwitchEnergyLongState()
+    {
+        _stateMachine.TransitionTo(_stateMachine.EnergyLongState);
+    }
+    
     public void Enter()
     {
+        TimeManager.TriggerNightCycle += SwitchEnergyLongState;
         if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return; //Проверяем сферой нужный нам слои если !true = false, будет false будет return
         Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask); //В массив _one записываем найденный коллайдер 
 
@@ -23,32 +29,30 @@ public class DefaultVillagerState : IVillagerState
         _village = village; //Нашли AbstractVillage назначаем в _village
         VillageTarget = _village.GetDots();
         //Debug.Log(VillageTarget);
-
         _stateMachine.currentVillager._targetNpc = VillageTarget;
-
-        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_stateMachine.currentVillager._targetNpcIndex++].position); //Получаем нулевая точка и идём
-
+        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position); //Получаем нулевая точка и идём
     }
 
     public void Execute()
     {
+        
         _stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
         _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
         _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
 
-        Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
-        Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
-        Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
+        //Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
+        //Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
+        //Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
         if (_village == null) //если null не выполнять 
         {
             Debug.Log("Ты где меня заспавнил,ало");
-                
             return;
         }
         
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
             && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)// остановится и идти к след. точке
         {
+            
             if (_stateMachine.currentVillager.Energy <= 0.12f) //Сначала чекаем статы
             {
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
@@ -67,16 +71,16 @@ public class DefaultVillagerState : IVillagerState
             else
             {
                 //Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
-                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_stateMachine.currentVillager._targetNpcIndex++].position);
-                _stateMachine.currentVillager._targetNpcIndex %= _stateMachine.currentVillager._targetNpc.Length;
+                _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager._targetNpc[_villageIndex++].position);
+                _villageIndex %= _stateMachine.currentVillager._targetNpc.Length;
                 //_stateMachine.currentVillager.navMeshAgent.SetDestination(_village.ReturnDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
             }
-            
         }
     }
 
     public void Exit()
     {
-        _stateMachine.currentVillager._targetNpcIndex = 0;
+        TimeManager.TriggerNightCycle -= SwitchEnergyLongState;
+        _villageIndex = 0;
     }
 }

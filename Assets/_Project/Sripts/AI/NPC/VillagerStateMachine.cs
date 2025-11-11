@@ -2,38 +2,40 @@ using UnityEngine;
 
 public class VillagerStateMachine
 {
-    public IVillagerState currentState; //Текущее состояние
-    public IVillagerState DefaultState => _defaultState; //Позволяет посмотреть в других классах, но не изменить
+    public IVillagerState currentState;
+    public IVillagerState DefaultState => _defaultState;
     public IVillagerState EatState => _eatState;
     public IVillagerState EnergyState => _energyState;
+    public IVillagerState EnergyLongState => _energyLongState;
     public IVillagerState Sentiment => _sentimentState;
 
 
-    public Villager currentVillager { get; private set; } //Текущий житель
+    public Villager currentVillager { get; private set; }
     
     
-    private IVillagerState _defaultState; //Ссылка на интерфейсы
+    private IVillagerState _defaultState;
     private IVillagerState _eatState;
     private IVillagerState _energyState;
     private IVillagerState _sentimentState;
+    private IVillagerState _energyLongState;
     
     public VillagerStateMachine() 
     {
-        _defaultState = new DefaultVillagerState(this); //через конструктор задаём значение _defaultState 
-        _eatState = new EatVillagerState(this); //Передаём этот класс через this чтобы получить доступ к состояниям 
+        _defaultState = new DefaultVillagerState(this);
+        _eatState = new EatVillagerState(this);
         _energyState = new EnergyVillagerState(this);
         _sentimentState = new SentimentVillagerState(this);
-
+        _energyLongState = new EnergyLongVillagerState(this);
     }
     
-    public void Init(Villager villager, IVillagerState newState) //Инициализация состояния
+    public void Init(Villager villager, IVillagerState newState)
     {
-        currentVillager = villager; //Назначение жителя
-        currentState = newState; //Назначение состояния
-        currentState.Enter(); //Вход в состояние
+        currentVillager = villager;
+        currentState = newState;
+        currentState.Enter();
     }
 
-    public void TransitionTo(IVillagerState nextState) //Переключение состояния
+    public void TransitionTo(IVillagerState nextState)
     {
         currentState.Exit();
         currentState = nextState;
@@ -41,7 +43,7 @@ public class VillagerStateMachine
         Debug.Log(currentState);
     }
 
-    public void Execute() // Выполнение
+    public void Execute()
     {
 
         if (currentState != null)
