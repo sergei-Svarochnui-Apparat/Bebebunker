@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 
@@ -24,39 +25,30 @@ public class EnergyVillagerState : IVillagerState
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
 
         _village = village;
-        Transform bed = _village.GetBeds(_villageIndexDots); //ЗАТЫЧКА!!!
-        if (bed != null) // крч если кроватей не осталось ну или по какой то причине всё занято переходим в состояние дефолт 
+        Transform bed = _village.GetBeds(_villageIndexDots);
+        if (bed != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(bed.position);
         }
         else _stateMachine.TransitionTo(_stateMachine.DefaultState);
-
-
     }
     public void Execute()
     {
         if (_village == null)
         {
-            Debug.Log("Ты где меня заспавнил,ало");
+            //Debug.Log("пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,пїЅпїЅпїЅ");
 
             return;
         }
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending
         && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
-            if (TimeOfYear.OnNight == true)
-            {
-                DoSleepNight();
-                return;
-            }
             DoSleep();
-
         }
     }
     public void Exit()
     {            
         _sleepTime = 10f;
-        _village.ReturnBeds(_villageIndexDots);
     }
     void DoSleep()
     {
@@ -64,10 +56,10 @@ public class EnergyVillagerState : IVillagerState
         //Debug.Log(_sleepTime);
         if (_sleepTime < 0.00000f)
         {
-            Debug.Log("Спит");
+            
             _stateMachine.currentVillager.Energy = 1f;
+            _village.ReturnBeds(_villageIndexDots);
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
-
         }
     }
     void DoSleepNight()
@@ -76,9 +68,7 @@ public class EnergyVillagerState : IVillagerState
         Debug.Log(_sleepTimeNight);
         if (_sleepTimeNight < 0.00000f)
         {
-            Debug.Log("Спит");
             _stateMachine.currentVillager.Energy = 1f;
-            TimeOfYear.OnNight = false;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
 
         }
