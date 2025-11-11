@@ -60,7 +60,7 @@ public class TimeOfYear : MonoBehaviour
     }
     private void AllTimePlus()
     {
-        Debug.Log(_allTime);
+        //Debug.Log(_allTime);
         if (_allTime <= 100f)
         {
             _allTime += Time.deltaTime;

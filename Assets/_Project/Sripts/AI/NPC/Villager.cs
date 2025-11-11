@@ -17,21 +17,17 @@ public class Villager : MonoBehaviour
     private NavMeshAgent _navMeshAgent;
 
     public Transform[] _targetNpc;
-    public static Action TriggerNPCGoHome;
 
     [Header("NeedsParameters")] 
     public float EatEndTime { get; set; }
     public float SentimentEndTime { get; set; }
     public float EnergyEndTime { get; set; }
-    
     Villager()
     {
         _stateMachine = new VillagerStateMachine();
     }
-    
     void Start()
     {
-
         Eat = 1f;
         Sentiment = 1f;
         Energy = 1f;
@@ -44,10 +40,8 @@ public class Villager : MonoBehaviour
         _stateMachine.Init(this, _stateMachine.DefaultState);
 
     }
-
     void Update()
     {
         _stateMachine.Execute();
     }
-
 }

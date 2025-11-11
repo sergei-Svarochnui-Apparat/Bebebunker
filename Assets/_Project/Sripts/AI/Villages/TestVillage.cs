@@ -35,9 +35,4 @@ public class TestVillage : AbstractVillage
     {
         sentimentManager.ReturnSentimentDot(indexSentiment);
     }
-    //private IEnumerator WaitBeds()
-    //{
-
-    //    return null;
-    //}
 }
