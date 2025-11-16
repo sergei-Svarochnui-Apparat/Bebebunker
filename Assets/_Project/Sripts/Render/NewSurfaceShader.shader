@@ -1,4 +1,4 @@
-Shader "Custom/NewSurfaceShader"
+Shader "Custom/TOON_LIT"
 {
     Properties
     {
