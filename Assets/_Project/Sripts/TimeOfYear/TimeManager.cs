@@ -9,25 +9,24 @@ public class TimeManager : MonoBehaviour
 
     [Header("Во сколько сработает событие")]
     [SerializeField] private int delta = 1; //20:00
-    public bool dawn; //ДОБАВИТЬ ПОКА ЧТО ФЛАГ 
+    public bool Dawn;
+    public bool TrigEvent = true;
     private void Start()
     {
         _timeForWorld = GetComponent<TimeForWorld>();
     }
     public void Update()
     {
-        if(_timeForWorld.Hour == delta ) 
+        if(_timeForWorld.Hour == delta && TrigEvent)
         {
             TriggerNightCycle?.Invoke();//если подписки есть тогда выполняем дальше
-            
+            TrigEvent = false; //доработать с флагом
         }
-        if (dawn)
+        if (Dawn)
         {
             _timeForWorld.StopTimer();
             print("Выполнилось?");
-            dawn = false;
+            Dawn = false;
         }
-
     }
-    
 }

@@ -5,7 +5,7 @@ public class EnergyLongVillagerState : IVillagerState
     private VillagerStateMachine _stateMachine; //Через неё получаем все состояния
     private AbstractVillage _village;
     private int _villageIndex = 0;
-    static readonly Collider[] _one = new Collider[1]; 
+    static readonly Collider[] _one = new Collider[1];
     
     public EnergyLongVillagerState(VillagerStateMachine stateMachine)
     {
@@ -14,7 +14,6 @@ public class EnergyLongVillagerState : IVillagerState
 
     public void Enter()
     {
-        
         if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return;
         Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask);
 
