@@ -9,19 +9,18 @@ public class TimeManager : MonoBehaviour
 
     [Header("Во сколько сработает событие")]
     [SerializeField] private int delta = 1; //20:00
-    public bool dawn;
+    public bool dawn; //ДОБАВИТЬ ПОКА ЧТО ФЛАГ 
     private void Start()
     {
         _timeForWorld = GetComponent<TimeForWorld>();
     }
     public void Update()
     {
-        if(_timeForWorld.Hour >= delta) 
+        if(_timeForWorld.Hour == delta ) 
         {
             TriggerNightCycle?.Invoke();//если подписки есть тогда выполняем дальше
             
         }
-        //ещё миллиард событии
         if (dawn)
         {
             _timeForWorld.StopTimer();
