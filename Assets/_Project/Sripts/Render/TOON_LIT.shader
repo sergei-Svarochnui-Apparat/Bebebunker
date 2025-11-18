@@ -32,8 +32,7 @@ Shader "Custom/TOON_LIT"
             HLSLPROGRAM
             #pragma vertex   vert
             #pragma fragment frag
-
-            // --- ключевые ключевые слова освещения ---
+            
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
@@ -46,28 +45,28 @@ Shader "Custom/TOON_LIT"
             struct Attributes
             {
                 float4 positionOS : POSITION; 
-                float3 normalOS   : NORMAL;  
-                float2 uv         : TEXCOORD0;
-                float4 tangentOS  : TANGENT;
+                float3 normalOS : NORMAL;  
+                float2 uv : TEXCOORD0;
+                float4 tangentOS : TANGENT;
             };
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                float3 normalWS   : TEXCOORD1;
-                float2 uv         : TEXCOORD2;
-                float3 tangentWS  : TEXCOORD3;
+                float3 normalWS : TEXCOORD1;
+                float2 uv : TEXCOORD2;
+                float3 tangentWS : TEXCOORD3;
                 float  tangentSign: TEXCOORD4;
             };
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
                 float4 _ShadowColor;
-                float  _ShadowStrength;
-                float  _ToonThreshold;
-                float  _ToonEdgeWidth;
-                float  _NormalScale;
+                float _ShadowStrength;
+                float _ToonThreshold;
+                float _ToonEdgeWidth;
+                float _NormalScale;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -81,22 +80,21 @@ Shader "Custom/TOON_LIT"
                 Varyings OUT;
 
                 float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
-                OUT.positionWS    = positionWS;
-                OUT.positionCS    = TransformWorldToHClip(positionWS);
+                OUT.positionWS = positionWS;
+                OUT.positionCS = TransformWorldToHClip(positionWS);
 
-                OUT.normalWS   = TransformObjectToWorldNormal(IN.normalOS);
-                OUT.tangentWS  = TransformObjectToWorldDir(IN.tangentOS.xyz);
+                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
+                OUT.tangentWS = TransformObjectToWorldDir(IN.tangentOS.xyz);
                 OUT.tangentSign = IN.tangentOS.w * GetOddNegativeScale();
 
                 OUT.uv = IN.uv;
                 
                 return OUT;
             }
-
-            // ---------- TOON: ГЛАВНЫЙ СВЕТ (Directional) ----------
+            
             float3 ToonLightMain(Light light, float3 albedo, float3 normalWS)
             {
-                float NdotL     = saturate(dot(normalWS, light.direction));
+                float NdotL = saturate(dot(normalWS, light.direction));
                 float lightTerm = NdotL * light.shadowAttenuation;
 
                 float edge0 = saturate(_ToonThreshold - _ToonEdgeWidth);
@@ -104,50 +102,44 @@ Shader "Custom/TOON_LIT"
 
                 float smoothMask = smoothstep(edge0, edge1, lightTerm);
 
-                float3 litColor        = albedo * light.color.rgb;
+                float3 litColor = albedo * light.color.rgb;
                 float3 toonShadowColor = albedo * _ShadowColor.rgb;
 
                 float shadowInfluence = _ShadowStrength;
-                float mixFactor       = lerp(1.0, smoothMask, shadowInfluence);
-
+                float mixFactor = lerp(1.0, smoothMask, shadowInfluence);
+                
                 return lerp(toonShadowColor, litColor, mixFactor);
             }
-
-            // ---------- TOON: ДОПОЛНИТЕЛЬНЫЕ СВЕТА ----------
-            // Важно: toon-порог по N·L, а distance/shadow — только множители яркости
+            
             float3 ToonLightAdditional(Light light, float3 albedo, float3 normalWS)
             {
-                // 1. Порог toon по N·L (без учёта расстояния и тени)
                 float NdotL = saturate(dot(normalWS, light.direction));
-
+                
                 float edge0 = saturate(_ToonThreshold - _ToonEdgeWidth);
                 float edge1 = saturate(_ToonThreshold + _ToonEdgeWidth);
                 float smoothMask = smoothstep(edge0, edge1, NdotL);
 
-                float3 litColor        = albedo * light.color.rgb;
+                float3 litColor = albedo * light.color.rgb;
                 float3 toonShadowColor = albedo * _ShadowColor.rgb;
 
                 float shadowInfluence = _ShadowStrength;
-                float mixFactor       = lerp(1.0, smoothMask, shadowInfluence);
+                float mixFactor = lerp(1.0, smoothMask, shadowInfluence);
 
                 float3 toonLit = lerp(toonShadowColor, litColor, mixFactor);
+                
+                float atten = light.distanceAttenuation * light.shadowAttenuation;
 
-                // 2. Реальный шэдоу + расстояние — только как общий аттенюатор
-                // (shadowAttenuation уже содержит тени от объектов)
-                float attenuation = light.distanceAttenuation * light.shadowAttenuation;
-
-                return toonLit * attenuation;
+                return toonLit * atten;
             }
+
 
             half4 frag (Varyings IN) : SV_Target
             {
-                // --------- Albedo ----------
                 half4 baseTex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
                 float3 albedo = baseTex.rgb * _BaseColor.rgb;
                 
-                // --------- Normal Map (TBN) ----------
                 half4 normalTex = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, IN.uv);
-                half3 normalTS  = UnpackNormalScale(normalTex, _NormalScale);
+                half3 normalTS = UnpackNormalScale(normalTex, _NormalScale);
                 
                 float3 T = normalize(IN.tangentWS);
                 float3 N = normalize(IN.normalWS);
@@ -158,19 +150,17 @@ Shader "Custom/TOON_LIT"
 
                 float3 finalColor = 0;
 
-                // --------- MAIN LIGHT ----------
-                float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
-                Light mainLight    = GetMainLight(shadowCoord);
-                finalColor        += ToonLightMain(mainLight, albedo, normalWS);
 
-                // --------- ADDITIONAL LIGHTS ----------
+                float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
+                Light mainLight = GetMainLight(shadowCoord);
+                finalColor += ToonLightMain(mainLight, albedo, normalWS);
+                
             #if defined(_ADDITIONAL_LIGHTS)
-                uint  addCount   = GetAdditionalLightsCount();
-                half4 shadowMask = half4(1,1,1,1);
+                uint addCount = GetAdditionalLightsCount();
                 for (uint i = 0u; i < addCount; i++)
                 {
-                    Light addLight = GetAdditionalLight(i, IN.positionWS, shadowMask);
-                    finalColor    += ToonLightAdditional(addLight, albedo, normalWS);
+                    Light addLight = GetAdditionalLight(i, IN.positionWS, half4(1,1,1,1));
+                    finalColor += ToonLightAdditional(addLight, albedo, normalWS);
                 }
             #endif
                 
@@ -179,8 +169,7 @@ Shader "Custom/TOON_LIT"
             
             ENDHLSL
         }
-
-        // ---------- SHADOW CASTER ----------
+        
         Pass
         {
             Name "ShadowCaster"
