@@ -15,11 +15,11 @@ MonoBehaviour:
   m_Active: 1
   settings:
     renderPassEvent: 300
-    shadowColor: {r: 0, g: 0, b: 0, a: 1}
+    shadowColor: {r: 0.26545918, g: 0, b: 0.3018868, a: 1}
     shadowStrength: 1
-    toonThreshold: 0.16
-    toonEdgeWidth: 0.021
-    toonIntensity: 0.388
+    toonThreshold: 0.161
+    toonEdgeWidth: 0.02
+    toonIntensity: 0.157
   toonPostShader: {fileID: 4800000, guid: 23be3028228effa4ca7038620bd833aa, type: 3}
 --- !u!114 &11400000
 MonoBehaviour:
@@ -86,7 +86,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f62c9c65cf3354c93be831c8bc075510, type: 3}
   m_Name: ScreenSpaceAmbientOcclusion
   m_EditorClassIdentifier: 
-  m_Active: 1
+  m_Active: 0
   m_Settings:
     AOMethod: 0
     Downsample: 0
