@@ -12,15 +12,8 @@ public class DefaultVillagerState : IVillagerState
     {
         _stateMachine = stateMachine; // stateMachine получаем через this => _defaultState = new DefaultVillagerState(this); 
     }
-
-    private void SwitchEnergyLongState()
-    {
-        _stateMachine.TransitionTo(_stateMachine.EnergyLongState);
-    }
-    
     public void Enter()
     {
-        TimeManager.TriggerNightCycle += SwitchEnergyLongState;
         if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return; //Проверяем сферой нужный нам слои если !true = false, будет false будет return
         Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask); //В массив _one записываем найденный коллайдер 
 
@@ -77,10 +70,8 @@ public class DefaultVillagerState : IVillagerState
             }
         }
     }
-
     public void Exit()
     {
-        TimeManager.TriggerNightCycle -= SwitchEnergyLongState;
         _villageIndex = 0;
     }
 }

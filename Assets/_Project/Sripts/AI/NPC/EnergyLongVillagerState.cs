@@ -37,6 +37,7 @@ public class EnergyLongVillagerState : IVillagerState
             Debug.Log("ты куда меня заспавнил алё");
             return;
         }
+        
     }
 
     public void Exit()

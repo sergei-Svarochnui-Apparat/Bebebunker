@@ -16,9 +16,10 @@ public class TimeManager : MonoBehaviour
     }
     public void Update()
     {
-        if(_timeForWorld.Hour >= delta) //если подписки есть тогда выполняем дальше
+        if(_timeForWorld.Hour >= delta) 
         {
-            TriggerNightCycle?.Invoke(); //
+            TriggerNightCycle?.Invoke();//если подписки есть тогда выполняем дальше
+            
         }
         //ещё миллиард событии
         if (dawn)

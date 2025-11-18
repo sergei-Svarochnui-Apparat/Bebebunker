@@ -26,8 +26,14 @@ public class Villager : MonoBehaviour
     {
         _stateMachine = new VillagerStateMachine();
     }
+
+    public void TransitionToEnergyLongState()
+    {
+        _stateMachine.TransitionTo(_stateMachine.EnergyLongState);
+    }
     void Start()
     {
+        TimeManager.TriggerNightCycle += TransitionToEnergyLongState;
         Eat = 1f;
         Sentiment = 1f;
         Energy = 1f;
@@ -43,5 +49,10 @@ public class Villager : MonoBehaviour
     void Update()
     {
         _stateMachine.Execute();
+    }
+
+    private void OnDestroy()
+    {
+        TimeManager.TriggerNightCycle -= TransitionToEnergyLongState;
     }
 }
