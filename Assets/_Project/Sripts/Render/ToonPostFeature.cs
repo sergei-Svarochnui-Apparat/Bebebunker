@@ -12,11 +12,21 @@ public class ToonPostFeature : ScriptableRendererFeature
         public RenderPassEvent renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
 
         // Параметры, похожие на Custom/TOON_LIT
+        [Header("Toon Light/Shadow")]
         public Color shadowColor    = Color.black;
         [Range(0, 1f)] public float shadowStrength = 1.0f;
         [Range(0, 1f)] public float toonThreshold  = 0.5f;
         [Range(0, 0.5f)] public float toonEdgeWidth = 0.1f;
         [Range(0, 1f)] public float toonIntensity = 1.0f;
+
+        [Header("Depth & Contrast")]
+        [Min(0.1f)] public float toonDepthMax = 50.0f;      // на какой дистанции toon ослабевает
+        [Range(0.5f, 2f)] public float toonContrast = 1.2f; // S-кривая для toon-результата
+        
+        [Header("Depth Color Shift")]
+        public Color depthTintNear  = Color.white;
+        public Color depthTintFar   = new Color(0.8f, 0.9f, 1.1f, 1f);
+        [Range(0f, 1f)] public float depthTintStrength = 0.5f;
     }
 
     class ToonPostPass : ScriptableRenderPass
@@ -30,10 +40,16 @@ public class ToonPostFeature : ScriptableRendererFeature
         private static readonly int _ToonThresholdID  = Shader.PropertyToID("_ToonThreshold");
         private static readonly int _ToonEdgeWidthID  = Shader.PropertyToID("_ToonEdgeWidth");
         private static readonly int _ToonIntensityID  = Shader.PropertyToID("_ToonIntensity");
+        private static readonly int _ToonDepthMaxID   = Shader.PropertyToID("_ToonDepthMax");
+        private static readonly int _ToonContrastID   = Shader.PropertyToID("_ToonContrast");
+        private static readonly int _DepthTintNearID     = Shader.PropertyToID("_DepthTintNear");
+        private static readonly int _DepthTintFarID      = Shader.PropertyToID("_DepthTintFar");
+        private static readonly int _DepthTintStrengthID = Shader.PropertyToID("_DepthTintStrength");
 
         const string k_ToonPassName  = "ToonPost_Toon";
         const string k_CopyPassName  = "ToonPost_CopyBack";
         const string k_TextureName   = "_ToonPostTex";
+        
 
         public ToonPostPass(Material material, ToonPostSettings settings)
         {
@@ -64,12 +80,19 @@ public class ToonPostFeature : ScriptableRendererFeature
             if (!dst.IsValid())
                 return;
 
-            // прокидываем настройки в материал
+            // --- прокидываем настройки в материал ---
             _material.SetColor(_ShadowColorID,    _settings.shadowColor);
             _material.SetFloat(_ShadowStrengthID, _settings.shadowStrength);
             _material.SetFloat(_ToonThresholdID,  _settings.toonThreshold);
             _material.SetFloat(_ToonEdgeWidthID,  _settings.toonEdgeWidth);
             _material.SetFloat(_ToonIntensityID,  _settings.toonIntensity);
+
+            _material.SetFloat(_ToonDepthMaxID,   _settings.toonDepthMax);
+            _material.SetFloat(_ToonContrastID,   _settings.toonContrast);
+            
+            _material.SetColor(_DepthTintNearID,  _settings.depthTintNear);
+            _material.SetColor(_DepthTintFarID,   _settings.depthTintFar);
+            _material.SetFloat(_DepthTintStrengthID, _settings.depthTintStrength);
 
             // 1) toon-пост: cameraColor -> dst (pass 0)
             var toonParams = new RenderGraphUtils.BlitMaterialParameters(
