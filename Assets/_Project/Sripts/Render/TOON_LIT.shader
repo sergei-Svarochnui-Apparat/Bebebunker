@@ -1,193 +1,235 @@
-Shader "Custom/TOON_LIT"
+Shader "Custom/SimpleLit_Fork"
 {
     Properties
     {
-        [NoScaleOffset] _BaseMap ("Base Map", 2D)   = "white" {}
-        _BaseColor  ("Base Color", Color) = (1,1,1,1)
-        
-        _ShadowColor    ("Shadow Color", Color) = (0,0,0,1)
-        _ShadowStrength ("Shadow Strength", Range(0,1))   = 1.0
-        
-        _ToonThreshold  ("Toon Threshold", Range(0,1))    = 0.5
-        _ToonEdgeWidth  ("Toon Edge Width", Range(0,0.5)) = 0.1
-        
-        [Normal] [NoScaleOffset] _NormalMap ("Normal Map", 2D) = "bump" {}
-        _NormalScale ("Normal Scale", Range(0,2)) = 1.0
+        // БАЗА
+        [MainColor]   _BaseColor ("Base Color", Color) = (1,1,1,1)
+        [MainTexture] _BaseMap   ("Base Map (RGB) Smoothness (A)", 2D) = "white" {}
+
+        _Cutoff       ("Alpha Cutoff", Range(0,1)) = 0.5
+
+        // СПЕКУЛЯР
+        _SpecColor    ("Specular Color", Color) = (0.5,0.5,0.5,0.5)
+        _SpecGlossMap ("Specular Map", 2D)       = "white" {}
+        [Enum(Specular Alpha,0,Albedo Alpha,1)]
+        _SmoothnessSource ("Smoothness Source", Float) = 0.0
+        [ToggleOff] _SpecularHighlights ("Specular Highlights", Float) = 1.0
+
+        // НОРМАЛИ
+        [HideInInspector] _BumpScale ("Normal Scale", Float) = 1.0
+        [NoScaleOffset]   _BumpMap   ("Normal Map", 2D)     = "bump" {}
+
+        // ЭМИССИЯ
+        _EmissionColor ("Emission Color", Color) = (0,0,0,0)
+        [NoScaleOffset]_EmissionMap ("Emission Map", 2D) = "white" {}
+
+        // Служебное для URP GUI (Surface / Blend / ZWrite / Cull и т.п.)
+        [HideInInspector] _Surface   ("__surface",  Float) = 0.0
+        [HideInInspector] _Blend     ("__blend",    Float) = 0.0
+        [HideInInspector] _AlphaClip ("__clip",     Float) = 0.0
+        [HideInInspector] _SrcBlend  ("__src",      Float) = 1.0
+        [HideInInspector] _DstBlend  ("__dst",      Float) = 0.0
+        [HideInInspector] _ZWrite    ("__zw",       Float) = 1.0
+        [HideInInspector] _Cull      ("__cull",     Float) = 2.0
+        [ToggleOff]      _ReceiveShadows ("Receive Shadows", Float) = 1.0
+
+        [HideInInspector] _QueueOffset ("Queue Offset", Float) = 0.0
+        [HideInInspector] _Smoothness  ("Smoothness",   Float) = 0.5
+
+        // Обратная совместимость/алиасы (можно не трогать)
+        [HideInInspector] _MainTex         ("BaseMap",        2D)   = "white" {}
+        [HideInInspector] _Color           ("Base Color",     Color)= (1,1,1,1)
+        [HideInInspector] _Shininess       ("Shininess",      Float)= 0.0
+        [HideInInspector] _GlossinessSource("Glossiness Src", Float)= 0.0
+        [HideInInspector] _SpecSource      ("Spec Src",       Float)= 0.0
     }
+
     SubShader
     {
         Tags
         {
-            "RenderType"="Opaque"
-            "Queue"="Geometry"
-            "RenderPipeline"="UniversalRenderPipeline"
+            // главное – указать UniversalPipeline и тип материала SimpleLit
+            "RenderType"            = "Opaque"
+            "RenderPipeline"        = "UniversalPipeline"
+            "IgnoreProjector"       = "True"
+            "UniversalMaterialType" = "SimpleLit"
         }
-        LOD 100
-        
+
+        LOD 300
+
+        // ================== ForwardLit ==================
         Pass
         {
             Name "ForwardLit"
-            Tags { "LightMode"="UniversalForward" }
-            
+            Tags { "LightMode" = "UniversalForward" }
+
+            // Состояние – из скрытых свойств, как у стандартного Simple Lit
+            Blend  [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
+            Cull   [_Cull]
+
             HLSLPROGRAM
-            #pragma vertex   vert
-            #pragma fragment frag
-            
+            #pragma target 2.0
+
+            // Вершинный/фрагментный шейдеры – те же, что у Simple Lit
+            #pragma vertex   LitPassVertexSimple
+            #pragma fragment LitPassFragmentSimple
+
+            // --- Material keywords ---
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local _ALPHAPREMULTIPLY_ON
+            #pragma shader_feature_local _ _SPECGLOSSMAP _SPECULAR_COLOR
+            #pragma shader_feature_local _GLOSSINESS_FROM_BASE_ALPHA
+            #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _EMISSION
+            #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
+
+            // --- Lighting keywords (URP) ---
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            // Lightmaps + fog
+            #pragma multi_compile _ DIRLIGHTMAP_COMBINED
+            #pragma multi_compile _ LIGHTMAP_ON
+            #pragma multi_compile_fog
 
-            struct Attributes
-            {
-                float4 positionOS : POSITION; 
-                float3 normalOS : NORMAL;  
-                float2 uv : TEXCOORD0;
-                float4 tangentOS : TANGENT;
-            };
+            // Instancing
+            #pragma multi_compile_instancing
 
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
-                float3 normalWS : TEXCOORD1;
-                float2 uv : TEXCOORD2;
-                float3 tangentWS : TEXCOORD3;
-                float  tangentSign: TEXCOORD4;
-            };
+            // В Simple Lit не используется масштаб нормалей (чтобы совпасть с URP)
+            #define BUMP_SCALE_NOT_SUPPORTED 1
 
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BaseColor;
-                float4 _ShadowColor;
-                float _ShadowStrength;
-                float _ToonThreshold;
-                float _ToonEdgeWidth;
-                float _NormalScale;
-            CBUFFER_END
-
-            TEXTURE2D(_BaseMap);
-            SAMPLER(sampler_BaseMap);
-
-            TEXTURE2D(_NormalMap);
-            SAMPLER(sampler_NormalMap);
-
-            Varyings vert (Attributes IN)
-            {
-                Varyings OUT;
-
-                float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
-                OUT.positionWS = positionWS;
-                OUT.positionCS = TransformWorldToHClip(positionWS);
-
-                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
-                OUT.tangentWS = TransformObjectToWorldDir(IN.tangentOS.xyz);
-                OUT.tangentSign = IN.tangentOS.w * GetOddNegativeScale();
-
-                OUT.uv = IN.uv;
-                
-                return OUT;
-            }
-            
-            float3 ToonLightMain(Light light, float3 albedo, float3 normalWS)
-            {
-                float NdotL = saturate(dot(normalWS, light.direction));
-                float lightTerm = NdotL * light.shadowAttenuation;
-
-                float edge0 = saturate(_ToonThreshold - _ToonEdgeWidth);
-                float edge1 = saturate(_ToonThreshold + _ToonEdgeWidth);
-
-                float smoothMask = smoothstep(edge0, edge1, lightTerm);
-
-                float3 litColor = albedo * light.color.rgb;
-                float3 toonShadowColor = albedo * _ShadowColor.rgb;
-
-                float shadowInfluence = _ShadowStrength;
-                float mixFactor = lerp(1.0, smoothMask, shadowInfluence);
-                
-                return lerp(toonShadowColor, litColor, mixFactor);
-            }
-            
-            float3 ToonLightAdditional(Light light, float3 albedo, float3 normalWS)
-            {
-                float NdotL = saturate(dot(normalWS, light.direction));
-                
-                float edge0 = saturate(_ToonThreshold - _ToonEdgeWidth);
-                float edge1 = saturate(_ToonThreshold + _ToonEdgeWidth);
-                float smoothMask = smoothstep(edge0, edge1, NdotL);
-
-                float3 litColor = albedo * light.color.rgb;
-                float3 toonShadowColor = albedo * _ShadowColor.rgb;
-
-                float shadowInfluence = _ShadowStrength;
-                float mixFactor = lerp(1.0, smoothMask, shadowInfluence);
-
-                float3 toonLit = lerp(toonShadowColor, litColor, mixFactor);
-                
-                float atten = light.distanceAttenuation * light.shadowAttenuation;
-
-                return toonLit * atten;
-            }
-
-
-            half4 frag (Varyings IN) : SV_Target
-            {
-                half4 baseTex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
-                float3 albedo = baseTex.rgb * _BaseColor.rgb;
-                
-                half4 normalTex = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, IN.uv);
-                half3 normalTS = UnpackNormalScale(normalTex, _NormalScale);
-                
-                float3 T = normalize(IN.tangentWS);
-                float3 N = normalize(IN.normalWS);
-                float3 B = normalize(cross(N, T)) * IN.tangentSign;
-
-                float3x3 TBN    = float3x3(T, B, N);
-                float3 normalWS = normalize(mul(normalTS, TBN));
-
-                float3 finalColor = 0;
-
-
-                float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
-                Light mainLight = GetMainLight(shadowCoord);
-                finalColor += ToonLightMain(mainLight, albedo, normalWS);
-                
-            #if defined(_ADDITIONAL_LIGHTS)
-                uint addCount = GetAdditionalLightsCount();
-                for (uint i = 0u; i < addCount; i++)
-                {
-                    Light addLight = GetAdditionalLight(i, IN.positionWS, half4(1,1,1,1));
-                    finalColor += ToonLightAdditional(addLight, albedo, normalWS);
-                }
-            #endif
-                
-                return half4(finalColor, 1.0);
-            }
-            
+            // Вся логика – в этих include'ах URP
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl"
             ENDHLSL
         }
-        
+
+        // ================== ShadowCaster ==================
         Pass
         {
             Name "ShadowCaster"
-            Tags { "LightMode"="ShadowCaster" }
+            Tags { "LightMode" = "ShadowCaster" }
 
             ZWrite On
-            ZTest  LEqual
-            ColorMask 0
+            ZTest LEqual
+            Cull   [_Cull]
 
             HLSLPROGRAM
+            #pragma target 2.0
+
             #pragma vertex   ShadowPassVertex
             #pragma fragment ShadowPassFragment
-            
-            #pragma multi_compile_instancing
-            
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
 
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local _GLOSSINESS_FROM_BASE_ALPHA
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            ENDHLSL
+        }
+
+        // ================== DepthOnly ==================
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+
+            ZWrite On
+            ColorMask 0
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 2.0
+
+            #pragma vertex   DepthOnlyVertex
+            #pragma fragment DepthOnlyFragment
+
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local _GLOSSINESS_FROM_BASE_ALPHA
+            #pragma multi_compile_instancing
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            ENDHLSL
+        }
+
+        // ================== DepthNormals (для SSAO и т.п.) ==================
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+
+            ZWrite On
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 2.0
+
+            #pragma vertex   DepthNormalsVertex
+            #pragma fragment DepthNormalsFragment
+
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _GLOSSINESS_FROM_BASE_ALPHA
+            #pragma multi_compile_instancing
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitDepthNormalsPass.hlsl"
+            ENDHLSL
+        }
+
+        // ================== Meta (Lightmapping) ==================
+        Pass
+        {
+            Name "Meta"
+            Tags { "LightMode" = "Meta" }
+
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma target 2.0
+
+            #pragma vertex   UniversalVertexMeta
+            #pragma fragment UniversalFragmentMetaSimple
+
+            #pragma shader_feature_local _EMISSION
+            #pragma shader_feature_local _SPECGLOSSMAP
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitMetaPass.hlsl"
+            ENDHLSL
+        }
+
+        // ================== Universal2D ==================
+        Pass
+        {
+            Name "Universal2D"
+            Tags { "LightMode" = "Universal2D" }
+
+            HLSLPROGRAM
+            #pragma target 2.0
+
+            #pragma vertex   vert
+            #pragma fragment frag
+
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local _ALPHAPREMULTIPLY_ON
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/Universal2D.hlsl"
             ENDHLSL
         }
     }
+
+    Fallback "Hidden/Universal Render Pipeline/FallbackError"
+
+    // Даёт тот же инспектор, что у стандартного Simple Lit
+    CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.SimpleLitShader"
 }
