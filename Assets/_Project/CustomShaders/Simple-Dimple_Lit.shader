@@ -11,7 +11,7 @@ Shader "Custom/Simple-Dimple lit"
         [Normal] [NoScaleOffset] _NormalMap ("Normal Map", 2D) = "bump" {}
         _NormalScale ("Normal Scale", Range(0,2)) = 1.0
 
-        _Cull ("Cull Mode", Float) = 2 // чтобы DepthNormals не ругался: 0 Off,1 Front,2 Back
+        _Cull ("Cull Mode", Float) = 2 
     }
     SubShader
     {
