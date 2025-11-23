@@ -6,11 +6,11 @@ public class TestVillage : AbstractVillage
     public SentimentManager sentimentManager;
     public BedManager bedManager;
     public TargetManager targetManager;
+    public ValuablesManager valuablesManager;
     public override Transform[] GetDots()
     {
         return targetManager.RequestTargetDots();
     }
-
     public override Transform GetBeds(int indexBed)
     {
         return bedManager.RequestBedDot(indexBed);
@@ -34,5 +34,15 @@ public class TestVillage : AbstractVillage
     public override void ReturnSentimentsPoint(int indexSentiment)
     {
         sentimentManager.ReturnSentimentDot(indexSentiment);
+    }
+
+    public override Transform[] GetValueblesDots()
+    {
+        return valuablesManager.RequestValuables();
+    }
+
+    public override void ReturnValueblesDots(int indexDot)
+    {
+        
     }
 }

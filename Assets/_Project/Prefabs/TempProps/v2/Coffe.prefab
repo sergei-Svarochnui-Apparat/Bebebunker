@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 7870265403417628691}
   - component: {fileID: 3335868735613629561}
   - component: {fileID: 8098041749558116743}
+  - component: {fileID: -4732209229213416917}
   m_Layer: 6
   m_Name: Coffe
   m_TagString: Item
@@ -136,7 +137,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -157,6 +158,33 @@ MonoBehaviour:
   _panelUI: {fileID: 8759152953948901099}
   _dotUI: {fileID: 5945695647287812352}
   _subject: {fileID: 11400000, guid: 97ba32ed878eaf34a84e86b92d8ba967, type: 2}
+--- !u!54 &-4732209229213416917
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494727930319131769}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1533594285915686728
 GameObject:
   m_ObjectHideFlags: 0
@@ -555,7 +583,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 068d84944ff2ae64bbe2bb2f7d9e0086, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  RotateObj: {fileID: 2350422549686433059}
+  refDist: 3
+  refScale: 1
+  _planeRenderer: {fileID: 0}
+  _textRenderer: {fileID: 0}
 --- !u!1 &4700253869763691677
 GameObject:
   m_ObjectHideFlags: 0

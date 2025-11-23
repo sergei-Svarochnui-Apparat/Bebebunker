@@ -6,15 +6,15 @@ using UnityEngine.AI;
 
 public class Villager : MonoBehaviour
 {
-    public VillagerStateMachine stateMachine => _stateMachine; 
+    public VillagerStateMachine stateMachine => _stateMachine;
     public LayerMask VillageLayerMask;
-    public float Eat { get; set;}
+    public float Eat { get; set; }
     public float Sentiment { get; set; }
     public float Energy { get; set; }
 
     public NavMeshAgent navMeshAgent => _navMeshAgent;
-    private VillagerStateMachine _stateMachine;
-    private NavMeshAgent _navMeshAgent;
+    protected VillagerStateMachine _stateMachine;
+    protected NavMeshAgent _navMeshAgent;
 
     public Transform[] _targetNpc;
 
@@ -22,7 +22,8 @@ public class Villager : MonoBehaviour
     public float EatEndTime { get; set; }
     public float SentimentEndTime { get; set; }
     public float EnergyEndTime { get; set; }
-    Villager()
+
+    public Villager()
     {
         _stateMachine = new VillagerStateMachine();
     }
@@ -31,7 +32,8 @@ public class Villager : MonoBehaviour
     {
         _stateMachine.TransitionTo(_stateMachine.EnergyLongState);
     }
-    void Start()
+
+    public virtual void Start()
     {
         TimeManager.TriggerNightCycle += TransitionToEnergyLongState;
         Eat = 1f;
@@ -42,16 +44,16 @@ public class Villager : MonoBehaviour
         EnergyEndTime = 50f;
         if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
             _navMeshAgent = navMesh;
-        
-        _stateMachine.Init(this, _stateMachine.DefaultState);
 
+        _stateMachine.Init(this, _stateMachine.LootState);
     }
-    void Update()
+
+    public void Update()
     {
         _stateMachine.Execute();
     }
 
-    private void OnDestroy()
+    public void OnDestroy()
     {
         TimeManager.TriggerNightCycle -= TransitionToEnergyLongState;
     }

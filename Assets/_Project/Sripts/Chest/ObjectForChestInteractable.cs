@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class ObjectForChestInteractable : AbstractInteractable
 {
-
+    //public Subject _Subject => _subject;
     [SerializeField] private GameObject _panelUI;
     [SerializeField] private GameObject _dotUI;
     [SerializeField] private Subject _subject;
-
+    
     public static event Action<Subject> OnSubjAnim;
     private void Start()
     {

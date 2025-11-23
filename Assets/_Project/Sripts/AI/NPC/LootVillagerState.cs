@@ -1,0 +1,53 @@
+using UnityEngine;
+
+public class LootVillagerState : IVillagerState
+{
+    private VillagerStateMachine _stateMachine;
+    private AbstractVillage _village;
+    private int _villageIndex = 0;
+    Transform[] LootTargets;
+    static readonly Collider[] _one = new Collider[1];
+
+    public LootVillagerState(VillagerStateMachine stateMachine)
+    {
+        _stateMachine = stateMachine;
+    }
+
+    public void Enter()
+    {
+        if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f,
+                _stateMachine.currentVillager.VillageLayerMask)) return;
+        Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one,
+            _stateMachine.currentVillager.VillageLayerMask);
+        if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
+
+        _village = village;
+        LootTargets = _village.GetValueblesDots();
+        if (LootTargets != null)
+        {
+            _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
+        }
+        else _stateMachine.TransitionTo(_stateMachine.DefaultState);
+    }
+
+    public void Execute()
+    {
+        if (_village == null) //если null не выполнять 
+        {
+            Debug.Log("Ты где меня заспавнил,ало");
+            return;
+        }
+
+        if (!_stateMachine.currentVillager.navMeshAgent
+                .pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
+            && _stateMachine.currentVillager.navMeshAgent.remainingDistance <=
+            _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
+        {
+            _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
+            _villageIndex %= LootTargets.Length;
+        }
+    }
+    public void Exit()
+    {
+    }
+}

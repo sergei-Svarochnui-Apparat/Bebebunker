@@ -186,7 +186,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 068d84944ff2ae64bbe2bb2f7d9e0086, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  RotateObj: {fileID: 1253247344407293828}
+  refDist: 3
+  refScale: 1
+  _planeRenderer: {fileID: 0}
+  _textRenderer: {fileID: 0}
 --- !u!1 &1255664824847654390
 GameObject:
   m_ObjectHideFlags: 0
@@ -384,6 +387,7 @@ GameObject:
   - component: {fileID: 3109508694836016012}
   - component: {fileID: 2198448534381141898}
   - component: {fileID: 6808595999746869677}
+  - component: {fileID: 3827652392275953893}
   m_Layer: 6
   m_Name: Burger
   m_TagString: Item
@@ -475,7 +479,7 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -496,6 +500,33 @@ MonoBehaviour:
   _panelUI: {fileID: 4180080047970338337}
   _dotUI: {fileID: 1255664824847654390}
   _subject: {fileID: 11400000, guid: c80829b140daa9e42a217e1979a6fe85, type: 2}
+--- !u!54 &3827652392275953893
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4406268325174206324}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &6156123962374365652
 GameObject:
   m_ObjectHideFlags: 0

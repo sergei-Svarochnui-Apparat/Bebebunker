@@ -5,9 +5,11 @@ using Random = UnityEngine.Random;
 
 public class ValuablesSpawner : MonoBehaviour
 {
+    public Transform[] SpawnPoints => spawnPoints;
+    
     [SerializeField] private Transform[] spawnPoints;
     [SerializeField] private GameObject[] valuablesPrefabs;
-
+    
     private GameObject[] _valuablesStorage;
     
     private void Start()

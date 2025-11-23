@@ -14,7 +14,6 @@ public class DefaultVillagerState : IVillagerState
     }
     public void Enter()
     {
-        
         if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return; //Проверяем сферой нужный нам слои если !true = false, будет false будет return
         Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask); //В массив _one записываем найденный коллайдер 
 
@@ -46,7 +45,6 @@ public class DefaultVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
             && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)// остановится и идти к след. точке
         {
-            
             if (_stateMachine.currentVillager.Energy <= 0.12f) //Сначала чекаем статы
             {
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
@@ -62,6 +60,7 @@ public class DefaultVillagerState : IVillagerState
                 _stateMachine.TransitionTo(_stateMachine.Sentiment);
                 return;
             }
+            //if ()
             else
             {
                 //Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
@@ -73,7 +72,6 @@ public class DefaultVillagerState : IVillagerState
     }
     public void Exit()
     {
-        
         _villageIndex = 0;
     }
 }

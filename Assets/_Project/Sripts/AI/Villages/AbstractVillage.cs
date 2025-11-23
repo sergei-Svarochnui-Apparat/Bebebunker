@@ -9,5 +9,6 @@ public abstract class AbstractVillage : MonoBehaviour
     public abstract void ReturnBar(int index);
     public abstract Transform GetSentimentsPoint(int index);
     public abstract void ReturnSentimentsPoint(int index);
-
+    public abstract Transform[] GetValueblesDots();
+    public abstract void ReturnValueblesDots(int index);
 }
