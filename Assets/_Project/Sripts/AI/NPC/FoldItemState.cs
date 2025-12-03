@@ -13,6 +13,8 @@ public class FoldItemState : IVillagerState
     }
     public void Enter()
     {
+        if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return;
+        Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask);
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
 
         _village = village;

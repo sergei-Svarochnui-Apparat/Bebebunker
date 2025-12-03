@@ -29,6 +29,7 @@ public class CollectVillager : Villager
         {
             _stateMachine.TransitionTo(_stateMachine.FoldItemState);
             _invetory = false;
+            Debug.Log("инвентарь переполнен");
         }
     }
     private void OnTriggerEnter(Collider other)

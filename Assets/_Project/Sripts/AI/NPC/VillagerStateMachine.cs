@@ -10,7 +10,7 @@ public class VillagerStateMachine
     public IVillagerState Sentiment => _sentimentState;
     public IVillagerState LootState => _lootVillagerState;
     public IVillagerState FoldItemState => _foldItemState;
-    public Villager currentVillager { get; private set; }
+    public Villager currentVillager {get; private set;}
     
     private IVillagerState _defaultState;
     private IVillagerState _eatState;
