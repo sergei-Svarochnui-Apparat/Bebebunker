@@ -5,7 +5,8 @@ public class LootVillagerState : IVillagerState
     private VillagerStateMachine _stateMachine;
     private AbstractVillage _village;
     private int _villageIndex = 0;
-    Transform[] LootTargets;
+    private int _returnValuables = 0;
+    private Transform[] LootTargets;
     static readonly Collider[] _one = new Collider[1];
 
     public LootVillagerState(VillagerStateMachine stateMachine)
@@ -27,7 +28,7 @@ public class LootVillagerState : IVillagerState
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
         }
-        else _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        else _stateMachine.TransitionTo(_stateMachine.DefaultState);//пока что пусть в дефолт уходят если не будет точек лута
     }
 
     public void Execute()
@@ -40,8 +41,7 @@ public class LootVillagerState : IVillagerState
 
         if (!_stateMachine.currentVillager.navMeshAgent
                 .pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
-            && _stateMachine.currentVillager.navMeshAgent.remainingDistance <=
-            _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
+            && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
             _villageIndex %= LootTargets.Length;
@@ -49,5 +49,6 @@ public class LootVillagerState : IVillagerState
     }
     public void Exit()
     {
+        _village.ReturnValueblesDots(_returnValuables);
     }
 }

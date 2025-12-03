@@ -22,20 +22,28 @@ public class Villager : MonoBehaviour
     public float EatEndTime { get; set; }
     public float SentimentEndTime { get; set; }
     public float EnergyEndTime { get; set; }
-
-    public Villager()
+    
+    public Villager()//конструктор
     {
         _stateMachine = new VillagerStateMachine();
     }
-
-    public void TransitionToEnergyLongState()
+    public void TransitionToEnergyLongState()//метод для ивента
     {
         _stateMachine.TransitionTo(_stateMachine.EnergyLongState);
     }
-
+    public void TransitionToDefState()
+    {
+        _stateMachine.TransitionTo(_stateMachine.DefaultState);
+    }
+    protected virtual void InitializeStateMachine()//это сделано для переопределения состояния
+    {
+        _stateMachine.Init(this, _stateMachine.DefaultState);
+    }
+    
     public virtual void Start()
     {
         TimeManager.TriggerNightCycle += TransitionToEnergyLongState;
+        TimeManager.TriggerMorningCycle += TransitionToDefState;
         Eat = 1f;
         Sentiment = 1f;
         Energy = 1f;
@@ -45,10 +53,10 @@ public class Villager : MonoBehaviour
         if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
             _navMeshAgent = navMesh;
 
-        _stateMachine.Init(this, _stateMachine.LootState);
+        InitializeStateMachine();
     }
 
-    public void Update()
+    public virtual void Update()
     {
         _stateMachine.Execute();
     }
@@ -56,5 +64,6 @@ public class Villager : MonoBehaviour
     public void OnDestroy()
     {
         TimeManager.TriggerNightCycle -= TransitionToEnergyLongState;
+        TimeManager.TriggerMorningCycle -= TransitionToDefState;
     }
 }

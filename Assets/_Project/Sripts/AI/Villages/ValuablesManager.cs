@@ -20,5 +20,11 @@ public class ValuablesManager : MonoBehaviour
         valuablesSpawners.RemoveAt(random);
         return _currentValuables;
     }
-    
+
+    public void ReturnValuables(int index)
+    {
+        if(storageValuablesSpawners.Count == 0) return;
+        valuablesSpawners.Add(storageValuablesSpawners[index]);
+        storageValuablesSpawners.RemoveAt(index);
+    }
 }

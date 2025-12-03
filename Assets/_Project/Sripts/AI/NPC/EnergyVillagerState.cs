@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class EnergyVillagerState : IVillagerState
 {
-
     private VillagerStateMachine _stateMachine;
     private AbstractVillage _village;
     private int _villageIndexDots = 0;
@@ -70,7 +69,7 @@ public class EnergyVillagerState : IVillagerState
         {
             _stateMachine.currentVillager.Energy = 1f;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
-
+            
         }
     }
 }
