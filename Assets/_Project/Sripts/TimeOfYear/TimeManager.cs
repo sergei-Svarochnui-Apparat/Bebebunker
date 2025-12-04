@@ -36,6 +36,5 @@ public class TimeManager : MonoBehaviour
             print("Выполнилось?");
             Dawn = false;
         }
-        
     }
 }

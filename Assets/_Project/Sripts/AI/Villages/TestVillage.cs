@@ -44,5 +44,5 @@ public class TestVillage : AbstractVillage
     {
         valuablesManager.ReturnValuables(indexDot);
     }
-
+    
 }

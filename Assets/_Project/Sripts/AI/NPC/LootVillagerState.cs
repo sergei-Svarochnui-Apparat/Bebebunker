@@ -2,14 +2,14 @@ using UnityEngine;
 
 public class LootVillagerState : IVillagerState
 {
-    private VillagerStateMachine _stateMachine;
+    private CollectVillagerStateMachine _stateMachine;
     private AbstractVillage _village;
     private int _villageIndex = 0;
     private int _returnValuables = 0;
     private Transform[] LootTargets;
     static readonly Collider[] _one = new Collider[1];
 
-    public LootVillagerState(VillagerStateMachine stateMachine)
+    public LootVillagerState(CollectVillagerStateMachine stateMachine)
     {
         _stateMachine = stateMachine;
     }
@@ -28,7 +28,7 @@ public class LootVillagerState : IVillagerState
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
         }
-        else _stateMachine.TransitionTo(_stateMachine.DefaultState);//пока что пусть в дефолт уходят если не будет точек лута
+        else Debug.Log("пусто");//_stateMachine.TransitionTo(_stateMachine.DefaultState);//пока что пусть в дефолт уходят если не будет точек лута
     }
 
     public void Execute()

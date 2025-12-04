@@ -13,7 +13,7 @@ public class Villager : MonoBehaviour
     public float Energy { get; set; }
 
     public NavMeshAgent navMeshAgent => _navMeshAgent;
-    protected VillagerStateMachine _stateMachine;
+    private VillagerStateMachine _stateMachine;
     protected NavMeshAgent _navMeshAgent;
 
     public Transform[] _targetNpc;

@@ -8,8 +8,6 @@ public class VillagerStateMachine
     public IVillagerState EnergyState => _energyState;
     public IVillagerState EnergyLongState => _energyLongState;
     public IVillagerState Sentiment => _sentimentState;
-    public IVillagerState LootState => _lootVillagerState;
-    public IVillagerState FoldItemState => _foldItemState;
     public Villager currentVillager {get; private set;}
     
     private IVillagerState _defaultState;
@@ -17,18 +15,14 @@ public class VillagerStateMachine
     private IVillagerState _energyState;
     private IVillagerState _sentimentState;
     private IVillagerState _energyLongState;
-    private IVillagerState _lootVillagerState;
-    private IVillagerState _foldItemState;
     
-    public VillagerStateMachine() 
+    public VillagerStateMachine()
     {
         _defaultState = new DefaultVillagerState(this);
         _eatState = new EatVillagerState(this);
         _energyState = new EnergyVillagerState(this);
         _sentimentState = new SentimentVillagerState(this);
         _energyLongState = new EnergyLongVillagerState(this);
-        _lootVillagerState = new LootVillagerState(this);
-        _foldItemState = new FoldItemState(this);
     }
     
     public void Init(Villager villager, IVillagerState newState)
@@ -49,7 +43,6 @@ public class VillagerStateMachine
 
     public void Execute()
     {
-
         if (currentState != null)
         {
             currentState.Execute();

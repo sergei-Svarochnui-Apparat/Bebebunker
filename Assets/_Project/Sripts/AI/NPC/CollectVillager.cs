@@ -3,19 +3,24 @@ using UnityEngine;
 using System.Collections.Generic;
 public class CollectVillager : Villager                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
 {
+    public CollectVillagerStateMachine StateMachine => _stateMachine;
     [Header("Инвентарь NPC")]
     [SerializeField] private int MaxQuantityIndex = 4; //Сколько items должен быть инвентарь
     [SerializeField] private List<Subject> InventoryNpc;
-    [Header("Точка базы")]
-    public Transform _dotBase;
-    
-    private ItemForGroundInteractable _Item;
-    private bool _invetory = true;
 
+    public Transform MyBase;
+    private ItemForGroundInteractable _Item;
+    
+    private CollectVillagerStateMachine _stateMachine;
+    public CollectVillager()
+    {
+        _stateMachine = new CollectVillagerStateMachine();
+    }
     protected override void InitializeStateMachine()
     {
         _stateMachine.Init(this,_stateMachine.LootState);
     }
+
     public override void Start()
     {
         base.Start();
@@ -25,12 +30,7 @@ public class CollectVillager : Villager
     public override void Update()
     {
         base.Update();
-        if (InventoryNpc.Count == 4 && _invetory)
-        {
-            _stateMachine.TransitionTo(_stateMachine.FoldItemState);
-            _invetory = false;
-            Debug.Log("инвентарь переполнен");
-        }
+        
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -46,5 +46,11 @@ public class CollectVillager : Villager
             print("Item не сработало");
         }
         //if (other.TryGetComponent(out ))
+        if (InventoryNpc.Count == MaxQuantityIndex)
+        {
+            _stateMachine.TransitionTo(_stateMachine.FoldItemState);
+
+            Debug.Log("инвентарь переполнен");
+        }
     }
 }
