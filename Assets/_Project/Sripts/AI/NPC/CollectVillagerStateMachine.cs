@@ -5,21 +5,25 @@ public class CollectVillagerStateMachine
     public IVillagerState currentState;
     public IVillagerState LootState => _lootVillagerState;
     public IVillagerState FoldItemState => _foldItemState;
+    public IVillagerState EnergyLongCollVillState => _energyLongCollVillagerState;
     
-    public CollectVillager currentVillager {get; private set;}
+    public CollectVillager currentCollectVillager {get; private set;}
     
     private IVillagerState _lootVillagerState;
     private IVillagerState _foldItemState;
+    private IVillagerState _energyLongCollVillagerState;
     
     public CollectVillagerStateMachine()
     {
         _lootVillagerState = new LootVillagerState(this);
         _foldItemState = new FoldItemState(this);
+        _energyLongCollVillagerState = new EnergyLongCollVillagerState(this);
+        
     }
 
     public void Init(CollectVillager villager, IVillagerState newState)
     {
-        currentVillager = villager;
+        currentCollectVillager = villager;
         currentState = newState;
         currentState.Enter();
     }
@@ -29,6 +33,7 @@ public class CollectVillagerStateMachine
         currentState.Exit();
         currentState = nextState;
         currentState.Enter();
+        Debug.Log(currentState);
     }
 
     public void Execute()

@@ -20,7 +20,8 @@ public class EnergyLongVillagerState : IVillagerState
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
         _village = village;
         
-        Transform bed = _village.GetBeds(_villageIndex);
+        Transform bed = _stateMachine.currentVillager.MyBedDot.transform;
+            //_village.GetBeds(_villageIndex);
         if (bed != null)
         {        
             Debug.Log("Мы в состоянии глубокого сна");

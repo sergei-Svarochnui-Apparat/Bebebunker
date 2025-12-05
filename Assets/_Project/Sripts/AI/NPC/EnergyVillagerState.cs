@@ -24,7 +24,8 @@ public class EnergyVillagerState : IVillagerState
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
 
         _village = village;
-        Transform bed = _village.GetBeds(_villageIndexDots);
+        Transform bed = _stateMachine.currentVillager.MyBedDot.transform;
+            //_village.GetBeds(_villageIndexDots);
         if (bed != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(bed.position);

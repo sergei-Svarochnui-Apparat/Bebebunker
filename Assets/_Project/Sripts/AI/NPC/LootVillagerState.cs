@@ -16,17 +16,17 @@ public class LootVillagerState : IVillagerState
 
     public void Enter()
     {
-        if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f,
-                _stateMachine.currentVillager.VillageLayerMask)) return;
-        Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one,
-            _stateMachine.currentVillager.VillageLayerMask);
+        if (!Physics.CheckSphere(_stateMachine.currentCollectVillager.transform.position, 0.2f,
+                _stateMachine.currentCollectVillager.VillageLayerMask)) return;
+        Physics.OverlapSphereNonAlloc(_stateMachine.currentCollectVillager.transform.position, 0.2f, _one,
+            _stateMachine.currentCollectVillager.VillageLayerMask);
         if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
 
         _village = village;
         LootTargets = _village.GetValueblesDots();
         if (LootTargets != null)
         {
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
+            _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
         }
         else Debug.Log("пусто");//_stateMachine.TransitionTo(_stateMachine.DefaultState);//пока что пусть в дефолт уходят если не будет точек лута
     }
@@ -39,11 +39,11 @@ public class LootVillagerState : IVillagerState
             return;
         }
 
-        if (!_stateMachine.currentVillager.navMeshAgent
+        if (!_stateMachine.currentCollectVillager.navMeshAgent
                 .pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
-            && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
+            && _stateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _stateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
         {
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
+            _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(LootTargets[_villageIndex++].position);
             _villageIndex %= LootTargets.Length;
         }
     }

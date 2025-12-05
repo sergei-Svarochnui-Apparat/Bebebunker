@@ -13,22 +13,22 @@ public class TimeManager : MonoBehaviour
 
     [SerializeField] private int morningDelta;
     public bool Dawn; //Флаг для теста остановки таймера через корутину
-    public static bool TrigEvent = true;
+    public bool TrigEvent = true;
     private void Start()
     {
         _timeForWorld = GetComponent<TimeForWorld>();
     }
-    public void Update()
+    public void Update()// можем ли fixedUpdate использовать
     {
-        if(_timeForWorld.Hour == nightDelta && TrigEvent)
+        if(_timeForWorld.Hour == nightDelta && TrigEvent) //
         {
             TriggerNightCycle?.Invoke();//если подписки есть тогда выполняем дальше
             TrigEvent = false; //доработать с флагом
         }
-        if (_timeForWorld.Hour == morningDelta)
+        if (_timeForWorld.Hour == morningDelta  && TrigEvent == false)
         {
             TriggerMorningCycle?.Invoke();
-            
+            TrigEvent = true;
         }
         if (Dawn)
         {

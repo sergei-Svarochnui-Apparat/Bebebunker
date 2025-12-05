@@ -3,38 +3,50 @@ using UnityEngine;
 using System.Collections.Generic;
 public class CollectVillager : Villager                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
 {
-    public CollectVillagerStateMachine StateMachine => _stateMachine;
+    public CollectVillagerStateMachine StateMachineCollVill => _stateMachineCollVill;
     [Header("Инвентарь NPC")]
-    [SerializeField] private int MaxQuantityIndex = 4; //Сколько items должен быть инвентарь
-    [SerializeField] private List<Subject> InventoryNpc;
+    [SerializeField] private int MaxQuantityIndex = 5; //Сколько items должен быть инвентарь
+    public List<Subject> InventoryNpc;
 
+    public StorageItems strItems;
     public Transform MyBase;
-    private ItemForGroundInteractable _Item;
     
-    private CollectVillagerStateMachine _stateMachine;
+    private ItemForGroundInteractable _Item;
+    private CollectVillagerStateMachine _stateMachineCollVill;
     public CollectVillager()
     {
-        _stateMachine = new CollectVillagerStateMachine();
+        _stateMachineCollVill = new CollectVillagerStateMachine();
     }
+
+    protected override void TransitionToEnergyLongState()
+    {
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.EnergyLongCollVillState);
+    }
+
+    protected override void TransitionToDefState()
+    {
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.LootState);
+    }
+
     protected override void InitializeStateMachine()
     {
-        _stateMachine.Init(this,_stateMachine.LootState);
+        _stateMachineCollVill.Init(this,_stateMachineCollVill.LootState);
     }
 
     public override void Start()
     {
         base.Start();
         InventoryNpc = new List<Subject>();
+        print(MyBedDot);
     }
 
     public override void Update()
     {
-        base.Update();
-        
+        _stateMachineCollVill.Execute();
     }
     private void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent(out ItemForGroundInteractable Item) && InventoryNpc.Count <= MaxQuantityIndex)
+        if (other.TryGetComponent(out ItemForGroundInteractable Item) && InventoryNpc.Count < MaxQuantityIndex)
         {
             _Item = Item;
             InventoryNpc.Add(_Item._subject);
@@ -48,7 +60,7 @@ public class CollectVillager : Villager
         //if (other.TryGetComponent(out ))
         if (InventoryNpc.Count == MaxQuantityIndex)
         {
-            _stateMachine.TransitionTo(_stateMachine.FoldItemState);
+            _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
 
             Debug.Log("инвентарь переполнен");
         }

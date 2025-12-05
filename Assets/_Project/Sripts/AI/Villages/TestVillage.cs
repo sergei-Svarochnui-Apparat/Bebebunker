@@ -44,5 +44,9 @@ public class TestVillage : AbstractVillage
     {
         valuablesManager.ReturnValuables(indexDot);
     }
-    
+
+    public override void TransferItems()
+    {
+        
+    }
 }
