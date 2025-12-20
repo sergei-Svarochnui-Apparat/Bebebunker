@@ -5,12 +5,10 @@ using UnityEngine;
 public class EnergyVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine;
-    private AbstractVillage _village;
     private int _villageIndexDots = 0;
     private float _sleepTime = 10f;
     private float _sleepTimeNight = 100f;
-
-    static readonly Collider[] _one = new Collider[1];
+    
 
     public EnergyVillagerState(VillagerStateMachine stateMachine)
     {
@@ -18,28 +16,15 @@ public class EnergyVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return;
-        Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask);
-
-        if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
-
-        _village = village;
-        Transform bed = _stateMachine.currentVillager.MyBedDot.transform;
-            //_village.GetBeds(_villageIndexDots);
-        if (bed != null)
+        if (_stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position))
         {
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(bed.position);
+            
+            _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position);
         }
         else _stateMachine.TransitionTo(_stateMachine.DefaultState);
     }
     public void Execute()
     {
-        if (_village == null)
-        {
-            //Debug.Log("�� ��� ���� ���������,���");
-
-            return;
-        }
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending
         && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
@@ -58,7 +43,8 @@ public class EnergyVillagerState : IVillagerState
         {
             
             _stateMachine.currentVillager.Energy = 1f;
-            _village.ReturnBeds(_villageIndexDots);
+            //_village.ReturnBeds(_villageIndexDots);//
+            
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }

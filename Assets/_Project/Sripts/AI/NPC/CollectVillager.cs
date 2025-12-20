@@ -37,7 +37,7 @@ public class CollectVillager : Villager
     {
         base.Start();
         InventoryNpc = new List<Subject>();
-        print(MyBedDot);
+        //print(MyBedDot);
     }
 
     public override void Update()
@@ -57,7 +57,6 @@ public class CollectVillager : Villager
         {
             print("Item не сработало");
         }
-        //if (other.TryGetComponent(out ))
         if (InventoryNpc.Count == MaxQuantityIndex)
         {
             _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);

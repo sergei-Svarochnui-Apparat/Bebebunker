@@ -16,9 +16,13 @@ public class Villager : MonoBehaviour
     private VillagerStateMachine _stateMachine;
     protected NavMeshAgent _navMeshAgent;
 
-    public Transform[] _targetNpc;
-    public Transform MyBedDot;
+    [Header("Маршруты NPC")]
+    public Transform[] DefDotNpc;
+    public Transform BedDot;
+    public Transform EatDot;
+    public Transform SentimentDot;
 
+    
     [Header("NeedsParameters")] 
     public float EatEndTime { get; set; }
     public float SentimentEndTime { get; set; }
@@ -28,6 +32,7 @@ public class Villager : MonoBehaviour
     {
         _stateMachine = new VillagerStateMachine();
     }
+    
     protected virtual void TransitionToEnergyLongState()//метод для ивента
     {
         _stateMachine.TransitionTo(_stateMachine.EnergyLongState);

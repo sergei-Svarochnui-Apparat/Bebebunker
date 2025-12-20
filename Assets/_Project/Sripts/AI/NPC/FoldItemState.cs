@@ -3,7 +3,6 @@ using UnityEngine;
 public class FoldItemState : IVillagerState
 {
     private CollectVillagerStateMachine _stateMachine;
-    private AbstractVillage _village;
     private int j = 0;
     static readonly Collider[] _one = new Collider[1];
     
@@ -14,11 +13,6 @@ public class FoldItemState : IVillagerState
     }
     public void Enter()
     {
-        if (!Physics.CheckSphere(_stateMachine.currentCollectVillager.transform.position, 0.2f, _stateMachine.currentCollectVillager.VillageLayerMask)) return;
-        Physics.OverlapSphereNonAlloc(_stateMachine.currentCollectVillager.transform.position, 0.2f, _one, _stateMachine.currentCollectVillager.VillageLayerMask);
-        if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
-
-        _village = village;
         
         Transform _base = _stateMachine.currentCollectVillager.MyBase;
         if (_base != null)

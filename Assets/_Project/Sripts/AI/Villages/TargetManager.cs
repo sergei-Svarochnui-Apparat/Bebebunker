@@ -29,5 +29,4 @@ public class TargetManager : MonoBehaviour
         
         return DefaultWalkingPointsList.ToArray();
     }
-    
 }
