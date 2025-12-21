@@ -409,13 +409,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
   MaxQuantityIndex: 4
   InventoryNpc: []
-  strItems: {fileID: 0}
-  MyBase: {fileID: 0}
+  StrItems: {fileID: 0}
+  PointsValuablesNpc: []
 --- !u!43 &14309870
 Mesh:
   m_ObjectHideFlags: 0
@@ -792,9 +793,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &37894337
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1513,9 +1515,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &44727697
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2224,9 +2227,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &60771033
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4135,18 +4139,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   DefVillager: {fileID: 7976889070683159411, guid: 28f430e823519414d8f0495f4472b243, type: 3}
-  ScoutVillager: {fileID: 0}
-  HunterVillager: {fileID: 0}
-  Base: {fileID: 0}
-  BedDot: {fileID: 0}
-  indexRequestBar: 0
-  indexRequestSentiment: 0
-  strItems: {fileID: 0}
-  barManager: {fileID: 155711570}
-  bedManager: {fileID: 0}
-  sentimentManager: {fileID: 155711568}
-  targetManager: {fileID: 155711571}
-  valuablesManager: {fileID: 0}
+  CountVillager: 5
+  ScoutVillger: {fileID: 8257471894826343960, guid: 0675d83c6a292074189aae7bdbfb7ed1, type: 3}
+  CountScoutVillger: 0
+  HunterVillager: {fileID: 6096947194411214199, guid: ca4f2b134a4bb7f4a9fa2e0f3daf5037, type: 3}
+  CountHunterVillager: 0
 --- !u!1 &157326361
 GameObject:
   m_ObjectHideFlags: 0
@@ -4240,9 +4237,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &158660679
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -7930,9 +7928,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &339903832
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9311,9 +9310,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &382416377
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -11971,10 +11971,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82a3e1bb21816df4bbf570cc1222c75a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DefVillager: {fileID: 8257471894826343960, guid: 0675d83c6a292074189aae7bdbfb7ed1, type: 3}
-  Base: {fileID: 0}
-  strItems: {fileID: 0}
-  bedDot: {fileID: 6031534884421091085}
 --- !u!114 &472984880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16171,9 +16167,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &720464528
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -16324,9 +16321,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &730170059
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -17124,9 +17122,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &744113068
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -18849,10 +18848,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82a3e1bb21816df4bbf570cc1222c75a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DefVillager: {fileID: 6096947194411214199, guid: ca4f2b134a4bb7f4a9fa2e0f3daf5037, type: 3}
-  Base: {fileID: 0}
-  strItems: {fileID: 0}
-  bedDot: {fileID: 2009901474}
 --- !u!114 &815080648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22735,9 +22730,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &995255333
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -24778,9 +24774,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!1 &1055747385
 GameObject:
   m_ObjectHideFlags: 0
@@ -27123,9 +27120,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &1158530280
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -27896,9 +27894,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &1197237921
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -35659,9 +35658,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &1422406516
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -36924,18 +36924,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   DefVillager: {fileID: 7976889070683159411, guid: 28f430e823519414d8f0495f4472b243, type: 3}
-  ScoutVillager: {fileID: 0}
+  CountVillager: 0
+  ScoutVillger: {fileID: 0}
+  CountScoutVillger: 0
   HunterVillager: {fileID: 0}
-  Base: {fileID: 0}
-  BedDot: {fileID: 0}
-  indexRequestBar: 0
-  indexRequestSentiment: 0
-  strItems: {fileID: 0}
-  barManager: {fileID: 1475958666}
-  bedManager: {fileID: 0}
-  sentimentManager: {fileID: 1475958664}
-  targetManager: {fileID: 1475958667}
-  valuablesManager: {fileID: 0}
+  CountHunterVillager: 0
 --- !u!65 &1475958670
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -45841,9 +45834,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &1850366152
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -54381,9 +54375,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4096
   DefDotNpc: []
-  BedDot: {fileID: 0}
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  Base: {fileID: 0}
 --- !u!136 &2122904559
 CapsuleCollider:
   m_ObjectHideFlags: 0

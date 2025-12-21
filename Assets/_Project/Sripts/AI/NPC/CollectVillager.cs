@@ -4,12 +4,13 @@ using System.Collections.Generic;
 public class CollectVillager : Villager                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
 {
     public CollectVillagerStateMachine StateMachineCollVill => _stateMachineCollVill;
+    
     [Header("Инвентарь NPC")]
     [SerializeField] private int MaxQuantityIndex = 5; //Сколько items должен быть инвентарь
     public List<Subject> InventoryNpc;
 
-    public StorageItems strItems;
-    public Transform MyBase;
+    public StorageItems StrItems;
+    public Transform[] PointsValuablesNpc;
     
     private ItemForGroundInteractable _Item;
     private CollectVillagerStateMachine _stateMachineCollVill;

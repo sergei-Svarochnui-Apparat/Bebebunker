@@ -6,19 +6,15 @@
   <component name="ChangeListManager">
     <list default="true" id="83528486-f921-4a51-9ca8-6c6a0a66bffc" name="Changes" comment="k">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF - Fallback.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF - Fallback.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Shader/test.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Shader/test.mat" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillagerSpawner.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillagerSpawner.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/DefaultVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/DefaultVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EatVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EatVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongCollVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongCollVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyVillagerState.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/FoldItemState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/FoldItemState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/SentimentVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/SentimentVillagerState.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/TargetManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/TargetManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerStateMachine.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerStateMachine.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,20 +63,20 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "feature/373",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/373&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Attach to Unity Editor.Attach to Unity Editor">
     <configuration name="Standalone Player" type="RunUnityExe" factoryName="Unity Executable">
       <option name="EXE_PATH" value="$PROJECT_DIR$/../0_2\bebebunker.exe" />
@@ -201,6 +197,7 @@
       <workItem from="1764677603166" duration="15611000" />
       <workItem from="1764763989332" duration="15961000" />
       <workItem from="1764910125942" duration="17047000" />
+      <workItem from="1766308606076" duration="10014000" />
     </task>
     <servers />
   </component>

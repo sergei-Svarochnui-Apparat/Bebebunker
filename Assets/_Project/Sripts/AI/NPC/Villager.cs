@@ -18,10 +18,13 @@ public class Villager : MonoBehaviour
 
     [Header("Маршруты NPC")]
     public Transform[] DefDotNpc;
-    public Transform BedDot;
+
     public Transform EatDot;
     public Transform SentimentDot;
-
+    
+    [Header("Общие маршруты")]
+    public Transform BedDot;
+    public Transform Base;
     
     [Header("NeedsParameters")] 
     public float EatEndTime { get; set; }
