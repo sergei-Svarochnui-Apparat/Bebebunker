@@ -1,0 +1,27 @@
+using UnityEngine;
+
+public class InInventoryState : DefaultInvetoryState
+{
+    public InInventoryState(PlayerInventoryStateMachine stateMachine) : base(stateMachine)
+    {
+    }
+
+    public override void Enter()
+    {
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+    }
+    
+    public override void Execute()
+    {
+        InventoryStateMachine.CurrentPlayer.Controller.Gravity();
+        
+        InventoryStateMachine.CurrentPlayer.Controller.ApplyMove();
+    }
+    
+    public override void Exit()
+    {
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+    }
+}
