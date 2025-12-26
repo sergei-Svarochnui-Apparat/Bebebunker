@@ -8,7 +8,6 @@ public class DefaultInvetoryState : IInventoryState
     public DefaultInvetoryState(PlayerInventoryStateMachine stateMachine)
     {
         InventoryStateMachine = stateMachine;
-        Debug.Log(InventoryStateMachine);
     }
     
     public virtual void Enter()

@@ -1,9 +1,15 @@
-public class ItemInstance 
-{
-    public ItemDef def;
-    public int x, y;        
-    public bool rotated;
+using UnityEngine;
 
-    public int W => rotated ? def.height : def.width;
-    public int H => rotated ? def.width  : def.height;
+public class ItemInstance
+{
+    private static int _nextId = 0;
+    
+    public int Id { get; }
+    public ItemDefinition Def { get; }
+    
+    public ItemInstance(ItemDefinition def)
+    {
+        Id = ++_nextId;
+        Def = def;
+    }
 }

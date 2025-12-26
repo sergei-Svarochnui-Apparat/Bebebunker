@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2113057937416261186}
   - component: {fileID: 6926675401427945090}
   - component: {fileID: 2120508790622020723}
-  m_Layer: 0
+  m_Layer: 14
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -121,7 +121,7 @@ GameObject:
   - component: {fileID: 4661562356512627920}
   - component: {fileID: 9031323992153739928}
   - component: {fileID: 7684090429775801360}
-  m_Layer: 0
+  m_Layer: 14
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -296,7 +296,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2478087504800802272}
   - component: {fileID: 8706026637598900078}
-  m_Layer: 0
+  m_Layer: 14
   m_Name: Tip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -331,5 +331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 068d84944ff2ae64bbe2bb2f7d9e0086, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  refDist: 50
+  refDist: 56.9
   refScale: 1
+  _planeRenderer: {fileID: 6926675401427945090}
+  _textRenderer: {fileID: 9031323992153739928}

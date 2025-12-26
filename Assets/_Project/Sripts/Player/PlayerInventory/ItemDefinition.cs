@@ -1,0 +1,10 @@
+using UnityEngine;
+
+[CreateAssetMenu(menuName = "Items/Item Definition", fileName = "ItemDefinition")]
+public class ItemDefinition : ScriptableObject
+{
+    public string itemName = "Item";
+
+    [Min(1)] public int width = 1;
+    [Min(1)] public int height = 1;
+}

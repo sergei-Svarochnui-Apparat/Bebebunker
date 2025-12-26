@@ -1,210 +1,185 @@
-using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
-[ExecuteAlways]
-public class Backpack : MonoBehaviour
+public class Backpack
 {
-    public static Backpack Instance { get; private set; }
+    private readonly int _width;
+    private readonly int _height;
+    
+    private readonly int[,] _grid;
+    
+    private readonly uint[] _rowMask;
+    
+    private readonly Dictionary<int, ItemInstance> _items = new();
+    private readonly Dictionary<int, Placement> _placements = new();
+    
 
-    [Header("Grid (cells)")]
-    [Min(1)] public int columns = 10;
-    [Min(1)] public int rows    = 6;
-
-    private ItemInstance[,] occupied;
-    public readonly List<ItemInstance> items = new();
-
-    public event Action Changed;
-    public event Action LayoutChanged;
-
-    private int _prevColumns;
-    private int _prevRows;
-
-    private void OnEnable()
+    private struct Placement
     {
-        if (Instance != null && Instance != this) return;
-        Instance = this;
+        public int col;
+        public int row;
+        public int w;
+        public int h;
+        public uint rowBitMaskShifted; 
+    }
+    
+    public enum AddFailReason
+    {
+        None,
+        NullItem,
+        AlreadyInside,
+        TooLarge,
+        NoSpace
+    }
+    
+    public int Width => _width;
+    public int Height => _height;
+    
+    public Backpack(int width, int height)
+    {
+        _width = Mathf.Clamp(width, 1, 32);
+        _height = Mathf.Max(1, height);
 
-        if (Application.isPlaying)
+        _grid = new int[_height, _width];
+        _rowMask = new uint[_height];
+    }
+
+    public bool TryAdd(ItemInstance item, out Vector2Int placeAt, out AddFailReason reason)
+    {
+        placeAt = default;
+        reason = AddFailReason.None;
+
+        if (item == null || item.Def == null)
         {
-            columns = Mathf.Max(1, columns);
-            rows    = Mathf.Max(1, rows);
-            if (occupied == null || occupied.GetLength(0) != columns || occupied.GetLength(1) != rows)
-                occupied = new ItemInstance[columns, rows];
-
-            LayoutChanged?.Invoke();
+            reason = AddFailReason.NullItem;
+            return false;
         }
 
-        _prevColumns = columns;
-        _prevRows    = rows;
-    }
-
-    private void Awake()
-    {
-        if (Application.isPlaying)
-            DontDestroyOnLoad(gameObject);
-    }
-
-    private void OnValidate()
-    {
-        columns = Mathf.Max(1, columns);
-        rows    = Mathf.Max(1, rows);
-
-        if (_prevColumns != columns || _prevRows != rows)
+        if (_items.ContainsKey(item.Id))
         {
-            _prevColumns = columns;
-            _prevRows    = rows;
-
-            if (Application.isPlaying)
-            {
-                occupied = new ItemInstance[columns, rows];
-                items.Clear();
-            }
-
-            LayoutChanged?.Invoke();
+            reason = AddFailReason.AlreadyInside;
+            return false;
         }
-    }
 
-    // ========== API ==========
-    public bool TryAdd(ItemDef def, out ItemInstance placed)
-    {
-        EnsureRuntimeGrid();
+        // ✅ НЕ Clamp сверху, иначе "большой предмет" станет "влезаемым"
+        int w = Mathf.Max(1, item.Def.width);
+        int h = Mathf.Max(1, item.Def.height);
 
-        int passes = def.rotatable ? 2 : 1;
-        for (int pass = 0; pass < passes; pass++)
+        if (w > _width || h > _height)
         {
-            bool rotated = (pass == 1);
-            int w = rotated ? def.height : def.width;
-            int h = rotated ? def.width  : def.height;
+            reason = AddFailReason.TooLarge;
+            return false;
+        }
 
-            for (int r = 0; r <= rows - h; r++)
-            for (int c = 0; c <= columns - w; c++)
+        uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
+
+        int maxRow = _height - h;
+        int maxCol = _width - w;
+
+        for (int row = 0; row <= maxRow; row++)
+        {
+            for (int col = 0; col <= maxCol; col++)
             {
-                if (CanPlace(c, r, w, h))
+                if (IsCellOccupiedFast(col, row)) continue;
+
+                uint shiftedMask = baseMask << col;
+
+                if (CanPlaceAtFast(row, h, shiftedMask))
                 {
-                    var inst = new ItemInstance { def = def, x = c, y = r, rotated = rotated };
-                    Place(inst);
-                    placed = inst;
-                    Changed?.Invoke();
+                    PlaceAt(item, col, row, w, h, shiftedMask);
+                    placeAt = new Vector2Int(col, row);
                     return true;
                 }
             }
         }
 
-        placed = null;
+        reason = AddFailReason.NoSpace;
         return false;
     }
 
-    public void Remove(ItemInstance inst)
+
+    public bool RemoveById(int itemId)
     {
-        EnsureRuntimeGrid();
+        if (!_items.ContainsKey(itemId)) return false;
+        if (!_placements.TryGetValue(itemId, out var p)) return false;
 
-        for (int yy = 0; yy < inst.H; yy++)
-            for (int xx = 0; xx < inst.W; xx++)
-                if (InBounds(inst.x + xx, inst.y + yy) && occupied[inst.x + xx, inst.y + yy] == inst)
-                    occupied[inst.x + xx, inst.y + yy] = null;
+        // 1) снимаем занятость по битмаске (O(h))
+        int endRow = p.row + p.h;
+        for (int r = p.row; r < endRow; r++)
+            _rowMask[r] &= ~p.rowBitMaskShifted;
 
-        items.Remove(inst);
-        Changed?.Invoke();
-    }
+        // 2) очищаем отладочную сетку (O(w*h), но это маленькие размеры и делается редко)
+        for (int r = p.row; r < endRow; r++)
+        {
+            for (int c = p.col; c < p.col + p.w; c++)
+                _grid[r, c] = 0;
+        }
 
-    /// Начало перетаскивания: освобождаем занятые предметом клетки.
-    public void FreeCellsForDrag(ItemInstance inst)
-    {
-        EnsureRuntimeGrid();
-        for (int yy = 0; yy < inst.H; yy++)
-            for (int xx = 0; xx < inst.W; xx++)
-                if (InBounds(inst.x + xx, inst.y + yy) && occupied[inst.x + xx, inst.y + yy] == inst)
-                    occupied[inst.x + xx, inst.y + yy] = null;
-    }
-
-    public bool CanPlaceRect(int x, int y, int w, int h) => CanPlace(x, y, w, h);
-
-    public bool TryPlaceAt(ItemInstance inst, int newX, int newY)
-    {
-        EnsureRuntimeGrid();
-        if (!CanPlace(newX, newY, inst.W, inst.H)) return false;
-
-        inst.x = newX; inst.y = newY;
-        Place(inst);
-        Changed?.Invoke();
+        _items.Remove(itemId);
+        _placements.Remove(itemId);
+        
         return true;
     }
 
-    /// Поворот на месте (если влезает), иначе откат.
-    public bool TryRotate(ItemInstance inst)
+    public string ToMatrix01String(bool withHeader)
     {
-        if (inst == null || inst.def == null || !inst.def.rotatable) return false;
+        var sb = new System.Text.StringBuilder();
 
-        EnsureRuntimeGrid();
-        int x = inst.x, y = inst.y;
+        if (withHeader)
+            sb.AppendLine($"Backpack {_width}x{_height}");
 
-        // освободим текущие клетки
-        FreeCellsForDrag(inst);
-
-        inst.rotated = !inst.rotated;
-
-        if (CanPlace(x, y, inst.W, inst.H))
+        for (int r = 0; r < _height; r++)
         {
-            inst.x = x; inst.y = y;
-            Place(inst);
-            Changed?.Invoke();
-            return true;
+            for (int c = 0; c < _width; c++)
+            {
+                sb.Append(_grid[r, c] == 0 ? '0' : '1');
+                if (c < _width - 1) sb.Append(' ');
+            }
+            if (r < _height - 1) sb.AppendLine();
         }
 
-        // откат
-        inst.rotated = !inst.rotated;
-        inst.x = x; inst.y = y;
-        Place(inst);
-        return false;
+        return sb.ToString();
     }
 
-    public void SetGridSize(int cols, int rows)
+    private bool CanPlaceAtFast(int startRow, int h, uint shiftedMask)
     {
-        cols = Mathf.Max(1, cols);
-        rows = Mathf.Max(1, rows);
-        if (cols == columns && rows == this.rows) return;
-
-        columns = cols;
-        this.rows = rows;
-
-        if (Application.isPlaying)
+        int endRow = startRow + h;
+        for (int r = startRow; r < endRow; r++)
         {
-            occupied = new ItemInstance[columns, rows];
-            items.Clear();
+            if ((_rowMask[r] & shiftedMask) != 0)
+                return false;
         }
-
-        LayoutChanged?.Invoke();
-        Changed?.Invoke();
-    }
-
-    // ========== внутреннее ==========
-    private void EnsureRuntimeGrid()
-    {
-        if (!Application.isPlaying) return;
-        if (occupied == null || occupied.GetLength(0) != columns || occupied.GetLength(1) != rows)
-            occupied = new ItemInstance[columns, rows];
-    }
-
-    private void Place(ItemInstance inst)
-    {
-        if (!items.Contains(inst)) items.Add(inst);
-        for (int yy = 0; yy < inst.H; yy++)
-            for (int xx = 0; xx < inst.W; xx++)
-                occupied[inst.x + xx, inst.y + yy] = inst;
-    }
-
-    private bool CanPlace(int x, int y, int w, int h)
-    {
-        if (x < 0 || y < 0 || x + w > columns || y + h > rows) return false;
-        if (!Application.isPlaying || occupied == null) return true;
-
-        for (int yy = 0; yy < h; yy++)
-            for (int xx = 0; xx < w; xx++)
-                if (occupied[x + xx, y + yy] != null) return false;
-
         return true;
     }
+    
+    private bool IsCellOccupiedFast(int col, int row)
+    {
+        uint bit = 1u << col;
+        return (_rowMask[row] & bit) != 0;
+    }
+    
+    private void PlaceAt(ItemInstance item, int col, int row, int w, int h, uint shiftedMask)
+    {
+        int endRow = row + h;
+        for (int r = row; r < endRow; r++)
+            _rowMask[r] |= shiftedMask;
+        
+        for (int r = row; r < endRow; r++)
+        {
+            for (int c = col; c < col + w; c++)
+                _grid[r, c] = item.Id;
+        }
 
-    private bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < columns && y < rows;
+        _items[item.Id] = item;
+        _placements[item.Id] = new Placement
+        {
+            col = col,
+            row = row,
+            w = w,
+            h = h,
+            rowBitMaskShifted = shiftedMask
+        };
+    }
+    
 }
