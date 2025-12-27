@@ -4141,9 +4141,15 @@ MonoBehaviour:
   DefVillager: {fileID: 7976889070683159411, guid: 28f430e823519414d8f0495f4472b243, type: 3}
   CountVillager: 5
   ScoutVillger: {fileID: 8257471894826343960, guid: 0675d83c6a292074189aae7bdbfb7ed1, type: 3}
-  CountScoutVillger: 0
+  CountScoutVillger: 3
   HunterVillager: {fileID: 6096947194411214199, guid: ca4f2b134a4bb7f4a9fa2e0f3daf5037, type: 3}
-  CountHunterVillager: 0
+  CountHunterVillager: 4
+  AbstractVillager: {fileID: 0}
+  ListNpc:
+  - {fileID: 7976889070683159411, guid: 28f430e823519414d8f0495f4472b243, type: 3}
+  - {fileID: 8257471894826343960, guid: 0675d83c6a292074189aae7bdbfb7ed1, type: 3}
+  - {fileID: 6096947194411214199, guid: ca4f2b134a4bb7f4a9fa2e0f3daf5037, type: 3}
+  intNpc: 050000000300000004000000
 --- !u!1 &157326361
 GameObject:
   m_ObjectHideFlags: 0
@@ -36929,6 +36935,9 @@ MonoBehaviour:
   CountScoutVillger: 0
   HunterVillager: {fileID: 0}
   CountHunterVillager: 0
+  AbstractVillager: {fileID: 0}
+  ListNpc: []
+  intNpc: 
 --- !u!65 &1475958670
 BoxCollider:
   m_ObjectHideFlags: 0

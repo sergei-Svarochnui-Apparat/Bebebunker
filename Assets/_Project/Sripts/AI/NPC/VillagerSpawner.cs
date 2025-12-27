@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 using UnityEngine.Serialization;
+using System.Collections.Generic;
+using NUnit.Framework;
 
 public class VillagerSpawner : MonoBehaviour
 {
@@ -13,6 +15,13 @@ public class VillagerSpawner : MonoBehaviour
     [Header("Житель-охотник")]
     public HunterVillager HunterVillager;
     public int CountHunterVillager;
+    [Header("Житель-разведчик/охотник")] 
+    public CollectVillager AbstractVillager;
+
+    [Header("Настройка спавнера")]
+    public List<Villager> ListNpc; //Все наши НПС
+    
+    public List<int> intNpc;
     
     [Header("Маршрут базы")]
     private Transform Base;
@@ -39,27 +48,53 @@ public class VillagerSpawner : MonoBehaviour
         
     }
     private void Start()
-    {
-        for (int j = 0; j < CountVillager; j++)
+    { 
+        print(intNpc[0]);
+        print(ListNpc.Count);
+        
+        for (int i = 0; i < ListNpc.Count; i++)
         {
-            var villager = Instantiate(DefVillager, transform.position, Quaternion.identity);
-            
-            villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать 
-            villager.Base = Base; //База тоже самое у всех нпс она есть // вот база для обычных жителей подж вопросом нахера им база сама по себе если они не будут складывать лут
-            villager.DefDotNpc = targetManager.RequestTargetDots();
-            villager.EatDot = barManager.RequestBarDot(0);
-            villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
+            for (int j = 0; j < intNpc[i]-1; j++)
+            {
+                var villager = Instantiate(ListNpc[i], transform.position, Quaternion.identity);
+                
+                villager.Base = Base; //База тоже самое у всех нпс она есть // вот база для обычных жителей под вопросом зачем им база сама по себе если они не будут складывать лут
+                villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
+                
+                villager.DefDotNpc = targetManager.RequestTargetDots();
+                villager.EatDot = barManager.RequestBarDot(0);
+                villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
+                
+                if (ListNpc[i] is CollectVillager collectVillager)
+                { 
+                    collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
+                }
+                
+            }
+            print(i);
         }
-        for (int i = 0; i < CountScoutVillger; i++)
-        {
-            var scoutVillager = Instantiate(ScoutVillger, transform.position, Quaternion.identity);
-            
-        }
-        for (int c = 0; c < CountHunterVillager; c++)
-        {
-            var  hunterVillager = Instantiate(HunterVillager, transform.position, Quaternion.identity);
-            
-        }
+
+        
+        // for (int j = 0; j < CountVillager; j++)
+        // {
+        //     var villager = Instantiate(DefVillager, transform.position, Quaternion.identity);
+        //     
+        // villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
+        // villager.Base = Base; //База тоже самое у всех нпс она есть // вот база для обычных жителей под вопросом зачем им база сама по себе если они не будут складывать лут
+        // villager.DefDotNpc = targetManager.RequestTargetDots();
+        // villager.EatDot = barManager.RequestBarDot(0);
+        // villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
+        // }
+        // for (int i = 0; i < CountScoutVillger; i++)
+        // {
+        //     var scoutVillager = Instantiate(ScoutVillger, transform.position, Quaternion.identity);
+        //     
+        // }
+        // for (int c = 0; c < CountHunterVillager; c++)
+        // {
+        //     var  hunterVillager = Instantiate(HunterVillager, transform.position, Quaternion.identity);
+        //     
+        // }
     }
     
 

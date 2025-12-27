@@ -13,7 +13,6 @@ public class EatVillagerState : IVillagerState
     public void Enter()
     {
         
-
         if (_stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.EatDot.position))
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.EatDot.position);
@@ -41,13 +40,9 @@ public class EatVillagerState : IVillagerState
         timeEat -= Time.deltaTime;
         if (timeEat < 0.00000f)
         {
-            
             _stateMachine.currentVillager.Eat = 1f;
             //_stateMachine.currentVillager.; // когда поел нужно вернуть точку
-
-            
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
-            
         }
     }
 }

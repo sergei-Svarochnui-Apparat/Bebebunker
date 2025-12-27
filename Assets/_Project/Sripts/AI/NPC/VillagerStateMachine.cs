@@ -16,6 +16,7 @@ public class VillagerStateMachine
     private IVillagerState _sentimentState;
     private IVillagerState _energyLongState;
     
+    
     public VillagerStateMachine()
     {
         _defaultState = new DefaultVillagerState(this);
