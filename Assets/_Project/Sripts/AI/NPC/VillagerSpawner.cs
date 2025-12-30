@@ -49,16 +49,16 @@ public class VillagerSpawner : MonoBehaviour
     }
     private void Start()
     { 
-        print(intNpc[0]);
+        //print(intNpc[0]);
         print(ListNpc.Count);
         
         for (int i = 0; i < ListNpc.Count; i++)
         {
-            for (int j = 0; j < intNpc[i]-1; j++)
+            for (int j = 0; j < intNpc[i]; j++)
             {
                 var villager = Instantiate(ListNpc[i], transform.position, Quaternion.identity);
                 
-                villager.Base = Base; //База тоже самое у всех нпс она есть // вот база для обычных жителей под вопросом зачем им база сама по себе если они не будут складывать лут
+                //villager.Base = Base; //База тоже самое у всех нпс она есть // вот база для обычных жителей под вопросом зачем им база сама по себе если они не будут складывать лут
                 villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
                 
                 villager.DefDotNpc = targetManager.RequestTargetDots();
@@ -68,59 +68,17 @@ public class VillagerSpawner : MonoBehaviour
                 if (ListNpc[i] is CollectVillager collectVillager)
                 { 
                     collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
+                    collectVillager.Base = Base;
                 }
                 
             }
             print(i);
         }
-
-        
-        // for (int j = 0; j < CountVillager; j++)
-        // {
-        //     var villager = Instantiate(DefVillager, transform.position, Quaternion.identity);
-        //     
-        // villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
-        // villager.Base = Base; //База тоже самое у всех нпс она есть // вот база для обычных жителей под вопросом зачем им база сама по себе если они не будут складывать лут
-        // villager.DefDotNpc = targetManager.RequestTargetDots();
-        // villager.EatDot = barManager.RequestBarDot(0);
-        // villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
-        // }
-        // for (int i = 0; i < CountScoutVillger; i++)
-        // {
-        //     var scoutVillager = Instantiate(ScoutVillger, transform.position, Quaternion.identity);
-        //     
-        // }
-        // for (int c = 0; c < CountHunterVillager; c++)
-        // {
-        //     var  hunterVillager = Instantiate(HunterVillager, transform.position, Quaternion.identity);
-        //     
-        // }
     }
     
 
     private void Update()
     {
-        
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            var villager = Instantiate(DefVillager, transform.position, Quaternion.identity);
-            
-            villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать 
-            villager.Base = Base; //База тоже самое у всех нпс она есть 
-            if (DefVillager is CollectVillager collectVillager)
-            {
-                collectVillager.StrItems = strItems;
-                collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
-            }
 
-            if (DefVillager is Villager Villager)
-            {
-                
-                Villager.DefDotNpc = targetManager.RequestTargetDots();
-                Villager.EatDot = barManager.RequestBarDot(0);
-                Villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
-            }
-            print("Нажал пробел");
-        }
     }
 }

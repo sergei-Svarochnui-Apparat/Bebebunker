@@ -10,6 +10,7 @@ public class CollectVillager : Villager
     public List<Subject> InventoryNpc;
 
     public StorageItems StrItems;
+    public Transform Base;
     //public Transform[] PointsValuablesNpc;
     
     private ItemForGroundInteractable _Item;
