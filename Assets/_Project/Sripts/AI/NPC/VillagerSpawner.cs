@@ -6,25 +6,10 @@ using NUnit.Framework;
 
 public class VillagerSpawner : MonoBehaviour
 {
-    [Header("Житель-обычный")]
-    public Villager DefVillager;
-    public int CountVillager;
-    [Header("Житель-разведчик")]
-    public ScoutVillger ScoutVillger;
-    public int CountScoutVillger;
-    [Header("Житель-охотник")]
-    public HunterVillager HunterVillager;
-    public int CountHunterVillager;
-    [Header("Житель-разведчик/охотник")] 
-    public CollectVillager AbstractVillager;
-
     [Header("Настройка спавнера")]
     public List<Villager> ListNpc; //Все наши НПС
-    
+    [Header("Количество НПС на каждый экземпляр")]
     public List<int> intNpc;
-    
-    [Header("Маршрут базы")]
-    private Transform Base;
     
     [Header("Менеджеры маршрутов")]
     private BarManager barManager;
@@ -32,6 +17,9 @@ public class VillagerSpawner : MonoBehaviour
     private SentimentManager sentimentManager;
     private TargetManager targetManager;
     private ValuablesManager valuablesManager;
+    
+    [Header("Маршрут базы")]
+    private Transform Base;
     
     [Header("Предметы базы")]
     private StorageItems strItems;
@@ -69,10 +57,10 @@ public class VillagerSpawner : MonoBehaviour
                 { 
                     collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
                     collectVillager.Base = Base;
+                    collectVillager.StrItems = strItems;
+                    
                 }
-                
             }
-            print(i);
         }
     }
     

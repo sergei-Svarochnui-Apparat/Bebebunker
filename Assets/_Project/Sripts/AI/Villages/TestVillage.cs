@@ -42,7 +42,7 @@ public class TestVillage : AbstractVillage
     }
     public override void ReturnValueblesDots(int indexDot)
     {
-        valuablesManager.ReturnValuables(indexDot);
+        //valuablesManager.ReturnValuables(indexDot);
     }
 
     public override void TransferItems()

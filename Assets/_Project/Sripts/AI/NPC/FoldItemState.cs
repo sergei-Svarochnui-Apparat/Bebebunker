@@ -3,9 +3,6 @@ using UnityEngine;
 public class FoldItemState : IVillagerState
 {
     private CollectVillagerStateMachine _stateMachine;
-    private int j = 0;
-    static readonly Collider[] _one = new Collider[1];
-    
 
     public FoldItemState(CollectVillagerStateMachine stateMachine)
     {
@@ -14,13 +11,12 @@ public class FoldItemState : IVillagerState
     public void Enter()
     {
         
-        Transform _base = _stateMachine.currentCollectVillager.Base;
-        if (_base != null)
+        if (_stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.Base.position))
         {
-            _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_base.position);
+            Debug.Log("Сработало?");
+            _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.Base.position);
         }
         else Debug.Log("пока не знаю");//_stateMachine.TransitionTo(_stateMachine.DefaultState);
-        
     }
 
     public void Execute()

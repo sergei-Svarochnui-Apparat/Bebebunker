@@ -10,11 +10,13 @@ public class CollectVillager : Villager
     public List<Subject> InventoryNpc;
 
     public StorageItems StrItems;
+    
     public Transform Base;
-    //public Transform[] PointsValuablesNpc;
+    public Transform[] PointsValuablesNpc;
     
     private ItemForGroundInteractable _Item;
     private CollectVillagerStateMachine _stateMachineCollVill;
+    
     public CollectVillager()
     {
         _stateMachineCollVill = new CollectVillagerStateMachine();
