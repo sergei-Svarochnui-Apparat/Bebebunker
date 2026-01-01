@@ -11,7 +11,15 @@ public class DefaultVillagerState : IVillagerState
     }
     public void Enter()
     {
-        _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position); //Получаем нулевая точка и идём
+        Debug.Log(_stateMachine.currentVillager.DefDotNpc);
+        if (_stateMachine.currentVillager.DefDotNpc != null)
+        {
+            _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position); //Получаем нулевая точка и идём
+        }
+        else
+        {
+            Debug.Log("ОПРЕДЕЛИ МАРШРУТЫ ДЛЯ НПС!!!");
+        }
     }
 
     public void Execute()

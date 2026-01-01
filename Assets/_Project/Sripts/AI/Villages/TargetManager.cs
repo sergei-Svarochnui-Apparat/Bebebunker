@@ -5,13 +5,21 @@ using Random = UnityEngine.Random;
 
 public class TargetManager : MonoBehaviour
 {
-    [Header("Настройка маршрутов")]
+    [Header("Настройка маршрутов")] 
+    private List<Transform[]> _targets;
+    public List<Transform> Targets;
+    public int QuantityListTargets;
+    
     public Transform[] TargetPath0;
     public Transform[] TargetPath1;
     public Transform[] TargetPath2;
     private List<List<Transform>> StageListTargetPath;
     public List<Transform> DefaultWalkingPointsList;
 
+    public TargetManager()
+    {
+        
+    }
     private void Awake()
     {
         StageListTargetPath = new List<List<Transform>>();

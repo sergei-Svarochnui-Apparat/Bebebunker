@@ -6,7 +6,7 @@ public class SentimentVillagerState : IVillagerState
     private AbstractVillage _village;
     private int _villageIndex = 0;
     private float _sentimentTime = 10f;
-    static readonly Collider[] _one = new Collider[1];
+
 
     public SentimentVillagerState(VillagerStateMachine stateMachine)
     {
@@ -14,16 +14,9 @@ public class SentimentVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (!Physics.CheckSphere(_stateMachine.currentVillager.transform.position, 0.2f, _stateMachine.currentVillager.VillageLayerMask)) return; 
-        Physics.OverlapSphereNonAlloc(_stateMachine.currentVillager.transform.position, 0.2f, _one, _stateMachine.currentVillager.VillageLayerMask); 
-
-        if (!_one[0].TryGetComponent(out AbstractVillage village)) return;
-
-        _village = village;
-        Transform sent = _village.GetSentimentsPoint(_villageIndex);
-        if (sent != null)
+        if (_stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.SentimentDot.position))
         {
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(sent.position);
+            _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.SentimentDot.position);
         }
         else _stateMachine.TransitionTo(_stateMachine.DefaultState);
     }
