@@ -38,7 +38,7 @@ public class VillagerSpawner : MonoBehaviour
     private void Start()
     { 
         //print(intNpc[0]);
-        print(ListNpc.Count);
+        //print(ListNpc.Count);
         
         for (int i = 0; i < ListNpc.Count; i++)
         {
