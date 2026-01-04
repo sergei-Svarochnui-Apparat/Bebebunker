@@ -2,11 +2,8 @@ using UnityEngine;
 
 public class SentimentVillagerState : IVillagerState
 {
-    private VillagerStateMachine _stateMachine; 
-    private AbstractVillage _village;
-    private int _villageIndex = 0;
+    private VillagerStateMachine _stateMachine;
     private float _sentimentTime = 10f;
-
 
     public SentimentVillagerState(VillagerStateMachine stateMachine)
     {
@@ -14,20 +11,23 @@ public class SentimentVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.SentimentDot.position))
+        if (_stateMachine.currentVillager.SentimentDot == null)
+        {
+            Debug.Log("Поставь точку!! НАСТРОЕНИЯ");
+        }
+        if (_stateMachine.currentVillager.SentimentDot != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.SentimentDot.position);
         }
-        else _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        else
+        {
+            _stateMachine.currentVillager.Sentiment = 1f;// тоже самое что и с едой на всякий случай чтобы не было повторений 999 раз
+            
+            _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        }
     }
     public void Execute()
     {
-        if (_village == null)
-        {
-            Debug.Log("�� ��� ���� ���������,���");
-
-            return;
-        }
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending
         && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
@@ -44,7 +44,7 @@ public class SentimentVillagerState : IVillagerState
         if (_sentimentTime < 0.00000f)
         {
             _stateMachine.currentVillager.Sentiment = 1f;
-            _village.ReturnSentimentsPoint(_villageIndex);
+            
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }

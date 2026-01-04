@@ -7,8 +7,6 @@ public class EnergyVillagerState : IVillagerState
     private VillagerStateMachine _stateMachine;
     private int _villageIndexDots = 0;
     private float _sleepTime = 10f;
-    private float _sleepTimeNight = 100f;
-    
 
     public EnergyVillagerState(VillagerStateMachine stateMachine)
     {
@@ -16,12 +14,21 @@ public class EnergyVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position))
+        
+        if (_stateMachine.currentVillager.BedDot == null)
         {
-            
+            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
+        }
+        if (_stateMachine.currentVillager.BedDot != null)
+        {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position);
         }
-        else _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        else
+        {
+            _stateMachine.currentVillager.Energy = 1f;
+            
+            _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        }
     }
     public void Execute()
     {
@@ -46,17 +53,6 @@ public class EnergyVillagerState : IVillagerState
             //_village.ReturnBeds(_villageIndexDots);//
             
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
-        }
-    }
-    void DoSleepNight()
-    {
-        _sleepTimeNight -= Time.deltaTime;
-        Debug.Log(_sleepTimeNight);
-        if (_sleepTimeNight < 0.00000f)
-        {
-            _stateMachine.currentVillager.Energy = 1f;
-            _stateMachine.TransitionTo(_stateMachine.DefaultState);
-            
         }
     }
 }

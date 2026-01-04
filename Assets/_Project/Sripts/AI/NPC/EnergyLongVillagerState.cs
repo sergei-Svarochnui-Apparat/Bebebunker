@@ -11,12 +11,19 @@ public class EnergyLongVillagerState : IVillagerState
 
     public void Enter()
     {
-        if (_stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position))
+        if (_stateMachine.currentVillager.BedDot == null)
+        {
+            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
+        }
+        if (_stateMachine.currentVillager.BedDot != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position);
             Debug.Log("Мы в состоянии глубокого сна");
         }
-        else _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        else
+        {
+            _stateMachine.TransitionTo(_stateMachine.DefaultState);
+        }
 
     }
 

@@ -3,7 +3,7 @@ using UnityEngine;
 public class FoldItemState : IVillagerState
 {
     private CollectVillagerStateMachine _stateMachine;
-
+    
     public FoldItemState(CollectVillagerStateMachine stateMachine)
     {
         _stateMachine = stateMachine;
@@ -11,12 +11,16 @@ public class FoldItemState : IVillagerState
     public void Enter()
     {
         
-        if (_stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.Base.position))
+        if (_stateMachine.currentCollectVillager.Base !=null)
         {
             Debug.Log("Сработало?");
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.Base.position);
         }
-        else Debug.Log("пока не знаю");//_stateMachine.TransitionTo(_stateMachine.DefaultState);
+        else
+        {
+            //если точки базы нет надо сделать предупреждение на всякий а можно оставить LootState но тогда он будет бесконечно ходить по точкам ценностям
+            //_stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position);
+        }
     }
 
     public void Execute()

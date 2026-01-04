@@ -18,7 +18,7 @@ public class TimeManager : MonoBehaviour
     {
         _timeForWorld = GetComponent<TimeForWorld>();
     }
-    public void Update()// можем ли fixedUpdate использовать
+    public void FixedUpdate()//так как 1 час у нас держится 60 секунд то вероятность пропустить событие нулевая
     {
         if(_timeForWorld.Hour == nightDelta && TrigEvent) //
         {

@@ -50,6 +50,5 @@ public class VillagerStateMachine
         {
             currentState.Execute();
         }
-        
     }
 }

@@ -13,9 +13,19 @@ public class EnergyLongCollVillagerState : IVillagerState
     }
     public void Enter()
     {
-        
-        //_stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.cu);
-        //else Debug.Log("нет свободных кроватей");//_stateMachine.TransitionTo(_stateMachine.DefaultState);
+        if (_stateMachine.currentCollectVillager.BedDot == null)
+        {
+            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
+        }
+        if (_stateMachine.currentCollectVillager.BedDot != null)
+        {
+            _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.BedDot.position);
+            Debug.Log("Мы в состоянии глубокого сна");
+        }
+        else
+        {
+            _stateMachine.TransitionTo(_stateMachine.LootState);
+        }
     }
 
     public void Execute()
@@ -23,7 +33,7 @@ public class EnergyLongCollVillagerState : IVillagerState
         if (!_stateMachine.currentCollectVillager.navMeshAgent.pathPending
             && _stateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _stateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
         {
-            Debug.Log("Узбеки спяяяят");
+            //Debug.Log("Узбеки спяяяят");
         }
     }
     public void Exit()
