@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class TargetManager : MonoBehaviour
 {
     [Header("Настройка маршрутов")] 
-    private List<Transform[]> _targets;
+    private List<Transform[]> _targets; //Очищать после заполнения
     public List<Transform> Targets;
     private List<Transform> tmpTargets;
     
@@ -17,7 +17,7 @@ public class TargetManager : MonoBehaviour
         tmpTargets = new List<Transform>();
         _targets = new List<Transform[]>();
 
-        for (int i = 0; i < Targets.Count; i++)
+        for (int i = 0; i < Targets.Count; i++) //Продумать над безопасностью
         {
             if (Targets[i] != null)
             {

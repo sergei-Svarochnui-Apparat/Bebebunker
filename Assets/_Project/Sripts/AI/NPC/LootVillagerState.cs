@@ -12,8 +12,6 @@ public class LootVillagerState : IVillagerState
 
     public void Enter()
     {
-
-        
         //Debug.Log(_stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position)); //почему то когда я не писал такой debug на 
         //проверку есть ли там точка или нет, у меня не работала проверка которая ниже,а вот когда я проверку ну то есть debug прописал всё заработало это пиздец я не знаю почему... unity удивляет
         //Debug.Log(_villageIndex);

@@ -11,8 +11,10 @@ public class DefaultVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentVillager.DefDotNpc != null)
+        
+        if (_stateMachine.currentVillager.DefDotNpc.Length != 0)
         {
+            Debug.Log("GWGW");
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position); //Получаем нулевую точка и идём
         }
         else

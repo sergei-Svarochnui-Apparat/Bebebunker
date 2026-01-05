@@ -12,7 +12,7 @@ public class EatVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentVillager.EatDot == null)
+        if (_stateMachine.currentVillager.EatDot == null)//Переназначить на Length на число
         {
             Debug.Log("Поставь точку!! ЕДЫ");
         }
