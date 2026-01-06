@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -8,7 +9,13 @@ public class BedManager : MonoBehaviour
     public List<Transform> listBeds;
     [Header("Занятые кровати")]
     public List<Transform> listBedsBusy;
-
+    [Header("Расположение кроватей")]
+    public Transform[] listBedsDots;
+    void Awake()
+    {
+        //for (int i = 0; )
+        //var 
+    }
 
     public Transform RequestBedDot(int indexBed)
     {

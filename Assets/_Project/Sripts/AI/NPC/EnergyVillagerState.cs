@@ -14,19 +14,14 @@ public class EnergyVillagerState : IVillagerState
     }
     public void Enter()
     {
-        
-        if (_stateMachine.currentVillager.BedDot == null)
-        {
-            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
-        }
         if (_stateMachine.currentVillager.BedDot != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position);
         }
         else
         {
+            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
             _stateMachine.currentVillager.Energy = 1f;
-            
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }

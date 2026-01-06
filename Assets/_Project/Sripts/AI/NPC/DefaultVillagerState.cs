@@ -11,11 +11,9 @@ public class DefaultVillagerState : IVillagerState
     }
     public void Enter()
     {
-        
         if (_stateMachine.currentVillager.DefDotNpc.Length != 0)
         {
-            Debug.Log("GWGW");
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position); //Получаем нулевую точка и идём
+            _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position); //Получаем нулевую точку и идём
         }
         else
         {
@@ -42,23 +40,21 @@ public class DefaultVillagerState : IVillagerState
                 _stateMachine.TransitionTo(_stateMachine.EnergyState);
                 return; //Сделал для того что не выполнять следующее движение к точке 
             }
-            else if (_stateMachine.currentVillager.Eat <= 0.15f)
+            if (_stateMachine.currentVillager.Eat <= 0.15f)
             {
                 _stateMachine.TransitionTo(_stateMachine.EatState);
                 return;
             }
-            else if (_stateMachine.currentVillager.Sentiment <= 0.18f)
+            if (_stateMachine.currentVillager.Sentiment <= 0.18f)
             {
                 _stateMachine.TransitionTo(_stateMachine.Sentiment);
                 return;
             }
             //if ()
-            else
+            if (_stateMachine.currentVillager.DefDotNpc.Length != 0)
             {
-                //Debug.Log(_stateMachine.currentVillager._targetNpc.Length);
                 _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position);
                 _villageIndex %= _stateMachine.currentVillager.DefDotNpc.Length;
-                //_stateMachine.currentVillager.navMeshAgent.SetDestination(_village.ReturnDots(++_villageIndex).position);//При обращении к GetDots будем получать точку и идти к ней 
             }
         }
     }

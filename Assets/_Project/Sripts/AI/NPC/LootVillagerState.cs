@@ -12,20 +12,17 @@ public class LootVillagerState : IVillagerState
 
     public void Enter()
     {
-        //Debug.Log(_stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position)); //почему то когда я не писал такой debug на 
-        //проверку есть ли там точка или нет, у меня не работала проверка которая ниже,а вот когда я проверку ну то есть debug прописал всё заработало это пиздец я не знаю почему... unity удивляет
-        //Debug.Log(_villageIndex);
         if (_stateMachine.currentCollectVillager.PointsValuablesNpc.Length != 0)
         {
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position);
         }
-        else Debug.Log("пусто нужны точки ценностей");//_stateMachine.TransitionTo(_stateMachine.DefaultState);//пока что пусть в дефолт уходят если не будет точек лута
+        else Debug.Log("ПУСТО НУЖНЫ ТОЧКИ ЦЕННОСТЕЙ!!!");
     }
 
     public void Execute()
     {
-        if (!_stateMachine.currentCollectVillager.navMeshAgent.pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
-            && _stateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _stateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
+        if (!_stateMachine.currentCollectVillager.navMeshAgent.pathPending && _stateMachine.currentCollectVillager.navMeshAgent.remainingDistance
+            <= _stateMachine.currentCollectVillager.navMeshAgent.stoppingDistance && _stateMachine.currentCollectVillager.PointsValuablesNpc.Length != 0)
         {
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position);
             _villageIndex %= _stateMachine.currentCollectVillager.PointsValuablesNpc.Length;

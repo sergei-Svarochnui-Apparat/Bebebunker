@@ -9,12 +9,17 @@
       <change beforePath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF - Fallback.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF - Fallback.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Shader/test.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Shader/test.mat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/DefaultVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/DefaultVillagerState.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EatVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EatVillagerState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongVillagerState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyVillagerState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/FoldItemState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/FoldItemState.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/LootVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/LootVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/StorageItems.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/StorageItems.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/SentimentVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/SentimentVillagerState.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/TargetManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/TargetManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/BarManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/BarManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/BedManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/BedManager.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,6 +33,7 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/5a41d6b7189842eca409fd0b1c3e3dcf17bf78/bf/056add9c/Action.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/d44b17e136d09081da1e8fd0e8c83fde60e11818b9f2442d7ed8cb733fae895e/System.Collections.Generic.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillagerStateMachine.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/DefaultVillagerState.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/EnergyLongCollVillagerState.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/IVillagerState.cs" root0="FORCE_HIGHLIGHTING" />
@@ -35,7 +41,6 @@
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerStateMachine.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/AbstractVillage.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://D:/Repositories/bebebunker/Assets/_Project/Sripts/AI/Villages/TargetManager.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/Villages/TestVillage.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/HintCulling/AbstractHintCullingObj.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/HintCulling/PrikoluhaHintCulling.cs" root0="FORCE_HIGHLIGHTING" />
@@ -209,6 +214,10 @@
       <workItem from="1767604766461" duration="4475000" />
       <workItem from="1767633430031" duration="251000" />
       <workItem from="1767633699918" duration="116000" />
+      <workItem from="1767704878814" duration="1825000" />
+      <workItem from="1767707320602" duration="1053000" />
+      <workItem from="1767708639659" duration="9822000" />
+      <workItem from="1767730916669" duration="161000" />
     </task>
     <servers />
   </component>

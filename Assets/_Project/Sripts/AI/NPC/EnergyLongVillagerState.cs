@@ -11,10 +11,6 @@ public class EnergyLongVillagerState : IVillagerState
 
     public void Enter()
     {
-        if (_stateMachine.currentVillager.BedDot == null)
-        {
-            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
-        }
         if (_stateMachine.currentVillager.BedDot != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.BedDot.position);
@@ -22,6 +18,7 @@ public class EnergyLongVillagerState : IVillagerState
         }
         else
         {
+            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
 
@@ -29,12 +26,7 @@ public class EnergyLongVillagerState : IVillagerState
 
     public void Execute()
     {
-        if (!_stateMachine.currentVillager.navMeshAgent
-                .pathPending //Если pathPending не вычисляется и оставшееся расстояние до цели <= стоп дистанция это через сколько единиц ему
-            && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
-        {
-            
-        }
+        
     }
 
     public void Exit()

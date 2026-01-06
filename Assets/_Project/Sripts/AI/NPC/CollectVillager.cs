@@ -55,11 +55,11 @@ public class CollectVillager : Villager
             _Item = Item;
             InventoryNpc.Add(_Item._subject);
             Destroy(other.gameObject);
-            print("Item Сработало");
+            //print("Item Сработало");
         }
         else
         {
-            print("Item не сработало");
+            //print("Item не сработало");
         }
         if (InventoryNpc.Count == MaxQuantityIndex)
         {

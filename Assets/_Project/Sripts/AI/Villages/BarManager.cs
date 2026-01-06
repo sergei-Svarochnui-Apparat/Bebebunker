@@ -8,7 +8,6 @@ public class BarManager : MonoBehaviour
     [Header("Занятые места еды")]
     public List<Transform> listEatPlaceBusy;
     
-
     public Transform RequestBarDot(int indexDot)
     {
         if (listEatPlace.Count == 0) return null;

@@ -11,18 +11,14 @@ public class SentimentVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentVillager.SentimentDot == null)
-        {
-            Debug.Log("Поставь точку!! НАСТРОЕНИЯ");
-        }
         if (_stateMachine.currentVillager.SentimentDot != null)
         {
             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.SentimentDot.position);
         }
         else
         {
+            Debug.Log("Поставь точку!! НАСТРОЕНИЯ");
             _stateMachine.currentVillager.Sentiment = 1f;// тоже самое что и с едой на всякий случай чтобы не было повторений 999 раз
-            
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }
