@@ -7,8 +7,8 @@ public class Backpack
     private readonly int _width;
     private readonly int _height;
 
-    private readonly int[,] _grid;     
-    private readonly uint[] _rowMask;   
+    private readonly int[,] _grid;     // debug (можно убрать позже)
+    private readonly uint[] _rowMask;  // occupancy per row
 
     private readonly Dictionary<int, ItemInstance> _items = new();
     private readonly Dictionary<int, Placement> _placements = new();
@@ -19,7 +19,7 @@ public class Backpack
         public int row;
         public int w;
         public int h;
-        public uint rowBitMaskShifted; 
+        public uint rowBitMaskShifted;
     }
 
     public enum AddFailReason
@@ -74,7 +74,8 @@ public class Backpack
                 buffer.Add(new ItemView(id, item.Def, p.col, p.row, p.w, p.h));
         }
     }
-    
+
+    // ===== Add by scanning free spot =====
     public bool TryAdd(ItemInstance item, out Vector2Int placeAt, out AddFailReason reason)
     {
         placeAt = default;
@@ -126,25 +127,20 @@ public class Backpack
         reason = AddFailReason.NoSpace;
         return false;
     }
-    
+
+    // ===== Remove by id =====
     public bool RemoveById(int itemId)
     {
         if (!_placements.TryGetValue(itemId, out var p)) return false;
 
-        int endRow = p.row + p.h;
-
-        for (int r = p.row; r < endRow; r++)
-            _rowMask[r] &= ~p.rowBitMaskShifted;
-
-        for (int r = p.row; r < endRow; r++)
-            for (int c = p.col; c < p.col + p.w; c++)
-                _grid[r, c] = 0;
+        ClearPlacement(p);
 
         _items.Remove(itemId);
         _placements.Remove(itemId);
         return true;
     }
-    
+
+    // ===== Extract (for drag) =====
     public bool TryExtract(int itemId, out ItemInstance item, out ItemView view)
     {
         item = null;
@@ -155,20 +151,14 @@ public class Backpack
 
         view = new ItemView(itemId, item.Def, p.col, p.row, p.w, p.h);
 
-        int endRow = p.row + p.h;
-
-        for (int r = p.row; r < endRow; r++)
-            _rowMask[r] &= ~p.rowBitMaskShifted;
-
-        for (int r = p.row; r < endRow; r++)
-            for (int c = p.col; c < p.col + p.w; c++)
-                _grid[r, c] = 0;
+        ClearPlacement(p);
 
         _items.Remove(itemId);
         _placements.Remove(itemId);
         return true;
     }
-    
+
+    // ===== Place at exact coords (for drag drop) =====
     public bool TryPlaceAt(ItemInstance item, int col, int row, out AddFailReason reason)
     {
         reason = AddFailReason.None;
@@ -212,7 +202,8 @@ public class Backpack
         PlaceAt(item, col, row, w, h, shiftedMask);
         return true;
     }
-    
+
+    // ===== Preview check =====
     public bool CanPlaceAt(int col, int row, int w, int h)
     {
         if (w < 1 || h < 1) return false;
@@ -243,7 +234,8 @@ public class Backpack
 
         return sb.ToString();
     }
-    
+
+    // ===== internals =====
     private bool Inside(int col, int row, int w, int h)
     {
         return col >= 0 && row >= 0 &&
@@ -289,5 +281,17 @@ public class Backpack
             h = h,
             rowBitMaskShifted = shiftedMask
         };
+    }
+
+    private void ClearPlacement(Placement p)
+    {
+        int endRow = p.row + p.h;
+
+        for (int r = p.row; r < endRow; r++)
+            _rowMask[r] &= ~p.rowBitMaskShifted;
+
+        for (int r = p.row; r < endRow; r++)
+            for (int c = p.col; c < p.col + p.w; c++)
+                _grid[r, c] = 0;
     }
 }

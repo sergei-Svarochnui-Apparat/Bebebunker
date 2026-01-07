@@ -6,7 +6,7 @@
         <ui:VisualElement name="left-layer" class="left-layer">
             <!-- WORLD UI (оружие/хотбар) -->
             <ui:VisualElement name="left-world" class="panel">
-                <!-- оружие/быстрый доступ -->
+                <ui:VisualElement name="weapon-slot" class="icon-slot slot-like-grid" />
             </ui:VisualElement>
 
             <!-- INQUOTA UI (3x3) -->

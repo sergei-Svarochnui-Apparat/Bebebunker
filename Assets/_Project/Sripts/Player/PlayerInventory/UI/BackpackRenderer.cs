@@ -17,8 +17,8 @@ public sealed class BackpackRenderer
             var cell = new VisualElement { style = { position = Position.Absolute } };
 
             cell.style.left = layout.originX + c * (layout.cellPx + layout.gap);
-            cell.style.top = layout.originY + r * (layout.cellPx + layout.gap);
-            cell.style.width = layout.cellPx;
+            cell.style.top  = layout.originY + r * (layout.cellPx + layout.gap);
+            cell.style.width  = layout.cellPx;
             cell.style.height = layout.cellPx;
 
             cell.style.backgroundColor = new Color(1, 1, 1, 0.05f);
@@ -38,7 +38,7 @@ public sealed class BackpackRenderer
             var it = _items[i];
 
             var root = new VisualElement { style = { position = Position.Absolute } };
-            root.userData = it.id; // IMPORTANT for drag: store itemId here
+            root.userData = it.id;
 
             SetRect(root, it.col, it.row, it.w, it.h, layout);
 
@@ -67,7 +67,7 @@ public sealed class BackpackRenderer
         }
     }
 
-    private static void SetRect(VisualElement ve, int col, int row, int w, int h, GridLayout layout)
+    public static void SetRect(VisualElement ve, int col, int row, int w, int h, GridLayout layout)
     {
         float x = layout.originX + col * (layout.cellPx + layout.gap);
         float y = layout.originY + row * (layout.cellPx + layout.gap);
@@ -76,8 +76,8 @@ public sealed class BackpackRenderer
         float hh = h * layout.cellPx + (h - 1) * layout.gap;
 
         ve.style.left = x;
-        ve.style.top = y;
-        ve.style.width = ww;
+        ve.style.top  = y;
+        ve.style.width  = ww;
         ve.style.height = hh;
     }
 }

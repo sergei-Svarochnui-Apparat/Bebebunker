@@ -9,13 +9,15 @@
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Scenes/Maks.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Scenes/Maks.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/InteractionSystem/PressInteractor.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/InteractionSystem/PressInteractor.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef/apple.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef/apple.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef/meds.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef/meds.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef/rifle.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef/rifle.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDefinition.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDefinition.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemInstance.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemInstance.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/PlayerInventory.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/PlayerInventory.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/DefaultInvetoryState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/DefaultInvetoryState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/InInventoryState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/InInventoryState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/BackpackRenderer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/BackpackRenderer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/InventoryBinder.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/InventoryBinder.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/InventoryStyle.uss" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/InventoryStyle.uss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/PlayerInventory.uxml" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/PlayerInventory.uxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIInventoryPresenter.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIInventoryPresenter.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIRefs.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIRefs.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,8 +41,12 @@
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemInstance.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/BackpackRenderer.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/GridLayoutCalculator.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/IItemRule.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/InventoryBinder.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/ItemKind.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/ItemKindRule.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/PanelVisibilityController.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/SingleSlot.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIInventoryPresenter.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIRefs.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/Player_v1.cs" root0="FORCE_HIGHLIGHTING" />
@@ -196,7 +202,8 @@
       <workItem from="1767426466823" duration="1245000" />
       <workItem from="1767609100546" duration="8475000" />
       <workItem from="1767687549635" duration="4188000" />
-      <workItem from="1767778047318" duration="2058000" />
+      <workItem from="1767778047318" duration="9433000" />
+      <workItem from="1767796319080" duration="623000" />
     </task>
     <servers />
   </component>

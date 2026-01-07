@@ -28,16 +28,6 @@ public class PressInteractor : AbstractInteractor
 
     public override void InteractTap()
     {
-        var inv = PlayerInventory.Instance;
-        if (inv == null || itemPrefab == null) return;
-
-        if (inv.TryAdd(itemPrefab, out var pos, out var reason))
-        {
-            Debug.Log($"Picked up {itemPrefab.itemName} -> placed at {pos}");
-        }
-        else
-        {
-            Debug.LogWarning($"Can't pick up {itemPrefab.itemName}: {reason}");
-        }
+        PlayerInventory.Instance.AddItem(itemPrefab);
     }
 }

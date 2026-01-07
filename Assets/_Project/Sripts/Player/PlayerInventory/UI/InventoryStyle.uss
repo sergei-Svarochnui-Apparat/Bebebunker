@@ -73,3 +73,17 @@
 .items-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
 .hidden { display: none; }
+.icon-slot.accept { background-color: rgba(0,255,0,0.12); }
+.icon-slot.reject { background-color: rgba(255,0,0,0.12); }
+.slot-like-grid {
+    background-color: rgba(255,255,255,0.3);
+    border-radius: 4px;
+
+    /* если хочешь ровно как у grid (без рамки слота) — убираем бордеры */
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+}
+.slot-like-grid.accept { background-color: rgba(0,255,0,0.12); }
+.slot-like-grid.reject { background-color: rgba(255,0,0,0.12); }

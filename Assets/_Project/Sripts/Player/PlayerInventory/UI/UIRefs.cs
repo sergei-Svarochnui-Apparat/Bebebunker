@@ -11,6 +11,8 @@ public sealed class UIRefs
     public VisualElement CellsLayer { get; private set; }
     public VisualElement ItemsLayer { get; private set; }
 
+    public VisualElement WeaponSlot { get; private set; } // NEW
+
     public bool IsReady { get; private set; }
 
     public bool TryInit(UIDocument doc)
@@ -21,8 +23,10 @@ public sealed class UIRefs
         var root = doc.rootVisualElement;
         if (root == null) return false;
 
-        LeftWorld = root.Q<VisualElement>("left-world");
+        LeftWorld   = root.Q<VisualElement>("left-world");
         LeftInQuota = root.Q<VisualElement>("left-inquota");
+
+        WeaponSlot = root.Q<VisualElement>("weapon-slot");
 
         var rightLayer = root.Q<VisualElement>("right-layer");
         if (rightLayer == null) return false;

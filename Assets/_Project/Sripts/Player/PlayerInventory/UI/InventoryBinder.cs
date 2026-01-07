@@ -7,10 +7,16 @@ public sealed class InventoryBinder
 
     public bool TryBind(PlayerInventory explicitRef, Action onChanged)
     {
-        if (IsBound) return true;
+        var desired = explicitRef ? explicitRef : PlayerInventory.Instance;
+        if (desired == null) return false;
 
-        Inventory = explicitRef ? explicitRef : PlayerInventory.Instance;
-        if (Inventory == null) return false;
+        if (IsBound && Inventory == desired)
+            return true;
+
+        if (IsBound && Inventory != null)
+            Inventory.OnChanged -= onChanged;
+
+        Inventory = desired;
 
         Inventory.OnChanged -= onChanged;
         Inventory.OnChanged += onChanged;
@@ -22,7 +28,9 @@ public sealed class InventoryBinder
     public void Unbind(Action onChanged)
     {
         if (!IsBound || Inventory == null) return;
+
         Inventory.OnChanged -= onChanged;
+        Inventory = null;
         IsBound = false;
     }
 }
