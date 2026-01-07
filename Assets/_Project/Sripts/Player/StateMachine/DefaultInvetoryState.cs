@@ -14,6 +14,10 @@ public class DefaultInvetoryState : IInventoryState
     {
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
+        
+        UIInventoryPresenter.Instance.ShowBackpack(false);
+        UIInventoryPresenter.Instance.ShowLeftWorld(false);
+        UIInventoryPresenter.Instance.ShowLeftInQuota(false);
     }
 
     public virtual void Execute()

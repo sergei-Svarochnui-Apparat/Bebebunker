@@ -4,18 +4,15 @@ using UnityEngine;
 public class PlayerInventory : MonoBehaviour
 {
     public static PlayerInventory Instance { get; private set; }
-    
+    public event Action OnChanged;
+
     [Header("Backpack size")]
     [SerializeField] private int width = 6;
     [SerializeField] private int height = 4;
-    
-    [Header("Item definitions")]
-    [SerializeField] private ItemDefinition apple; 
-    [SerializeField] private ItemDefinition meds;  
-    [SerializeField] private ItemDefinition rifle; 
-    
+
     private Backpack _backpack;
-    
+    public Backpack Backpack => _backpack;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -25,54 +22,45 @@ public class PlayerInventory : MonoBehaviour
         }
 
         Instance = this;
-
         _backpack = new Backpack(width, height);
     }
-    
 
-
-    private void Start()
+    private void OnDestroy()
     {
-        /*Debug.Log("=== Empty ===\n" + _backpack.ToMatrix01String(withHeader:false));
-
-        var r1 = new ItemInstance(rifle);
-        var r2 = new ItemInstance(rifle); // второй такой же, чтобы выбить NoSpace
-        var m  = new ItemInstance(meds);
-        var a  = new ItemInstance(apple);
-
-        TryAddWithLog(r1);
-        TryAddWithLog(m);
-
-        Debug.Log("=== After add ===\n" + _backpack.ToMatrix01String(withHeader:false));
-
-        // Попробуем добавить ещё один крупный предмет, который может не влезть
-        TryAddWithLog(r2);
-
-        Debug.Log("=== After trying add second rifle ===\n" + _backpack.ToMatrix01String(withHeader:false));
-        _backpack.RemoveById(1);
-        Debug.Log("=== After remove ===\n" + _backpack.ToMatrix01String(withHeader:false));
-        TryAddWithLog(m);
-        TryAddWithLog(a);
-        Debug.Log("=== After trying add  ===\n" + _backpack.ToMatrix01String(withHeader:false));*/
-
-    }
-    
-    private void TryAddWithLog(ItemInstance item)
-    {
-        if (_backpack.TryAdd(item, out var pos, out Backpack.AddFailReason reason))
-        {
-            Debug.Log($"Added {item.Def.itemName} at {pos}");
-        }
-        else
-        {
-            Debug.LogWarning($"FAILED to add {item.Def.itemName} ({item.Def.width}x{item.Def.height}): {reason}");
-        }
+        if (Instance == this) Instance = null;
     }
 
-    public void AddItem(ItemDefinition item)
+    public bool TryAdd(ItemDefinition def, out Vector2Int pos, out Backpack.AddFailReason reason)
     {
-        var newItem = new ItemInstance(item);
-        TryAddWithLog(newItem);
-        Debug.Log("=== After trying add ===\n" + _backpack.ToMatrix01String(withHeader:false));
+        var newItem = new ItemInstance(def);
+        bool ok = _backpack.TryAdd(newItem, out pos, out reason);
+        if (ok) OnChanged?.Invoke();
+        return ok;
+    }
+
+    public bool Remove(int itemId)
+    {
+        bool ok = _backpack.RemoveById(itemId);
+        if (ok) OnChanged?.Invoke();
+        return ok;
+    }
+
+    // ===== Drag API =====
+
+    public bool TryPickUp(int itemId, out ItemInstance item, out Backpack.ItemView view)
+    {
+        item = null;
+        view = default;
+
+        bool ok = _backpack.TryExtract(itemId, out item, out view);
+        if (ok) OnChanged?.Invoke();
+        return ok;
+    }
+
+    public bool TryPlace(ItemInstance item, int col, int row, out Backpack.AddFailReason reason)
+    {
+        bool ok = _backpack.TryPlaceAt(item, col, row, out reason);
+        if (ok) OnChanged?.Invoke();
+        return ok;
     }
 }

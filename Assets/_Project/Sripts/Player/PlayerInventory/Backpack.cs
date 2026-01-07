@@ -6,14 +6,12 @@ public class Backpack
 {
     private readonly int _width;
     private readonly int _height;
-    
-    private readonly int[,] _grid;
-    
-    private readonly uint[] _rowMask;
-    
+
+    private readonly int[,] _grid;     
+    private readonly uint[] _rowMask;   
+
     private readonly Dictionary<int, ItemInstance> _items = new();
     private readonly Dictionary<int, Placement> _placements = new();
-    
 
     private struct Placement
     {
@@ -23,7 +21,7 @@ public class Backpack
         public int h;
         public uint rowBitMaskShifted; 
     }
-    
+
     public enum AddFailReason
     {
         None,
@@ -32,10 +30,27 @@ public class Backpack
         TooLarge,
         NoSpace
     }
-    
+
+    public readonly struct ItemView
+    {
+        public readonly int id;
+        public readonly ItemDefinition def;
+        public readonly int col, row, w, h;
+
+        public ItemView(int id, ItemDefinition def, int col, int row, int w, int h)
+        {
+            this.id = id;
+            this.def = def;
+            this.col = col;
+            this.row = row;
+            this.w = w;
+            this.h = h;
+        }
+    }
+
     public int Width => _width;
     public int Height => _height;
-    
+
     public Backpack(int width, int height)
     {
         _width = Mathf.Clamp(width, 1, 32);
@@ -45,6 +60,21 @@ public class Backpack
         _rowMask = new uint[_height];
     }
 
+    public void FillItemViews(List<ItemView> buffer)
+    {
+        buffer.Clear();
+        buffer.Capacity = Mathf.Max(buffer.Capacity, _placements.Count);
+
+        foreach (var kv in _placements)
+        {
+            int id = kv.Key;
+            var p = kv.Value;
+
+            if (_items.TryGetValue(id, out var item) && item.Def != null)
+                buffer.Add(new ItemView(id, item.Def, p.col, p.row, p.w, p.h));
+        }
+    }
+    
     public bool TryAdd(ItemInstance item, out Vector2Int placeAt, out AddFailReason reason)
     {
         placeAt = default;
@@ -62,7 +92,6 @@ public class Backpack
             return false;
         }
 
-        // ✅ НЕ Clamp сверху, иначе "большой предмет" станет "влезаемым"
         int w = Mathf.Max(1, item.Def.width);
         int h = Mathf.Max(1, item.Def.height);
 
@@ -97,34 +126,107 @@ public class Backpack
         reason = AddFailReason.NoSpace;
         return false;
     }
-
-
+    
     public bool RemoveById(int itemId)
     {
-        if (!_items.ContainsKey(itemId)) return false;
         if (!_placements.TryGetValue(itemId, out var p)) return false;
 
-        // 1) снимаем занятость по битмаске (O(h))
         int endRow = p.row + p.h;
+
         for (int r = p.row; r < endRow; r++)
             _rowMask[r] &= ~p.rowBitMaskShifted;
 
-        // 2) очищаем отладочную сетку (O(w*h), но это маленькие размеры и делается редко)
         for (int r = p.row; r < endRow; r++)
-        {
             for (int c = p.col; c < p.col + p.w; c++)
                 _grid[r, c] = 0;
-        }
 
         _items.Remove(itemId);
         _placements.Remove(itemId);
-        
         return true;
+    }
+    
+    public bool TryExtract(int itemId, out ItemInstance item, out ItemView view)
+    {
+        item = null;
+        view = default;
+
+        if (!_placements.TryGetValue(itemId, out var p)) return false;
+        if (!_items.TryGetValue(itemId, out item) || item.Def == null) return false;
+
+        view = new ItemView(itemId, item.Def, p.col, p.row, p.w, p.h);
+
+        int endRow = p.row + p.h;
+
+        for (int r = p.row; r < endRow; r++)
+            _rowMask[r] &= ~p.rowBitMaskShifted;
+
+        for (int r = p.row; r < endRow; r++)
+            for (int c = p.col; c < p.col + p.w; c++)
+                _grid[r, c] = 0;
+
+        _items.Remove(itemId);
+        _placements.Remove(itemId);
+        return true;
+    }
+    
+    public bool TryPlaceAt(ItemInstance item, int col, int row, out AddFailReason reason)
+    {
+        reason = AddFailReason.None;
+
+        if (item == null || item.Def == null)
+        {
+            reason = AddFailReason.NullItem;
+            return false;
+        }
+
+        if (_items.ContainsKey(item.Id))
+        {
+            reason = AddFailReason.AlreadyInside;
+            return false;
+        }
+
+        int w = Mathf.Max(1, item.Def.width);
+        int h = Mathf.Max(1, item.Def.height);
+
+        if (w > _width || h > _height)
+        {
+            reason = AddFailReason.TooLarge;
+            return false;
+        }
+
+        if (!Inside(col, row, w, h))
+        {
+            reason = AddFailReason.NoSpace;
+            return false;
+        }
+
+        uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
+        uint shiftedMask = baseMask << col;
+
+        if (!CanPlaceAtFast(row, h, shiftedMask))
+        {
+            reason = AddFailReason.NoSpace;
+            return false;
+        }
+
+        PlaceAt(item, col, row, w, h, shiftedMask);
+        return true;
+    }
+    
+    public bool CanPlaceAt(int col, int row, int w, int h)
+    {
+        if (w < 1 || h < 1) return false;
+        if (w > _width || h > _height) return false;
+        if (!Inside(col, row, w, h)) return false;
+
+        uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
+        uint shiftedMask = baseMask << col;
+        return CanPlaceAtFast(row, h, shiftedMask);
     }
 
     public string ToMatrix01String(bool withHeader)
     {
-        var sb = new System.Text.StringBuilder();
+        var sb = new StringBuilder();
 
         if (withHeader)
             sb.AppendLine($"Backpack {_width}x{_height}");
@@ -141,6 +243,14 @@ public class Backpack
 
         return sb.ToString();
     }
+    
+    private bool Inside(int col, int row, int w, int h)
+    {
+        return col >= 0 && row >= 0 &&
+               w >= 1 && h >= 1 &&
+               col + w <= _width &&
+               row + h <= _height;
+    }
 
     private bool CanPlaceAtFast(int startRow, int h, uint shiftedMask)
     {
@@ -152,24 +262,23 @@ public class Backpack
         }
         return true;
     }
-    
+
     private bool IsCellOccupiedFast(int col, int row)
     {
         uint bit = 1u << col;
         return (_rowMask[row] & bit) != 0;
     }
-    
+
     private void PlaceAt(ItemInstance item, int col, int row, int w, int h, uint shiftedMask)
     {
         int endRow = row + h;
+
         for (int r = row; r < endRow; r++)
             _rowMask[r] |= shiftedMask;
-        
+
         for (int r = row; r < endRow; r++)
-        {
             for (int c = col; c < col + w; c++)
                 _grid[r, c] = item.Id;
-        }
 
         _items[item.Id] = item;
         _placements[item.Id] = new Placement
@@ -181,5 +290,4 @@ public class Backpack
             rowBitMaskShifted = shiftedMask
         };
     }
-    
 }

@@ -1,0 +1,75 @@
+.root {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.left-layer {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+}
+
+.right-layer {
+    position: absolute;
+    right: 150px;
+    top: 45%;
+}
+
+.window {
+    width: 340px;
+    height: 240px;
+
+    background-color: rgba(0,0,0,0.8);
+    border-radius: 1px;
+
+    padding-left: 2px;
+    padding-right: 2px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+
+    flex-direction: column;
+}
+
+
+.right-layer > .window {
+
+}
+
+.header {
+    height: 20px;
+    margin-bottom: 4px;
+
+    justify-content: center;
+    align-items: center;
+}
+
+.header-title {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: white;
+}
+
+.grid { 
+    flex-grow: 1; 
+    position: relative; 
+    background-color: rgba(255,255,255,0.05); 
+    border-radius: 4px; 
+}
+
+.icon-slot { 
+    width:64px; 
+    height:64px; 
+    margin-left:6px; 
+    margin-top:6px; 
+    background-color:rgba(255,255,255,0.1); 
+    border-top-left-radius:6px; 
+    border-top-right-radius:6px; 
+    border-bottom-left-radius:6px; 
+    border-bottom-right-radius:6px; 
+}
+
+.cells-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.items-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+.hidden { display: none; }

@@ -10,12 +10,15 @@ public class InInventoryState : DefaultInvetoryState
     {
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+        
+        UIInventoryPresenter.Instance.ShowBackpack(true);
+        UIInventoryPresenter.Instance.ShowLeftWorld(true);
+        UIInventoryPresenter.Instance.ShowLeftInQuota(false);
     }
     
     public override void Execute()
     {
         InventoryStateMachine.CurrentPlayer.Controller.Gravity();
-        
         InventoryStateMachine.CurrentPlayer.Controller.ApplyMove();
     }
     
