@@ -5,12 +5,9 @@ public sealed class SingleSlot
     public ItemInstance Item { get; private set; }
     public bool HasItem => Item != null;
 
-    public SingleSlot(IItemRule rule)
-    {
-        _rule = rule;
-    }
+    public SingleSlot(IItemRule rule) => _rule = rule;
 
-    public bool CanAccept(ItemInstance item) => _rule != null && _rule.CanAccept(item);
+    public bool CanAccept(ItemInstance item) => _rule == null ? false : _rule.CanAccept(item);
 
     public bool TryPut(ItemInstance item)
     {
@@ -18,13 +15,6 @@ public sealed class SingleSlot
         if (!CanAccept(item)) return false;
         Item = item;
         return true;
-    }
-
-    public ItemInstance Take()
-    {
-        var it = Item;
-        Item = null;
-        return it;
     }
 
     public bool TrySwap(ItemInstance item, out ItemInstance swappedOut)
@@ -35,5 +25,12 @@ public sealed class SingleSlot
         swappedOut = Item;
         Item = item;
         return true;
+    }
+
+    public ItemInstance Take()
+    {
+        var it = Item;
+        Item = null;
+        return it;
     }
 }

@@ -43,7 +43,6 @@ public sealed class GridLayoutCalculator
         float maxCellH = (h - 2f * _padding - (rows - 1) * _gap) / rows;
 
         float cellPx = Mathf.Floor(Mathf.Max(1f, Mathf.Min(_cellSize, maxCellW, maxCellH)));
-
         layout = new GridLayout(cellPx, _padding, _padding, _gap);
         return true;
     }

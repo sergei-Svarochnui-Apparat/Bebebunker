@@ -11,9 +11,9 @@ public class InInventoryState : DefaultInvetoryState
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         
-        UIInventoryPresenter.Instance.ShowBackpack(true);
-        UIInventoryPresenter.Instance.ShowLeftWorld(true);
-        UIInventoryPresenter.Instance.ShowLeftInQuota(false);
+        PlayerInventory_2.Instance.UIController.ShowBackpack(true);
+        PlayerInventory_2.Instance.UIController.ShowLeft(true);
+        PlayerInventory_2.Instance.UIController.ShowRight(true);
     }
     
     public override void Execute()

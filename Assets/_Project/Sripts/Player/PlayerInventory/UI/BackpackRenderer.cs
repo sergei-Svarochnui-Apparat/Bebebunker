@@ -4,7 +4,9 @@ using UnityEngine.UIElements;
 
 public sealed class BackpackRenderer
 {
-    private readonly List<Backpack.ItemView> _items = new(64);
+    private readonly List<Backpack.ItemView> _views = new(64);
+    private readonly List<VisualElement> _itemRoots = new(64);
+    private readonly List<Image> _itemImgs = new(64);
 
     public void DrawCells(VisualElement cellsLayer, int cols, int rows, GridLayout layout)
     {
@@ -22,6 +24,8 @@ public sealed class BackpackRenderer
             cell.style.height = layout.cellPx;
 
             cell.style.backgroundColor = new Color(1, 1, 1, 0.05f);
+            cell.pickingMode = PickingMode.Ignore;
+
             cellsLayer.Add(cell);
         }
     }
@@ -30,17 +34,12 @@ public sealed class BackpackRenderer
     {
         if (itemsLayer == null || bp == null) return;
 
-        itemsLayer.Clear();
-        bp.FillItemViews(_items);
+        bp.FillItemViews(_views);
 
-        for (int i = 0; i < _items.Count; i++)
+        // ensure pool
+        while (_itemRoots.Count < _views.Count)
         {
-            var it = _items[i];
-
             var root = new VisualElement { style = { position = Position.Absolute } };
-            root.userData = it.id;
-
-            SetRect(root, it.col, it.row, it.w, it.h, layout);
 
             root.style.backgroundColor = new Color(0f, 0.9f, 1f, 0.18f);
             root.style.borderTopLeftRadius = 6;
@@ -52,7 +51,7 @@ public sealed class BackpackRenderer
             {
                 scaleMode = ScaleMode.ScaleToFit,
                 tintColor = Color.white,
-                sprite = it.def != null ? it.def.icon : null
+                pickingMode = PickingMode.Ignore
             };
 
             img.style.width = Length.Percent(100);
@@ -63,8 +62,30 @@ public sealed class BackpackRenderer
             img.style.paddingBottom = 6;
 
             root.Add(img);
+
+            _itemRoots.Add(root);
+            _itemImgs.Add(img);
             itemsLayer.Add(root);
         }
+
+        // update active
+        for (int i = 0; i < _views.Count; i++)
+        {
+            var v = _views[i];
+
+            var root = _itemRoots[i];
+            var img  = _itemImgs[i];
+
+            root.style.display = DisplayStyle.Flex;
+            root.userData = v.id;
+
+            SetRect(root, v.col, v.row, v.w, v.h, layout);
+            img.sprite = v.def != null ? v.def.icon : null;
+        }
+
+        // hide extras
+        for (int i = _views.Count; i < _itemRoots.Count; i++)
+            _itemRoots[i].style.display = DisplayStyle.None;
     }
 
     public static void SetRect(VisualElement ve, int col, int row, int w, int h, GridLayout layout)
@@ -76,8 +97,8 @@ public sealed class BackpackRenderer
         float hh = h * layout.cellPx + (h - 1) * layout.gap;
 
         ve.style.left = x;
-        ve.style.top  = y;
-        ve.style.width  = ww;
+        ve.style.top = y;
+        ve.style.width = ww;
         ve.style.height = hh;
     }
 }

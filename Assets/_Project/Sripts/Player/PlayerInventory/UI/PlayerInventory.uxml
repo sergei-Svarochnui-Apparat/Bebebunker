@@ -1,44 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="InventoryStyle.uss" />
-    <ui:VisualElement name="root" class="root">
 
-        <ui:VisualElement name="left-layer" class="left-layer">
-            <!-- WORLD UI (оружие/хотбар) -->
-            <ui:VisualElement name="left-world" class="panel">
-                <ui:VisualElement name="weapon-slot" class="icon-slot slot-like-grid" />
-            </ui:VisualElement>
-
-            <!-- INQUOTA UI (3x3) -->
-            <ui:VisualElement name="left-inquota" class="panel hidden">
-                <ui:VisualElement name="quota-window" class="window">
-                    <ui:VisualElement name="quota-header" class="header">
-                        <ui:Label text="QUOTA" class="header-title" />
-                    </ui:VisualElement>
-
-                    <ui:VisualElement name="quota-grid" class="grid">
-                        <ui:VisualElement name="quota-cells-layer" class="cells-layer" />
-                        <ui:VisualElement name="quota-items-layer" class="items-layer" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+    <ui:VisualElement name="root">
+        <ui:VisualElement name="left-layer" />
+        <ui:VisualElement name="right-layer">
+            <ui:VisualElement name="backpack-root">
+                <ui:VisualElement name="cells" />
+                <ui:VisualElement name="items-layer" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
-
-        <ui:VisualElement name="right-layer" class="right-layer">
-            <ui:VisualElement name="window" class="window">
-                <ui:VisualElement name="header" class="header">
-                    <ui:Label text="BACKPACK" class="header-title" />
-                </ui:VisualElement>
-
-                
-                <ui:VisualElement name="grid" class="grid">
-                    <ui:VisualElement name="cells-layer" class="cells-layer" />
-                    <ui:VisualElement name="items-layer" class="items-layer" />
-                </ui:VisualElement>
-                
-            </ui:VisualElement>
-        </ui:VisualElement>
-
     </ui:VisualElement>
-
 </ui:UXML>

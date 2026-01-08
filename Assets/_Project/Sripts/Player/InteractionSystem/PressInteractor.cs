@@ -4,7 +4,7 @@ public class PressInteractor : AbstractInteractor
 {
     [Header("UI Prompt")]
     [SerializeField] private Billboard _billboard;
-    [SerializeField] private ItemDefinition itemPrefab;
+    [SerializeField] private Valuables item;
 
     private void Awake() => Deselect();
 
@@ -28,6 +28,6 @@ public class PressInteractor : AbstractInteractor
 
     public override void InteractTap()
     {
-        PlayerInventory.Instance.AddItem(itemPrefab);
+        PlayerInventory_2.Instance.TakeItem(item);
     }
 }

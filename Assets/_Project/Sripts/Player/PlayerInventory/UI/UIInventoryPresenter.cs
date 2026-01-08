@@ -1,13 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public class UIInventoryPresenter : MonoBehaviour
+public sealed class UIInventoryPresenter : MonoBehaviour
 {
     public static UIInventoryPresenter Instance { get; private set; }
 
     [Header("Singleton")]
-    [SerializeField] private bool dontDestroyOnLoad = false;
+    [SerializeField] private bool dontDestroyOnLoad;
 
     [Header("Data")]
     [SerializeField] private PlayerInventory inventory;
@@ -26,42 +27,54 @@ public class UIInventoryPresenter : MonoBehaviour
     private const string RejectClass = "reject";
 
     private UIDocument _doc;
-
     private readonly UIRefs _ui = new();
+
     private BackpackRenderer _renderer;
-    private GridLayoutCalculator _layout;
+    private GridLayoutCalculator _layoutCalc;
 
     // visibility
     private bool _wantBackpack = true;
     private bool _wantLeftWorld = true;
-    private bool _wantLeftInQuota = false;
+    private bool _wantLeftInQuota;
 
-    // drag state
-    private enum DragSource { None, Backpack, WeaponSlot }
+    // cached layout
+    private GridLayout _layout;
+    private int _cols, _rows;
+    private bool _layoutValid;
+    private bool _staticDirty = true;
+
+    // ===== Slots UI =====
+    private struct SlotUI
+    {
+        public string id;
+        public VisualElement ve;
+        public Image img;
+    }
+    private readonly List<SlotUI> _slots = new(8);
+
+    // ===== Drag state =====
+    private enum DragSourceType { None, Backpack, Slot }
 
     private bool _dragging;
-    private int _dragPointerId = -1;
-    private DragSource _dragSource = DragSource.None;
+    private int _pointerId = -1;
+    private DragSourceType _sourceType;
+
+    private string _sourceSlotId;
+    private Vector2Int _sourceCell;
 
     private ItemInstance _dragItem;
-    private Backpack.ItemView _dragView;
-    private Vector2Int _dragFrom; // valid only if dragged from backpack
-    private Vector2Int _pendingDrop;
+    private int _dragW, _dragH;
 
-    // preview + cursor icon
     private VisualElement _dropPreview;
+
     private VisualElement _cursorIcon;
     private Image _cursorIconImage;
+    private float _cursorW, _cursorH;
 
-    private float _cursorIconW;
-    private float _cursorIconH;
+    private int _hoverSlotIndex = -1;
+    private bool _hoverSlotCan;
 
-    // cached grid layout
-    private GridLayout _lastLayout;
-    private int _lastCols, _lastRows;
-
-    // weapon slot image
-    private Image _weaponSlotImage;
+    private PlayerInventory Inv => inventory ? inventory : PlayerInventory.Instance;
 
     private void Awake()
     {
@@ -72,7 +85,7 @@ public class UIInventoryPresenter : MonoBehaviour
 
         _doc = GetComponent<UIDocument>();
         _renderer = new BackpackRenderer();
-        _layout = new GridLayoutCalculator(cellSize, gap, padding);
+        _layoutCalc = new GridLayoutCalculator(cellSize, gap, padding);
     }
 
     private void OnDestroy()
@@ -83,53 +96,60 @@ public class UIInventoryPresenter : MonoBehaviour
     private void OnEnable()
     {
         _ui.TryInit(_doc);
+        if (!_ui.IsReady) return;
 
-        if (!inventory) inventory = PlayerInventory.Instance;
-        if (inventory != null) inventory.OnChanged += OnInventoryChanged;
+        var inv = Inv;
+        if (inv != null) inv.OnChanged += OnInventoryChanged;
 
-        if (_ui.IsReady)
-        {
-            _ui.Grid.RegisterCallback<GeometryChangedEvent>(_ => Redraw());
-            _ui.Grid.RegisterCallback<PointerMoveEvent>(OnPointerMove);
-            _ui.Grid.RegisterCallback<PointerUpEvent>(OnPointerUp);
-        }
+        _ui.Grid.RegisterCallback<GeometryChangedEvent>(OnGridGeometryChanged);
 
-        EnsureWeaponSlotImage();
-        HookWeaponSlotPointerDown();
+        // move/up на Root -> стабильно работает и вне grid
+        _ui.Root.RegisterCallback<PointerMoveEvent>(OnPointerMove);
+        _ui.Root.RegisterCallback<PointerUpEvent>(OnPointerUp);
+
+        // один callback на items-layer (не вешаем на каждый item)
+        _ui.ItemsLayer.RegisterCallback<PointerDownEvent>(OnItemsLayerPointerDown);
+
+        BuildSlotsUI();
 
         ApplyVisibility();
-        Redraw();
+        RepaintAll();
     }
 
     private void OnDisable()
     {
-        if (inventory != null) inventory.OnChanged -= OnInventoryChanged;
+        var inv = Inv;
+        if (inv != null) inv.OnChanged -= OnInventoryChanged;
 
         if (_ui.IsReady)
         {
-            _ui.Grid.UnregisterCallback<PointerMoveEvent>(OnPointerMove);
-            _ui.Grid.UnregisterCallback<PointerUpEvent>(OnPointerUp);
+            _ui.Grid.UnregisterCallback<GeometryChangedEvent>(OnGridGeometryChanged);
+            _ui.Root.UnregisterCallback<PointerMoveEvent>(OnPointerMove);
+            _ui.Root.UnregisterCallback<PointerUpEvent>(OnPointerUp);
+            _ui.ItemsLayer.UnregisterCallback<PointerDownEvent>(OnItemsLayerPointerDown);
+
+            for (int i = 0; i < _slots.Count; i++)
+                _slots[i].ve.UnregisterCallback<PointerDownEvent>(OnSlotPointerDown);
         }
 
-        UnhookWeaponSlotPointerDown();
         EndDrag();
     }
 
     // ===== Public API =====
-    public void ShowBackpack(bool show) { _wantBackpack = show; ApplyVisibility(); if (show) Redraw(); }
+    public void ShowBackpack(bool show) { _wantBackpack = show; ApplyVisibility(); if (show) RepaintAll(); }
     public void ShowLeftWorld(bool show) { _wantLeftWorld = show; ApplyVisibility(); }
     public void ShowLeftInQuota(bool show) { _wantLeftInQuota = show; ApplyVisibility(); }
 
     public void SetModeWorld()
     {
         _wantBackpack = true; _wantLeftWorld = true; _wantLeftInQuota = false;
-        ApplyVisibility(); Redraw();
+        ApplyVisibility(); RepaintAll();
     }
 
     public void SetModeInQuota()
     {
         _wantBackpack = true; _wantLeftWorld = false; _wantLeftInQuota = true;
-        ApplyVisibility(); Redraw();
+        ApplyVisibility(); RepaintAll();
     }
 
     private void ApplyVisibility()
@@ -146,179 +166,240 @@ public class UIInventoryPresenter : MonoBehaviour
         ve.EnableInClassList(HiddenClass, !show);
     }
 
+    // ===== Inventory changed =====
     private void OnInventoryChanged()
     {
-        if (_wantBackpack) Redraw();
-        UpdateWeaponSlotIcon();
+        // клетки не меняются от предметов
+        RepaintItemsAndSlots();
     }
 
-    private void Redraw()
+    private void OnGridGeometryChanged(GeometryChangedEvent _)
     {
-        if (!_ui.IsReady || !_wantBackpack) return;
+        _staticDirty = true;
+        RepaintAll();
+    }
 
-        if (!inventory) inventory = PlayerInventory.Instance;
-        if (inventory == null) return;
+    // ===== Paint =====
+    private void RepaintAll()
+    {
+        if (!_ui.IsReady) return;
 
-        var bp = inventory.Backpack;
+        var inv = Inv;
+        if (inv == null) return;
+
+        if (!_wantBackpack)
+        {
+            RepaintSlotsOnly(inv);
+            return;
+        }
+
+        var bp = inv.Backpack;
         if (bp == null) return;
 
-        int cols = bp.Width;
-        int rows = bp.Height;
+        _cols = bp.Width;
+        _rows = bp.Height;
 
-        if (!_layout.TryCompute(_ui.Grid, cols, rows, out var layout))
-            return;
+        _layoutValid = _layoutCalc.TryCompute(_ui.Grid, _cols, _rows, out _layout);
+        if (!_layoutValid) return;
 
-        _lastLayout = layout;
-        _lastCols = cols;
-        _lastRows = rows;
+        if (_staticDirty)
+        {
+            _renderer.DrawCells(_ui.CellsLayer, _cols, _rows, _layout);
+            _staticDirty = false;
+        }
 
-        _renderer.DrawCells(_ui.CellsLayer, cols, rows, layout);
-        _renderer.DrawItems(_ui.ItemsLayer, bp, layout);
-
-        HookItemPointerDown();
-        UpdateWeaponSlotIcon();
+        _renderer.DrawItems(_ui.ItemsLayer, bp, _layout);
+        RepaintSlotsOnly(inv);
     }
 
-    private void HookItemPointerDown()
+    private void RepaintItemsAndSlots()
     {
-        foreach (var child in _ui.ItemsLayer.Children())
+        var inv = Inv;
+        if (inv == null) return;
+
+        if (_wantBackpack) RepaintAll();
+        else RepaintSlotsOnly(inv);
+    }
+
+    private void RepaintSlotsOnly(PlayerInventory inv)
+    {
+        for (int i = 0; i < _slots.Count; i++)
         {
-            child.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
-            child.RegisterCallback<PointerDownEvent>(OnItemPointerDown);
+            var s = _slots[i];
+            var it = inv.GetSlotItem(s.id);
+            s.img.sprite = (it != null && it.Def != null) ? it.Def.icon : null;
         }
     }
 
-    // ===== Weapon slot UI =====
-    private void EnsureWeaponSlotImage()
+    // ===== Slots UI =====
+    private void BuildSlotsUI()
     {
-        if (_ui.WeaponSlot == null) return;
-        if (_weaponSlotImage != null) return;
+        _slots.Clear();
 
-        _weaponSlotImage = new Image
+        var inv = Inv;
+        if (inv == null) return;
+
+        foreach (var kv in inv.Slots)
         {
-            scaleMode = ScaleMode.ScaleToFit,
-            tintColor = Color.white
-        };
+            string slotId = kv.Key;
 
-        _weaponSlotImage.style.width = Length.Percent(100);
-        _weaponSlotImage.style.height = Length.Percent(100);
-        _weaponSlotImage.style.paddingLeft = 6;
-        _weaponSlotImage.style.paddingRight = 6;
-        _weaponSlotImage.style.paddingTop = 6;
-        _weaponSlotImage.style.paddingBottom = 6;
+            var ve = _ui.Root.Q<VisualElement>(slotId);
+            if (ve == null) continue;
 
-        _ui.WeaponSlot.Add(_weaponSlotImage);
+            ve.pickingMode = PickingMode.Position; // ВАЖНО: слот должен участвовать в hit-test
+
+            // Image создаём один раз
+            var img = ve.Q<Image>("slot-img");
+            if (img == null)
+            {
+                img = new Image
+                {
+                    name = "slot-img",
+                    scaleMode = ScaleMode.ScaleToFit,
+                    tintColor = Color.white,
+                    pickingMode = PickingMode.Ignore
+                };
+
+                img.style.width = Length.Percent(100);
+                img.style.height = Length.Percent(100);
+                img.style.paddingLeft = 6;
+                img.style.paddingRight = 6;
+                img.style.paddingTop = 6;
+                img.style.paddingBottom = 6;
+
+                ve.Add(img);
+            }
+
+            ve.userData = slotId;
+            ve.UnregisterCallback<PointerDownEvent>(OnSlotPointerDown);
+            ve.RegisterCallback<PointerDownEvent>(OnSlotPointerDown);
+
+            _slots.Add(new SlotUI { id = slotId, ve = ve, img = img });
+        }
     }
 
-    private void UpdateWeaponSlotIcon()
+    // ===== Input: pick from backpack =====
+    private void OnItemsLayerPointerDown(PointerDownEvent evt)
     {
-        if (_weaponSlotImage == null || inventory == null || inventory.WeaponSlot == null) return;
+        if (evt.button != 0) return;
+        if (_dragging) return;
 
-        var it = inventory.WeaponSlot.Item;
-        _weaponSlotImage.sprite = it != null && it.Def != null ? it.Def.icon : null;
+        if (!TryExtractItemId(evt.target as VisualElement, out int itemId))
+            return;
+
+        var inv = Inv;
+        if (inv == null) return;
+
+        if (!inv.TryPickUp(itemId, out _dragItem, out var view))
+            return;
+
+        _sourceType = DragSourceType.Backpack;
+        _sourceSlotId = null;
+        _sourceCell = new Vector2Int(view.col, view.row);
+
+        _dragW = view.w;
+        _dragH = view.h;
+
+        StartDrag(evt.pointerId, evt.position, _dragItem.Def != null ? _dragItem.Def.icon : null);
+        evt.StopPropagation();
     }
 
-    private void HookWeaponSlotPointerDown()
+    private bool TryExtractItemId(VisualElement start, out int id)
     {
-        if (_ui.WeaponSlot == null) return;
-        _ui.WeaponSlot.UnregisterCallback<PointerDownEvent>(OnWeaponSlotPointerDown);
-        _ui.WeaponSlot.RegisterCallback<PointerDownEvent>(OnWeaponSlotPointerDown);
+        id = 0;
+        if (start == null) return false;
+
+        var v = start;
+        while (v != null && v != _ui.ItemsLayer)
+        {
+            if (v.userData is int itemId)
+            {
+                id = itemId;
+                return true;
+            }
+            v = v.parent;
+        }
+        return false;
     }
 
-    private void UnhookWeaponSlotPointerDown()
-    {
-        if (_ui.WeaponSlot == null) return;
-        _ui.WeaponSlot.UnregisterCallback<PointerDownEvent>(OnWeaponSlotPointerDown);
-    }
-
-    // ===== Drag from backpack =====
-    private void OnItemPointerDown(PointerDownEvent evt)
+    // ===== Input: pick from slot =====
+    private void OnSlotPointerDown(PointerDownEvent evt)
     {
         if (evt.button != 0) return;
         if (_dragging) return;
 
         if (evt.currentTarget is not VisualElement ve) return;
-        if (ve.userData is not int itemId) return;
+        if (ve.userData is not string slotId) return;
 
-        if (!inventory) inventory = PlayerInventory.Instance;
-        if (inventory == null) return;
+        var inv = Inv;
+        if (inv == null) return;
 
-        if (!inventory.TryPickUp(itemId, out _dragItem, out _dragView))
+        if (!inv.TryTakeFromSlot(slotId, out _dragItem))
             return;
 
-        _dragSource = DragSource.Backpack;
-        _dragFrom = new Vector2Int(_dragView.col, _dragView.row);
-        _pendingDrop = _dragFrom;
+        _sourceType = DragSourceType.Slot;
+        _sourceSlotId = slotId;
 
-        StartDragCommon(evt.pointerId, evt.position, _dragView.w, _dragView.h, _dragItem.Def != null ? _dragItem.Def.icon : null);
+        _dragW = Mathf.Max(1, _dragItem.Def != null ? _dragItem.Def.width : 1);
+        _dragH = Mathf.Max(1, _dragItem.Def != null ? _dragItem.Def.height : 1);
+
+        StartDrag(evt.pointerId, evt.position, _dragItem.Def != null ? _dragItem.Def.icon : null);
         evt.StopPropagation();
     }
 
-    // ===== Drag from weapon slot =====
-    private void OnWeaponSlotPointerDown(PointerDownEvent evt)
-    {
-        if (evt.button != 0) return;
-        if (_dragging) return;
-
-        if (!inventory) inventory = PlayerInventory.Instance;
-        if (inventory == null) return;
-        if (!inventory.TryTakeFromWeaponSlot(out _dragItem)) return;
-
-        // размеры в клетках берём из дефинишна
-        int w = Mathf.Max(1, _dragItem.Def != null ? _dragItem.Def.width : 1);
-        int h = Mathf.Max(1, _dragItem.Def != null ? _dragItem.Def.height : 1);
-
-        _dragView = new Backpack.ItemView(_dragItem.Id, _dragItem.Def, 0, 0, w, h);
-
-        _dragSource = DragSource.WeaponSlot;
-        _pendingDrop = Vector2Int.zero;
-
-        StartDragCommon(evt.pointerId, evt.position, w, h, _dragItem.Def != null ? _dragItem.Def.icon : null);
-        evt.StopPropagation();
-    }
-
-    private void StartDragCommon(int pointerId, Vector2 panelPos, int wCells, int hCells, Sprite sprite)
+    // ===== Drag core =====
+    private void StartDrag(int pointerId, Vector2 panelPos, Sprite sprite)
     {
         _dragging = true;
-        _dragPointerId = pointerId;
+        _pointerId = pointerId;
 
         EnsureDropPreview();
-        EnsureCursorIcon(sprite, wCells, hCells);
+        EnsureCursorIcon();
+        SetupCursor(sprite);
 
-        // захватываем на GRID, чтобы move/up стабильно приходили
-        _ui.Grid.CapturePointer(_dragPointerId);
+        _ui.Root.CapturePointer(_pointerId);
 
-        UpdateDragVisuals(panelPos);
+        _hoverSlotIndex = -1;
+        _hoverSlotCan = false;
+
+        UpdateDrag(panelPos);
     }
 
     private void OnPointerMove(PointerMoveEvent evt)
     {
-        if (!_dragging || evt.pointerId != _dragPointerId) return;
-        UpdateDragVisuals(evt.position);
+        if (!_dragging || evt.pointerId != _pointerId) return;
+        UpdateDrag(evt.position);
     }
 
     private void OnPointerUp(PointerUpEvent evt)
     {
-        if (!_dragging || evt.pointerId != _dragPointerId) return;
+        if (!_dragging || evt.pointerId != _pointerId) return;
 
-        if (inventory == null || _dragItem == null)
+        var inv = Inv;
+        if (inv == null || _dragItem == null)
         {
             EndDrag();
             return;
         }
 
-        // 1) если отпустили над weapon-slot -> пытаемся положить туда
-        if (_ui.WeaponSlot != null && _ui.WeaponSlot.worldBound.Contains(evt.position))
+        // 1) drop to slot?  (FIX: стабильный hover)
+        if (TryGetHoveredSlotIndex(evt.position, out int slotIndex))
         {
-            bool ok = inventory.TryPutToWeaponSlot(_dragItem, out var swappedOut);
+            string slotId = _slots[slotIndex].id;
 
-            if (ok)
+            if (inv.TryPutToSlot(slotId, _dragItem, out var swappedOut))
             {
-                // если был свап — старое пытаемся вернуть в рюкзак
                 if (swappedOut != null)
                 {
-                    if (!inventory.TryPlace(swappedOut, _pendingDrop.x, _pendingDrop.y, out _))
-                        inventory.Backpack.TryAdd(swappedOut, out _, out _);
+                    if (_sourceType == DragSourceType.Backpack)
+                    {
+                        if (!inv.TryPlace(swappedOut, _sourceCell.x, _sourceCell.y, out _))
+                            inv.Backpack.TryAdd(swappedOut, out _, out _);
+                    }
+                    else
+                    {
+                        inv.Backpack.TryAdd(swappedOut, out _, out _);
+                    }
                 }
 
                 EndDrag();
@@ -326,57 +407,77 @@ public class UIInventoryPresenter : MonoBehaviour
                 return;
             }
 
-            // не приняли слот -> вернуть источнику
-            ReturnDraggedItemToSource();
+            ReturnToSource(inv);
             EndDrag();
             evt.StopPropagation();
             return;
         }
 
-        // 2) иначе — кладём в рюкзак (если можно), иначе возвращаем источнику
-        if (TryDropToBackpackOrFail())
+        // 2) drop to backpack?
+        if (TryDropToBackpack(inv, evt.position))
         {
             EndDrag();
             evt.StopPropagation();
             return;
         }
 
-        ReturnDraggedItemToSource();
+        // 3) return
+        ReturnToSource(inv);
         EndDrag();
         evt.StopPropagation();
     }
 
-    private bool TryDropToBackpackOrFail()
+    private void UpdateDrag(Vector2 panelPos)
     {
-        if (!TryWorldToCell(_lastPointerPos, out int col, out int row))
-            return false;
+        UpdateCursorIcon(panelPos);
 
-        col = Mathf.Clamp(col, 0, Mathf.Max(0, _lastCols - _dragView.w));
-        row = Mathf.Clamp(row, 0, Mathf.Max(0, _lastRows - _dragView.h));
+        // preview only when backpack visible and layout valid
+        if (_wantBackpack && _layoutValid && TryPanelToCell(panelPos, out int col, out int row))
+        {
+            col = Mathf.Clamp(col, 0, Mathf.Max(0, _cols - _dragW));
+            row = Mathf.Clamp(row, 0, Mathf.Max(0, _rows - _dragH));
 
-        _pendingDrop = new Vector2Int(col, row);
+            _dropPreview.style.display = DisplayStyle.Flex;
+            BackpackRenderer.SetRect(_dropPreview, col, row, _dragW, _dragH, _layout);
 
-        // пробуем поставить
-        if (inventory.TryPlace(_dragItem, col, row, out _))
-            return true;
+            var inv = Inv;
+            bool ok = (inv != null && inv.Backpack != null && inv.Backpack.CanPlaceAt(col, row, _dragW, _dragH));
 
-        return false;
+            _dropPreview.style.backgroundColor = ok
+                ? new Color(0f, 1f, 0f, 0.08f)
+                : new Color(1f, 0f, 0f, 0.08f);
+        }
+        else
+        {
+            if (_dropPreview != null) _dropPreview.style.display = DisplayStyle.None;
+        }
+
+        UpdateSlotHover(panelPos);
     }
 
-    private void ReturnDraggedItemToSource()
+    private bool TryDropToBackpack(PlayerInventory inv, Vector2 panelPos)
     {
-        if (inventory == null || _dragItem == null) return;
+        if (!_wantBackpack || !_layoutValid) return false;
+        if (!TryPanelToCell(panelPos, out int col, out int row)) return false;
 
-        if (_dragSource == DragSource.Backpack)
+        col = Mathf.Clamp(col, 0, Mathf.Max(0, _cols - _dragW));
+        row = Mathf.Clamp(row, 0, Mathf.Max(0, _rows - _dragH));
+
+        return inv.TryPlace(_dragItem, col, row, out _);
+    }
+
+    private void ReturnToSource(PlayerInventory inv)
+    {
+        if (_sourceType == DragSourceType.Backpack)
         {
-            // вернуть в исходную клетку
-            inventory.TryPlace(_dragItem, _dragFrom.x, _dragFrom.y, out _);
+            inv.TryPlace(_dragItem, _sourceCell.x, _sourceCell.y, out _);
+            return;
         }
-        else if (_dragSource == DragSource.WeaponSlot)
+
+        if (_sourceType == DragSourceType.Slot && !string.IsNullOrEmpty(_sourceSlotId))
         {
-            // вернуть в слот (если вдруг не влезло — fallback в рюкзак)
-            if (!inventory.TryPutToWeaponSlot(_dragItem, out _))
-                inventory.Backpack.TryAdd(_dragItem, out _, out _);
+            if (!inv.TryPutToSlot(_sourceSlotId, _dragItem, out _))
+                inv.Backpack.TryAdd(_dragItem, out _, out _);
         }
     }
 
@@ -384,70 +485,47 @@ public class UIInventoryPresenter : MonoBehaviour
     {
         if (!_dragging) return;
 
-        if (_ui.IsReady && _dragPointerId != -1)
-            _ui.Grid.ReleasePointer(_dragPointerId);
+        if (_ui.IsReady && _pointerId != -1)
+            _ui.Root.ReleasePointer(_pointerId);
 
-        _dragPointerId = -1;
         _dragging = false;
+        _pointerId = -1;
 
-        _dragSource = DragSource.None;
+        _sourceType = DragSourceType.None;
+        _sourceSlotId = null;
 
         _dragItem = null;
-        _dragView = default;
+        _dragW = _dragH = 0;
 
-        _dropPreview?.RemoveFromHierarchy();
-        _dropPreview = null;
+        if (_dropPreview != null) _dropPreview.style.display = DisplayStyle.None;
 
-        RemoveCursorIcon();
+        HideCursor();
         ClearSlotClasses();
     }
 
-    private Vector2 _lastPointerPos;
-
-    private void UpdateDragVisuals(Vector2 panelPos)
-    {
-        _lastPointerPos = panelPos;
-
-        UpdateCursorIcon(panelPos);
-
-        if (TryWorldToCell(panelPos, out int col, out int row))
-        {
-            col = Mathf.Clamp(col, 0, Mathf.Max(0, _lastCols - _dragView.w));
-            row = Mathf.Clamp(row, 0, Mathf.Max(0, _lastRows - _dragView.h));
-
-            _pendingDrop = new Vector2Int(col, row);
-
-            BackpackRenderer.SetRect(_dropPreview, col, row, _dragView.w, _dragView.h, _lastLayout);
-
-            bool ok = inventory != null && inventory.Backpack != null &&
-                      inventory.Backpack.CanPlaceAt(col, row, _dragView.w, _dragView.h);
-
-            _dropPreview.style.backgroundColor = ok
-                ? new Color(0f, 1f, 0f, 0.08f)
-                : new Color(1f, 0f, 0f, 0.08f);
-        }
-
-        UpdateWeaponSlotHighlight(panelPos);
-    }
-
-    private bool TryWorldToCell(Vector2 panelPos, out int col, out int row)
+    // ===== Grid coordinate =====
+    private bool TryPanelToCell(Vector2 panelPos, out int col, out int row)
     {
         col = row = 0;
-        if (_lastLayout.cellPx <= 0f) return false;
+        if (!_layoutValid || _layout.cellPx <= 0f) return false;
 
         Vector2 local = _ui.Grid.WorldToLocal(panelPos);
-        float step = _lastLayout.cellPx + _lastLayout.gap;
 
-        col = Mathf.FloorToInt((local.x - _lastLayout.originX) / step);
-        row = Mathf.FloorToInt((local.y - _lastLayout.originY) / step);
+        if (local.x < 0f || local.y < 0f ||
+            local.x > _ui.Grid.contentRect.width ||
+            local.y > _ui.Grid.contentRect.height)
+            return false;
 
+        float step = _layout.cellPx + _layout.gap;
+        col = Mathf.FloorToInt((local.x - _layout.originX) / step);
+        row = Mathf.FloorToInt((local.y - _layout.originY) / step);
         return true;
     }
 
-    // ===== preview =====
+    // ===== Preview =====
     private void EnsureDropPreview()
     {
-        _dropPreview?.RemoveFromHierarchy();
+        if (_dropPreview != null) return;
 
         _dropPreview = new VisualElement();
         _dropPreview.style.position = Position.Absolute;
@@ -456,56 +534,103 @@ public class UIInventoryPresenter : MonoBehaviour
         _dropPreview.style.borderBottomLeftRadius = 6;
         _dropPreview.style.borderBottomRightRadius = 6;
         _dropPreview.pickingMode = PickingMode.Ignore;
+        _dropPreview.style.display = DisplayStyle.None;
 
         _ui.Grid.Add(_dropPreview);
         _dropPreview.BringToFront();
     }
 
-    // ===== weapon slot highlight =====
-    private void UpdateWeaponSlotHighlight(Vector2 panelPos)
+    // ===== Slot hover/highlight (FIXED) =====
+    private bool TryGetHoveredSlotIndex(Vector2 evtPos, out int idx)
     {
-        if (_ui.WeaponSlot == null) return;
+        // 1) пробуем как есть (evt.position обычно panel-space)
+        if (TryGetHoveredSlotIndexPanel(evtPos, out idx))
+            return true;
 
-        bool hovering = _ui.WeaponSlot.worldBound.Contains(panelPos);
-        bool can = hovering && inventory != null && inventory.CanPutToWeaponSlot(_dragItem);
+        // 2) fallback: реальная позиция мыши -> panel-space
+        var panel = _ui.Root?.panel;
+        if (panel != null)
+        {
+            Vector2 panelPos = RuntimePanelUtils.ScreenToPanel(panel, Input.mousePosition);
+            if (TryGetHoveredSlotIndexPanel(panelPos, out idx))
+                return true;
+        }
 
-        _ui.WeaponSlot.EnableInClassList(AcceptClass, hovering && can);
-        _ui.WeaponSlot.EnableInClassList(RejectClass, hovering && !can);
+        idx = -1;
+        return false;
+    }
+
+    private bool TryGetHoveredSlotIndexPanel(Vector2 panelPos, out int idx)
+    {
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            var ve = _slots[i].ve;
+            if (ve == null) continue;
+            if (ve.resolvedStyle.display == DisplayStyle.None) continue;
+
+            // самый стабильный хит-тест при CapturePointer
+            if (ve.worldBound.Contains(panelPos))
+            {
+                idx = i;
+                return true;
+            }
+        }
+
+        idx = -1;
+        return false;
+    }
+
+    private void UpdateSlotHover(Vector2 evtPos)
+    {
+        if (!TryGetHoveredSlotIndex(evtPos, out int idx))
+        {
+            if (_hoverSlotIndex != -1) ClearSlotClasses();
+            _hoverSlotIndex = -1;
+            _hoverSlotCan = false;
+            return;
+        }
+
+        var inv = Inv;
+        string slotId = _slots[idx].id;
+        bool can = (inv != null && inv.CanPutToSlot(slotId, _dragItem));
+
+        if (_hoverSlotIndex == idx && _hoverSlotCan == can) return;
+
+        ClearSlotClasses();
+
+        _hoverSlotIndex = idx;
+        _hoverSlotCan = can;
+
+        var ve = _slots[idx].ve;
+        ve.EnableInClassList(AcceptClass, can);
+        ve.EnableInClassList(RejectClass, !can);
     }
 
     private void ClearSlotClasses()
     {
-        if (_ui.WeaponSlot == null) return;
-        _ui.WeaponSlot.EnableInClassList(AcceptClass, false);
-        _ui.WeaponSlot.EnableInClassList(RejectClass, false);
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            _slots[i].ve.EnableInClassList(AcceptClass, false);
+            _slots[i].ve.EnableInClassList(RejectClass, false);
+        }
     }
 
-    // ===== cursor icon =====
-    private void EnsureCursorIcon(Sprite sprite, int wCells, int hCells)
+    // ===== Cursor icon (реюз + fallback если layout невалиден) =====
+    private void EnsureCursorIcon()
     {
         if (_cursorIcon != null) return;
 
-        var root = _doc.rootVisualElement;
-        if (root == null) return;
-
-        float cell = Mathf.Max(1f, _lastLayout.cellPx);
-        float g = _lastLayout.gap;
-
-        _cursorIconW = wCells * cell + (wCells - 1) * g;
-        _cursorIconH = hCells * cell + (hCells - 1) * g;
-
         _cursorIcon = new VisualElement();
         _cursorIcon.style.position = Position.Absolute;
-        _cursorIcon.style.width = _cursorIconW;
-        _cursorIcon.style.height = _cursorIconH;
         _cursorIcon.style.opacity = cursorIconOpacity;
         _cursorIcon.pickingMode = PickingMode.Ignore;
+        _cursorIcon.style.display = DisplayStyle.None;
 
         _cursorIconImage = new Image
         {
             scaleMode = ScaleMode.ScaleToFit,
             tintColor = Color.white,
-            sprite = sprite
+            pickingMode = PickingMode.Ignore
         };
 
         _cursorIconImage.style.width = Length.Percent(100);
@@ -516,28 +641,44 @@ public class UIInventoryPresenter : MonoBehaviour
         _cursorIconImage.style.paddingBottom = 6;
 
         _cursorIcon.Add(_cursorIconImage);
-        root.Add(_cursorIcon);
+        _ui.Root.Add(_cursorIcon);
         _cursorIcon.BringToFront();
+    }
+
+    private void SetupCursor(Sprite sprite)
+    {
+        // если layout ещё не готов — используем целевые значения cellSize/gap
+        float cellPx = (_layoutValid && _layout.cellPx > 0f) ? _layout.cellPx : Mathf.Max(1f, cellSize);
+        float g = (_layoutValid ? _layout.gap : gap);
+
+        _cursorW = _dragW * cellPx + (_dragW - 1) * g;
+        _cursorH = _dragH * cellPx + (_dragH - 1) * g;
+
+        _cursorIcon.style.width = _cursorW;
+        _cursorIcon.style.height = _cursorH;
+        _cursorIconImage.sprite = sprite;
+
+        _cursorIcon.style.display = DisplayStyle.Flex;
     }
 
     private void UpdateCursorIcon(Vector2 panelPos)
     {
         if (_cursorIcon == null) return;
 
-        float halfW = _cursorIconW * 0.5f;
-        float halfH = _cursorIconH * 0.5f;
+        float halfW = _cursorW * 0.5f;
+        float halfH = _cursorH * 0.5f;
 
         _cursorIcon.style.left = panelPos.x - halfW + cursorIconOffset.x;
-        _cursorIcon.style.top  = panelPos.y - halfH + cursorIconOffset.y;
+        _cursorIcon.style.top = panelPos.y - halfH + cursorIconOffset.y;
 
         _cursorIcon.BringToFront();
     }
 
-    private void RemoveCursorIcon()
+    private void HideCursor()
     {
-        _cursorIcon?.RemoveFromHierarchy();
-        _cursorIcon = null;
-        _cursorIconImage = null;
-        _cursorIconW = _cursorIconH = 0f;
+        if (_cursorIcon == null) return;
+        _cursorIcon.style.display = DisplayStyle.None;
+        _cursorIconImage.sprite = null;
+        _cursorW = _cursorH = 0f;
     }
 }

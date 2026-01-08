@@ -1,25 +1,24 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
-public class Backpack
+public sealed class Backpack
 {
     private readonly int _width;
     private readonly int _height;
 
-    private readonly int[,] _grid;     // debug (можно убрать позже)
-    private readonly uint[] _rowMask;  // occupancy per row
+    private readonly uint[] _rowMask; // occupancy per row (width <= 32)
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private readonly int[,] _debugGrid; // optional debug
+#endif
 
     private readonly Dictionary<int, ItemInstance> _items = new();
     private readonly Dictionary<int, Placement> _placements = new();
 
     private struct Placement
     {
-        public int col;
-        public int row;
-        public int w;
-        public int h;
-        public uint rowBitMaskShifted;
+        public int col, row, w, h;
+        public uint rowMaskShifted;
     }
 
     public enum AddFailReason
@@ -56,8 +55,11 @@ public class Backpack
         _width = Mathf.Clamp(width, 1, 32);
         _height = Mathf.Max(1, height);
 
-        _grid = new int[_height, _width];
         _rowMask = new uint[_height];
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        _debugGrid = new int[_height, _width];
+#endif
     }
 
     public void FillItemViews(List<ItemView> buffer)
@@ -75,32 +77,18 @@ public class Backpack
         }
     }
 
-    // ===== Add by scanning free spot =====
     public bool TryAdd(ItemInstance item, out Vector2Int placeAt, out AddFailReason reason)
     {
         placeAt = default;
         reason = AddFailReason.None;
 
-        if (item == null || item.Def == null)
-        {
-            reason = AddFailReason.NullItem;
-            return false;
-        }
-
-        if (_items.ContainsKey(item.Id))
-        {
-            reason = AddFailReason.AlreadyInside;
-            return false;
-        }
+        if (item == null || item.Def == null) { reason = AddFailReason.NullItem; return false; }
+        if (_items.ContainsKey(item.Id)) { reason = AddFailReason.AlreadyInside; return false; }
 
         int w = Mathf.Max(1, item.Def.width);
         int h = Mathf.Max(1, item.Def.height);
 
-        if (w > _width || h > _height)
-        {
-            reason = AddFailReason.TooLarge;
-            return false;
-        }
+        if (w > _width || h > _height) { reason = AddFailReason.TooLarge; return false; }
 
         uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
 
@@ -111,16 +99,12 @@ public class Backpack
         {
             for (int col = 0; col <= maxCol; col++)
             {
-                if (IsCellOccupiedFast(col, row)) continue;
+                uint shifted = baseMask << col;
+                if (!CanPlaceAtFast(row, h, shifted)) continue;
 
-                uint shiftedMask = baseMask << col;
-
-                if (CanPlaceAtFast(row, h, shiftedMask))
-                {
-                    PlaceAt(item, col, row, w, h, shiftedMask);
-                    placeAt = new Vector2Int(col, row);
-                    return true;
-                }
+                PlaceAt(item, col, row, w, h, shifted);
+                placeAt = new Vector2Int(col, row);
+                return true;
             }
         }
 
@@ -128,19 +112,16 @@ public class Backpack
         return false;
     }
 
-    // ===== Remove by id =====
     public bool RemoveById(int itemId)
     {
         if (!_placements.TryGetValue(itemId, out var p)) return false;
 
         ClearPlacement(p);
-
-        _items.Remove(itemId);
         _placements.Remove(itemId);
+        _items.Remove(itemId);
         return true;
     }
 
-    // ===== Extract (for drag) =====
     public bool TryExtract(int itemId, out ItemInstance item, out ItemView view)
     {
         item = null;
@@ -152,58 +133,33 @@ public class Backpack
         view = new ItemView(itemId, item.Def, p.col, p.row, p.w, p.h);
 
         ClearPlacement(p);
-
-        _items.Remove(itemId);
         _placements.Remove(itemId);
+        _items.Remove(itemId);
         return true;
     }
 
-    // ===== Place at exact coords (for drag drop) =====
     public bool TryPlaceAt(ItemInstance item, int col, int row, out AddFailReason reason)
     {
         reason = AddFailReason.None;
 
-        if (item == null || item.Def == null)
-        {
-            reason = AddFailReason.NullItem;
-            return false;
-        }
-
-        if (_items.ContainsKey(item.Id))
-        {
-            reason = AddFailReason.AlreadyInside;
-            return false;
-        }
+        if (item == null || item.Def == null) { reason = AddFailReason.NullItem; return false; }
+        if (_items.ContainsKey(item.Id)) { reason = AddFailReason.AlreadyInside; return false; }
 
         int w = Mathf.Max(1, item.Def.width);
         int h = Mathf.Max(1, item.Def.height);
 
-        if (w > _width || h > _height)
-        {
-            reason = AddFailReason.TooLarge;
-            return false;
-        }
-
-        if (!Inside(col, row, w, h))
-        {
-            reason = AddFailReason.NoSpace;
-            return false;
-        }
+        if (w > _width || h > _height) { reason = AddFailReason.TooLarge; return false; }
+        if (!Inside(col, row, w, h)) { reason = AddFailReason.NoSpace; return false; }
 
         uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
-        uint shiftedMask = baseMask << col;
+        uint shifted = baseMask << col;
 
-        if (!CanPlaceAtFast(row, h, shiftedMask))
-        {
-            reason = AddFailReason.NoSpace;
-            return false;
-        }
+        if (!CanPlaceAtFast(row, h, shifted)) { reason = AddFailReason.NoSpace; return false; }
 
-        PlaceAt(item, col, row, w, h, shiftedMask);
+        PlaceAt(item, col, row, w, h, shifted);
         return true;
     }
 
-    // ===== Preview check =====
     public bool CanPlaceAt(int col, int row, int w, int h)
     {
         if (w < 1 || h < 1) return false;
@@ -211,54 +167,20 @@ public class Backpack
         if (!Inside(col, row, w, h)) return false;
 
         uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
-        uint shiftedMask = baseMask << col;
-        return CanPlaceAtFast(row, h, shiftedMask);
+        uint shifted = baseMask << col;
+
+        return CanPlaceAtFast(row, h, shifted);
     }
 
-    public string ToMatrix01String(bool withHeader)
-    {
-        var sb = new StringBuilder();
-
-        if (withHeader)
-            sb.AppendLine($"Backpack {_width}x{_height}");
-
-        for (int r = 0; r < _height; r++)
-        {
-            for (int c = 0; c < _width; c++)
-            {
-                sb.Append(_grid[r, c] == 0 ? '0' : '1');
-                if (c < _width - 1) sb.Append(' ');
-            }
-            if (r < _height - 1) sb.AppendLine();
-        }
-
-        return sb.ToString();
-    }
-
-    // ===== internals =====
     private bool Inside(int col, int row, int w, int h)
-    {
-        return col >= 0 && row >= 0 &&
-               w >= 1 && h >= 1 &&
-               col + w <= _width &&
-               row + h <= _height;
-    }
+        => col >= 0 && row >= 0 && (col + w) <= _width && (row + h) <= _height;
 
     private bool CanPlaceAtFast(int startRow, int h, uint shiftedMask)
     {
-        int endRow = startRow + h;
-        for (int r = startRow; r < endRow; r++)
-        {
-            if ((_rowMask[r] & shiftedMask) != 0)
-                return false;
-        }
+        int end = startRow + h;
+        for (int r = startRow; r < end; r++)
+            if ((_rowMask[r] & shiftedMask) != 0) return false;
         return true;
-    }
-
-    private bool IsCellOccupiedFast(int col, int row)
-    {
-        uint bit = 1u << col;
-        return (_rowMask[row] & bit) != 0;
     }
 
     private void PlaceAt(ItemInstance item, int col, int row, int w, int h, uint shiftedMask)
@@ -268,19 +190,14 @@ public class Backpack
         for (int r = row; r < endRow; r++)
             _rowMask[r] |= shiftedMask;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         for (int r = row; r < endRow; r++)
             for (int c = col; c < col + w; c++)
-                _grid[r, c] = item.Id;
+                _debugGrid[r, c] = item.Id;
+#endif
 
         _items[item.Id] = item;
-        _placements[item.Id] = new Placement
-        {
-            col = col,
-            row = row,
-            w = w,
-            h = h,
-            rowBitMaskShifted = shiftedMask
-        };
+        _placements[item.Id] = new Placement { col = col, row = row, w = w, h = h, rowMaskShifted = shiftedMask };
     }
 
     private void ClearPlacement(Placement p)
@@ -288,10 +205,12 @@ public class Backpack
         int endRow = p.row + p.h;
 
         for (int r = p.row; r < endRow; r++)
-            _rowMask[r] &= ~p.rowBitMaskShifted;
+            _rowMask[r] &= ~p.rowMaskShifted;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         for (int r = p.row; r < endRow; r++)
             for (int c = p.col; c < p.col + p.w; c++)
-                _grid[r, c] = 0;
+                _debugGrid[r, c] = 0;
+#endif
     }
 }

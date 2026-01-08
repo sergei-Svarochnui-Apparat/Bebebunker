@@ -1,8 +1,16 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class PlayerInventory : MonoBehaviour
+public sealed class PlayerInventory : MonoBehaviour
 {
+    [Serializable]
+    public struct SlotConfig
+    {
+        public string id;          // MUST match UXML name (например "weapon-slot")
+        public ItemKind acceptKind;
+    }
+
     public static PlayerInventory Instance { get; private set; }
     public event Action OnChanged;
 
@@ -10,13 +18,17 @@ public class PlayerInventory : MonoBehaviour
     [SerializeField] private int width = 6;
     [SerializeField] private int height = 4;
 
-    [Header("Weapon slot accepts")]
-    [SerializeField] private ItemKind weaponSlotKind = ItemKind.Weapon;
+    [Header("Slots")]
+    [SerializeField] private SlotConfig[] slotConfigs =
+    {
+        new SlotConfig { id = "weapon-slot", acceptKind = ItemKind.Weapon }
+    };
 
     private Backpack _backpack;
     public Backpack Backpack => _backpack;
 
-    public SingleSlot WeaponSlot { get; private set; }
+    private readonly Dictionary<string, SingleSlot> _slots = new();
+    public IReadOnlyDictionary<string, SingleSlot> Slots => _slots;
 
     private void Awake()
     {
@@ -24,7 +36,23 @@ public class PlayerInventory : MonoBehaviour
         Instance = this;
 
         _backpack = new Backpack(width, height);
-        WeaponSlot = new SingleSlot(new ItemKindRule(weaponSlotKind));
+
+        _slots.Clear();
+        if (slotConfigs == null || slotConfigs.Length == 0)
+        {
+            _slots["weapon-slot"] = new SingleSlot(new ItemKindRule(ItemKind.Weapon));
+        }
+        else
+        {
+            for (int i = 0; i < slotConfigs.Length; i++)
+            {
+                var c = slotConfigs[i];
+                var id = c.id?.Trim();              
+                if (string.IsNullOrEmpty(id)) continue;
+
+                _slots[id] = new SingleSlot(new ItemKindRule(c.acceptKind));
+            }
+        }
     }
 
     private void OnDestroy()
@@ -32,26 +60,20 @@ public class PlayerInventory : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // ===== Simple add =====
+    // ===== Add into backpack =====
     public bool TryAdd(ItemDefinition def, out Vector2Int pos, out Backpack.AddFailReason reason)
     {
-        var newItem = new ItemInstance(def);
-        bool ok = _backpack.TryAdd(newItem, out pos, out reason);
+        var item = new ItemInstance(def);
+        bool ok = _backpack.TryAdd(item, out pos, out reason);
         if (ok) OnChanged?.Invoke();
         return ok;
     }
 
-    public void AddItem(ItemDefinition def)
-    {
-        TryAdd(def, out _, out _);
-    }
+    public void AddItem(ItemDefinition def) => TryAdd(def, out _, out _);
 
-    // ===== Drag API: backpack =====
+    // ===== Drag: backpack =====
     public bool TryPickUp(int itemId, out ItemInstance item, out Backpack.ItemView view)
     {
-        item = null;
-        view = default;
-
         bool ok = _backpack.TryExtract(itemId, out item, out view);
         if (ok) OnChanged?.Invoke();
         return ok;
@@ -64,36 +86,34 @@ public class PlayerInventory : MonoBehaviour
         return ok;
     }
 
-    // ===== Weapon slot API =====
-    public bool CanPutToWeaponSlot(ItemInstance item)
-    {
-        return WeaponSlot != null && WeaponSlot.CanAccept(item);
-    }
+    // ===== Slots API =====
+    public ItemInstance GetSlotItem(string slotId)
+        => _slots.TryGetValue(slotId, out var s) ? s.Item : null;
 
-    public bool TryPutToWeaponSlot(ItemInstance item, out ItemInstance swappedOut)
-    {
-        swappedOut = null;
-        if (WeaponSlot == null) return false;
+    public bool CanPutToSlot(string slotId, ItemInstance item)
+        => _slots.TryGetValue(slotId, out var s) && s.CanAccept(item);
 
-        if (!WeaponSlot.HasItem)
-        {
-            bool ok = WeaponSlot.TryPut(item);
-            if (ok) OnChanged?.Invoke();
-            return ok;
-        }
-
-        bool swapped = WeaponSlot.TrySwap(item, out swappedOut);
-        if (swapped) OnChanged?.Invoke();
-        return swapped;
-    }
-
-    public bool TryTakeFromWeaponSlot(out ItemInstance item)
+    public bool TryTakeFromSlot(string slotId, out ItemInstance item)
     {
         item = null;
-        if (WeaponSlot == null || !WeaponSlot.HasItem) return false;
+        if (!_slots.TryGetValue(slotId, out var s)) return false;
+        if (!s.HasItem) return false;
 
-        item = WeaponSlot.Take();
+        item = s.Take();
         OnChanged?.Invoke();
         return true;
+    }
+
+    public bool TryPutToSlot(string slotId, ItemInstance item, out ItemInstance swappedOut)
+    {
+        swappedOut = null;
+        if (!_slots.TryGetValue(slotId, out var s)) return false;
+
+        bool ok;
+        if (!s.HasItem) ok = s.TryPut(item);
+        else ok = s.TrySwap(item, out swappedOut);
+
+        if (ok) OnChanged?.Invoke();
+        return ok;
     }
 }

@@ -519,7 +519,6 @@ GameObject:
   m_Component:
   - component: {fileID: 461284613}
   - component: {fileID: 461284614}
-  - component: {fileID: 461284615}
   m_Layer: 3
   m_Name: UIDocument
   m_TagString: Untagged
@@ -561,26 +560,6 @@ MonoBehaviour:
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
---- !u!114 &461284615
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 461284612}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d14b11808f00adc40b88187b95ff7e52, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  dontDestroyOnLoad: 0
-  inventory: {fileID: 631697251}
-  cellSize: 48
-  gap: 2
-  padding: 2
-  cursorIconOffset: {x: 12, y: 12}
-  cursorIconOpacity: 0.65
-  cursorIconScale: 1
 --- !u!1 &631697249
 GameObject:
   m_ObjectHideFlags: 0
@@ -623,11 +602,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 631697249}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cbc78deeffa4e6044b76353740cda4a2, type: 3}
+  m_Script: {fileID: 11500000, guid: bd98b65e02790af409e55c761fd9dc3e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  width: 5
-  height: 3
+  uiDocument: {fileID: 461284614}
+  StartWidth: 5
+  StartHeight: 3
 --- !u!1 &1524025329
 GameObject:
   m_ObjectHideFlags: 0
@@ -661,7 +641,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _billboard: {fileID: 398475180}
-  itemPrefab: {fileID: 11400000, guid: f8a0f1dc8ab3bf248bfd2b048590c1f1, type: 2}
+  item: {fileID: 11400000, guid: c31a331d4f6d84d408eaacbfcb788eeb, type: 2}
 --- !u!65 &1524025331
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -875,7 +855,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _billboard: {fileID: 2136064399}
-  itemPrefab: {fileID: 11400000, guid: ca216215e2291a14090e2d581537b780, type: 2}
+  item: {fileID: 11400000, guid: 77383a32625f47e469e964a4b0d80c5d, type: 2}
 --- !u!1001 &2136064393
 PrefabInstance:
   m_ObjectHideFlags: 0

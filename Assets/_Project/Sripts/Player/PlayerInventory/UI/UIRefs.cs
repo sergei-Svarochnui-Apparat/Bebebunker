@@ -3,6 +3,8 @@ using UnityEngine.UIElements;
 
 public sealed class UIRefs
 {
+    public VisualElement Root { get; private set; }
+
     public VisualElement LeftWorld { get; private set; }
     public VisualElement LeftInQuota { get; private set; }
 
@@ -11,8 +13,6 @@ public sealed class UIRefs
     public VisualElement CellsLayer { get; private set; }
     public VisualElement ItemsLayer { get; private set; }
 
-    public VisualElement WeaponSlot { get; private set; } // NEW
-
     public bool IsReady { get; private set; }
 
     public bool TryInit(UIDocument doc)
@@ -20,15 +20,13 @@ public sealed class UIRefs
         if (IsReady) return true;
         if (doc == null) return false;
 
-        var root = doc.rootVisualElement;
-        if (root == null) return false;
+        Root = doc.rootVisualElement;
+        if (Root == null) return false;
 
-        LeftWorld   = root.Q<VisualElement>("left-world");
-        LeftInQuota = root.Q<VisualElement>("left-inquota");
+        LeftWorld   = Root.Q<VisualElement>("left-world");
+        LeftInQuota = Root.Q<VisualElement>("left-inquota");
 
-        WeaponSlot = root.Q<VisualElement>("weapon-slot");
-
-        var rightLayer = root.Q<VisualElement>("right-layer");
+        var rightLayer = Root.Q<VisualElement>("right-layer");
         if (rightLayer == null) return false;
 
         BackpackWindow = rightLayer.Q<VisualElement>("window");
