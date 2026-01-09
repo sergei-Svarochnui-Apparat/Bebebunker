@@ -12,7 +12,8 @@ public class VillagerSpawner : MonoBehaviour
     public List<Villager> ListNpc; //Все наши НПС
     [Header("Количество НПС на каждый экземпляр")]
     public List<int> intNpc;
-    
+
+    private int _quantityCount = 0;
     [Header("Менеджеры маршрутов")]
     private BarManager barManager;
     private BedManager bedManager;
@@ -26,7 +27,7 @@ public class VillagerSpawner : MonoBehaviour
     [Header("Предметы базы")]
     private StorageItems strItems;
     
-    private void Awake()
+    private void Awake() //?
     {
         Base = gameObject.transform;
         strItems = gameObject.GetComponent<StorageItems>();
@@ -43,21 +44,21 @@ public class VillagerSpawner : MonoBehaviour
         {
             for (int j = 0; j < intNpc[i]; j++)
             {
-                
                 var villager = Instantiate(ListNpc[i], transform.position, Quaternion.identity);
                 //villager.Base = Base; //База тоже самое у всех нпс она есть
-                villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
+                //villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
+                villager.BedDot = bedManager.TestSpawn(_quantityCount++);
                 villager.DefDotNpc = targetManager.RequestTargetDots();
                 villager.EatDot = barManager.RequestBarDot(0);
                 villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
-                if (villager is CollectVillager collectVillager)//помучать макса вопросом про ListNpc[i] почему не стоит префаб из списка проверять а созданный объект!!!
+                if (villager is CollectVillager collectVillager)
                 { 
                     collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
                     collectVillager.Base = Base;
                     collectVillager.StrItems = strItems;
                 }
             }
-        }    
+        }   
     }
     
 

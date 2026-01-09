@@ -2145,7 +2145,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19622c812022a6142836ad263512bd70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Targets: []
+  targets: []
 --- !u!114 &57599434
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2191,6 +2191,7 @@ MonoBehaviour:
   - {fileID: 2009901474}
   listBedsBusy: []
   listBedsDots: []
+  Bed: {fileID: 0}
 --- !u!114 &57599437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4493,7 +4494,7 @@ Transform:
   m_GameObject: {fileID: 155711560}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.16513589, z: -0, w: 0.9862709}
-  m_LocalPosition: {x: 202.68, y: 0.38173008, z: -102.02}
+  m_LocalPosition: {x: 204.04, y: 0.38173008, z: -101.23}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4558,7 +4559,13 @@ MonoBehaviour:
   - {fileID: 420322237}
   - {fileID: 1249863939}
   listBedsBusy: []
-  listBedsDots: []
+  listBedsDots:
+  - {fileID: 1340758641}
+  - {fileID: 238058690}
+  - {fileID: 920954553}
+  - {fileID: 1930720083}
+  - {fileID: 708670684}
+  Bed: {fileID: 8663969867453141315, guid: 6d24bc6afc21c8d41acc76276226c076, type: 3}
 --- !u!114 &155711570
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4587,20 +4594,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19622c812022a6142836ad263512bd70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Targets:
-  - {fileID: 1118510014}
-  - {fileID: 1423116562}
-  - {fileID: 884806666}
-  - {fileID: 797704150}
-  - {fileID: 644593848}
-  - {fileID: 1990383006}
-  - {fileID: 347930760}
-  - {fileID: 0}
-  - {fileID: 2128166638}
-  - {fileID: 2146819959}
-  - {fileID: 1315814289}
-  - {fileID: 1576464142}
-  - {fileID: 0}
+  targets:
+  - items:
+    - {fileID: 1118510014}
+    - {fileID: 1423116562}
+    - {fileID: 884806666}
+    - {fileID: 797704150}
+    - {fileID: 644593848}
+    - {fileID: 1990383006}
+  - items:
+    - {fileID: 347930760}
+    - {fileID: 2128166638}
+    - {fileID: 2146819959}
+    - {fileID: 1315814289}
+    - {fileID: 1576464142}
 --- !u!114 &155711572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4617,7 +4624,7 @@ MonoBehaviour:
   - {fileID: 7976889070683159411, guid: 28f430e823519414d8f0495f4472b243, type: 3}
   - {fileID: 8257471894826343960, guid: 0675d83c6a292074189aae7bdbfb7ed1, type: 3}
   - {fileID: 6096947194411214199, guid: ca4f2b134a4bb7f4a9fa2e0f3daf5037, type: 3}
-  intNpc: 030000000000000000000000
+  intNpc: 640000006400000064000000
 --- !u!1 &157326361
 GameObject:
   m_ObjectHideFlags: 0
@@ -4912,6 +4919,114 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1143168001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &167872836
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 167872840}
+  - component: {fileID: 167872839}
+  - component: {fileID: 167872838}
+  - component: {fileID: 167872837}
+  m_Layer: 0
+  m_Name: AreaBoxCollider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!65 &167872837
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167872836}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 20, y: 1, z: 20}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &167872838
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167872836}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &167872839
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167872836}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &167872840
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167872836}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 237.94, y: 0.1013, z: -85.83}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &168080281
 Mesh:
@@ -39102,6 +39217,7 @@ MonoBehaviour:
   - {fileID: 1941566287}
   listBedsBusy: []
   listBedsDots: []
+  Bed: {fileID: 0}
 --- !u!114 &1405698512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39114,7 +39230,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19622c812022a6142836ad263512bd70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Targets: []
+  targets: []
 --- !u!1 &1408865137
 GameObject:
   m_ObjectHideFlags: 0
@@ -41421,6 +41537,7 @@ MonoBehaviour:
   - {fileID: 1085551797}
   listBedsBusy: []
   listBedsDots: []
+  Bed: {fileID: 0}
 --- !u!114 &1475958666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41449,7 +41566,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19622c812022a6142836ad263512bd70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Targets: []
+  targets: []
 --- !u!114 &1475958668
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102072,3 +102189,4 @@ SceneRoots:
   - {fileID: 536577461}
   - {fileID: 2082764423}
   - {fileID: 1463967463}
+  - {fileID: 167872840}

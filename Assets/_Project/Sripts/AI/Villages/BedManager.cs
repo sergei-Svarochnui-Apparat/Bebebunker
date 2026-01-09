@@ -11,10 +11,21 @@ public class BedManager : MonoBehaviour
     public List<Transform> listBedsBusy;
     [Header("Расположение кроватей")]
     public Transform[] listBedsDots;
+
+    public GameObject Bed;
+
     void Awake()
     {
-        //for (int i = 0; )
-        //var 
+    }
+
+    public Transform TestSpawn(int num)
+    {
+        // print(listBedsDots.Length);
+        // print(num);
+        if (listBedsDots.Length > num)
+            return Instantiate(Bed, listBedsDots[num].position, Quaternion.identity).transform; 
+        
+        return null;
     }
 
     public Transform RequestBedDot(int indexBed)

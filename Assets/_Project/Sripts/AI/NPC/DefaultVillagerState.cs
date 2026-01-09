@@ -42,13 +42,13 @@ public class DefaultVillagerState : IVillagerState
             }
             if (_stateMachine.currentVillager.Eat <= 0.15f)
             {
-                _stateMachine.TransitionTo(_stateMachine.EatState);
-                return;
+                 _stateMachine.TransitionTo(_stateMachine.EatState);
+                 return;
             }
             if (_stateMachine.currentVillager.Sentiment <= 0.18f)
             {
-                _stateMachine.TransitionTo(_stateMachine.Sentiment);
-                return;
+                 _stateMachine.TransitionTo(_stateMachine.Sentiment);
+                 return;
             }
             //if ()
             if (_stateMachine.currentVillager.DefDotNpc.Length != 0)

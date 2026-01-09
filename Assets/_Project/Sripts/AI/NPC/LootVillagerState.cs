@@ -12,7 +12,7 @@ public class LootVillagerState : IVillagerState
 
     public void Enter()
     {
-        if (_stateMachine.currentCollectVillager.PointsValuablesNpc.Length != 0)
+        if (_stateMachine.currentCollectVillager.PointsValuablesNpc.Length != 0 )
         {
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position);
         }

@@ -16,8 +16,6 @@ public class ValuablesManager : MonoBehaviour
         if (valuablesSpawners.Count == 0) return null;
         int random = Random.Range(0, valuablesSpawners.Count);
         _currentValuables = valuablesSpawners[random].SpawnPoints;
-        //storageValuablesSpawners.Add(valuablesSpawners[random]);
-        //valuablesSpawners.RemoveAt(random);
         return _currentValuables;
     }
 

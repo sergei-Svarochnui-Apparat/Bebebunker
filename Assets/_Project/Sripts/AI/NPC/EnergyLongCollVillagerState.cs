@@ -13,10 +13,6 @@ public class EnergyLongCollVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentCollectVillager.BedDot == null)
-        {
-            Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
-        }
         if (_stateMachine.currentCollectVillager.BedDot != null)
         {
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.BedDot.position);
