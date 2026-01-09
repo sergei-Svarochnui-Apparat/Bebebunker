@@ -11,20 +11,10 @@ public enum ItemType
 
 
 [CreateAssetMenu(menuName = "Inventory/Valuables", fileName = "Valuables")]
-public class Valuables : ScriptableObject
+public class Valuables : ItemDef
 {
-    [Header("UI")]
-    [SerializeField] private Sprite icon;
-
-    [Header("Grid Size")]
-    [Min(1)][SerializeField] private int width = 1;
-    [Min(1)][SerializeField] private int height = 1;
-
     [Header("Type")]
     [SerializeField] private ItemType type;
-
-    public Sprite Icon => icon;
-    public int Width => width;
-    public int Height => height;
+    
     public ItemType Type => type;
 }

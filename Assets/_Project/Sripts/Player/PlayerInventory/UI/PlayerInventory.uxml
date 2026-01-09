@@ -5,10 +5,16 @@
     <ui:VisualElement name="root">
         <ui:VisualElement name="left-layer" />
         <ui:VisualElement name="right-layer">
+            
+            <ui:VisualElement name="backpack-slot" class="slot">
+                <ui:VisualElement name="backpack-slot-icon" class="slot-icon" />
+            </ui:VisualElement>
+            
             <ui:VisualElement name="backpack-root">
                 <ui:VisualElement name="cells" />
                 <ui:VisualElement name="items-layer" picking-mode="Ignore" />
             </ui:VisualElement>
+
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

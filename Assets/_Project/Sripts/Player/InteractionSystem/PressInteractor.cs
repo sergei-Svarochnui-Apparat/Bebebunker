@@ -4,7 +4,7 @@ public class PressInteractor : AbstractInteractor
 {
     [Header("UI Prompt")]
     [SerializeField] private Billboard _billboard;
-    [SerializeField] private Valuables item;
+    [SerializeField] private ItemDef item;
 
     private void Awake() => Deselect();
 

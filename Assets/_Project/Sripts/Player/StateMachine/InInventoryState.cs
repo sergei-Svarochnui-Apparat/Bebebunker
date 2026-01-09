@@ -11,7 +11,9 @@ public class InInventoryState : DefaultInvetoryState
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         
-        PlayerInventory_2.Instance.UIController.ShowBackpack(true);
+        if (PlayerInventory_2.Instance.CurrentBackpackDef != null)
+            PlayerInventory_2.Instance.UIController.ShowBackpack(true);
+        
         PlayerInventory_2.Instance.UIController.ShowLeft(true);
         PlayerInventory_2.Instance.UIController.ShowRight(true);
     }
