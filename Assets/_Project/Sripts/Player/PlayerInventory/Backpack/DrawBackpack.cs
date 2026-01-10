@@ -306,4 +306,28 @@ public class DrawBackpack
             evt.StopPropagation();
         });
     }
+    
+    public void ClearView()
+    {
+        _itemsRoot?.Clear();
+        _items.Clear();
+        _dragItem = null;
+        _isDragging = false;
+    }
+    
+    public List<PlayerInventory_2.BackpackSavedItem> ExportSaved()
+    {
+        var list = new List<PlayerInventory_2.BackpackSavedItem>(_items.Count);
+        for (int i = 0; i < _items.Count; i++)
+        {
+            var it = _items[i];
+            list.Add(new PlayerInventory_2.BackpackSavedItem
+            {
+                def = it.def,
+                x = it.x,
+                y = it.y
+            });
+        }
+        return list;
+    }
 }

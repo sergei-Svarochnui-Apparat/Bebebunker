@@ -91,6 +91,12 @@ public class PlayerBackpack
         
         return false;
     }
+    
+    public void ClearAllRows()
+    {
+        for (int i = 0; i < Rows.Length; i++)
+            Rows[i] = 0UL;
+    }
 
     private bool CanPlaceRectAt(int x, int y, int itemW, int itemH)
     {
