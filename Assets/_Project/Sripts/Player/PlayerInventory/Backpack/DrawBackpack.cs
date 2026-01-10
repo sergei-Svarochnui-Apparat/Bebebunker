@@ -26,22 +26,20 @@ public class DrawBackpack
     }
     
     
-    public void Init(UIDocument doc, int cellSize = 40, int cellGap = 2, int padding = 6)
+    public void Init(UIDocument doc, string rootName, string cellsName, string itemsName, int cellSize = 40, int padding = 6)
     {
         _cellSize = cellSize;
         _padding = padding;
-        
-            
-        var root = doc.rootVisualElement;
-        
-        _root = root.Q<VisualElement>("backpack-root");
-        _cellsRoot = root.Q<VisualElement>("cells");
-        _itemsRoot = root.Q<VisualElement>("items-layer");
 
-        if (_root == null) Debug.LogError("UXML: не найден backpack-root");
-        if (_cellsRoot == null) Debug.LogError("UXML: не найден cells");
-        if (_itemsRoot == null) Debug.LogError("UXML: не найден items-layer");
-        
+        var root = doc.rootVisualElement;
+
+        _root = root.Q<VisualElement>(rootName);
+        _cellsRoot = root.Q<VisualElement>(cellsName);
+        _itemsRoot = root.Q<VisualElement>(itemsName);
+
+        if (_root == null) Debug.LogError($"UXML: не найден {rootName}");
+        if (_cellsRoot == null) Debug.LogError($"UXML: не найден {cellsName}");
+        if (_itemsRoot == null) Debug.LogError($"UXML: не найден {itemsName}");
     }
     
     public void RebuildCells(int width, int height)

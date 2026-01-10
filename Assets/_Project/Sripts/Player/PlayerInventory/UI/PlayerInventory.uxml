@@ -5,14 +5,27 @@
     <ui:VisualElement name="root">
         <ui:VisualElement name="left-layer" />
         <ui:VisualElement name="right-layer">
-            
+
             <ui:VisualElement name="backpack-slot" class="slot">
                 <ui:VisualElement name="backpack-slot-icon" class="slot-icon" />
             </ui:VisualElement>
-            
+
+            <!-- POCKET 1 -->
+            <ui:VisualElement name="pocket1-root" class="pocket-root">
+                <ui:VisualElement name="pocket1-cells" class="cells" />
+                <ui:VisualElement name="pocket1-items-layer" class="items-layer" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <!-- POCKET 2 -->
+            <ui:VisualElement name="pocket2-root" class="pocket-root">
+                <ui:VisualElement name="pocket2-cells" class="cells" />
+                <ui:VisualElement name="pocket2-items-layer" class="items-layer" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <!-- MAIN BACKPACK -->
             <ui:VisualElement name="backpack-root">
-                <ui:VisualElement name="cells" />
-                <ui:VisualElement name="items-layer" picking-mode="Ignore" />
+                <ui:VisualElement name="cells" class="cells" />
+                <ui:VisualElement name="items-layer" class="items-layer" picking-mode="Ignore" />
             </ui:VisualElement>
 
         </ui:VisualElement>
