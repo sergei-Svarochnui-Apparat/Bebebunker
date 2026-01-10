@@ -8,8 +8,6 @@ public class HoldInteractor : AbstractInteractor
     [SerializeField] GameObject progressRoot;
     [SerializeField] Image progressFill;
     
-    [Header("Pickup")]
-    [SerializeField] private ItemDef itemDef;
 
     private void Awake()
     {
@@ -49,31 +47,6 @@ public class HoldInteractor : AbstractInteractor
 
     public override void InteractHoldCompleted()
     {
-        progressRoot.SetActive(false);
-        progressFill.fillAmount = 1f;
-        Debug.Log("<color=green>Обыск завершён (hold)</color>");
-        
-        if (itemDef == null)
-        {
-            Debug.LogWarning($"[{name}] PressInteractor: ItemDef not set.");
-            return;
-        }
 
-        var bp = Backpack.Instance;
-        if (bp == null)
-        {
-            Debug.LogError("Backpack.Instance is null — добавь Backpack в сцену.");
-            return;
-        }
-
-        if (bp.TryAdd(itemDef, out var _))
-        {
-            Debug.Log($"Picked up: {itemDef.id}");
-            //Destroy(gameObject); // предмет из мира убираем
-        }
-        else
-        {
-            Debug.Log("Рюкзак заполнен или нет подходящего места под предмет.");
-        }
     }
 }

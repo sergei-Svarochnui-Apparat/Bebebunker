@@ -15,7 +15,7 @@ MonoBehaviour:
   m_Active: 1
   settings:
     renderPassEvent: 400
-    shadowColor: {r: 0, g: 0.27052504, b: 0.3019608, a: 1}
+    shadowColor: {r: 0, g: 0.6135116, b: 0.6792453, a: 1}
     shadowStrength: 1
     toonThreshold: 0.161
     toonEdgeWidth: 0.02
@@ -26,6 +26,48 @@ MonoBehaviour:
     depthTintFar: {r: 0.8, g: 0.9, b: 1.1, a: 1}
     depthTintStrength: 0.5
   toonPostShader: {fileID: 4800000, guid: 23be3028228effa4ca7038620bd833aa, type: 3}
+--- !u!114 &-2035978440348319553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b3d386ba5cd94485973aee1479b272e, type: 3}
+  m_Name: RenderObjects
+  m_EditorClassIdentifier: 
+  m_Active: 1
+  settings:
+    passTag: RenderObjects
+    Event: 400
+    filterSettings:
+      RenderQueueType: 1
+      LayerMask:
+        serializedVersion: 2
+        m_Bits: 16384
+      PassNames: []
+    overrideMaterial: {fileID: 0}
+    overrideMaterialPassIndex: 0
+    overrideShader: {fileID: 0}
+    overrideShaderPassIndex: 0
+    overrideMode: 1
+    overrideDepthState: 1
+    depthCompareFunction: 8
+    enableWrite: 1
+    stencilSettings:
+      overrideStencilState: 0
+      stencilReference: 0
+      stencilCompareFunction: 8
+      passOperation: 0
+      failOperation: 0
+      zFailOperation: 0
+    cameraSettings:
+      overrideCamera: 0
+      restoreCamera: 1
+      offset: {x: 0, y: 0, z: 0, w: 0}
+      cameraFieldOfView: 60
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53,7 +95,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: -6974016607834161176}
-  m_RendererFeatureMap: ad6b866f10d7b46ce8bf5e58d850379f
+  - {fileID: -2035978440348319553}
+  m_RendererFeatureMap: ad6b866f10d7b46ce8bf5e58d850379fbf40af4465c0bee3
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}

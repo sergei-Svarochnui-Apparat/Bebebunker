@@ -1,210 +1,216 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[ExecuteAlways]
-public class Backpack : MonoBehaviour
+public sealed class Backpack
 {
-    public static Backpack Instance { get; private set; }
+    private readonly int _width;
+    private readonly int _height;
 
-    [Header("Grid (cells)")]
-    [Min(1)] public int columns = 10;
-    [Min(1)] public int rows    = 6;
+    private readonly uint[] _rowMask; // occupancy per row (width <= 32)
 
-    private ItemInstance[,] occupied;
-    public readonly List<ItemInstance> items = new();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private readonly int[,] _debugGrid; // optional debug
+#endif
 
-    public event Action Changed;
-    public event Action LayoutChanged;
+    private readonly Dictionary<int, ItemInstance> _items = new();
+    private readonly Dictionary<int, Placement> _placements = new();
 
-    private int _prevColumns;
-    private int _prevRows;
-
-    private void OnEnable()
+    private struct Placement
     {
-        if (Instance != null && Instance != this) return;
-        Instance = this;
+        public int col, row, w, h;
+        public uint rowMaskShifted;
+    }
 
-        if (Application.isPlaying)
+    public enum AddFailReason
+    {
+        None,
+        NullItem,
+        AlreadyInside,
+        TooLarge,
+        NoSpace
+    }
+
+    public readonly struct ItemView
+    {
+        public readonly int id;
+        public readonly ItemDefinition def;
+        public readonly int col, row, w, h;
+
+        public ItemView(int id, ItemDefinition def, int col, int row, int w, int h)
         {
-            columns = Mathf.Max(1, columns);
-            rows    = Mathf.Max(1, rows);
-            if (occupied == null || occupied.GetLength(0) != columns || occupied.GetLength(1) != rows)
-                occupied = new ItemInstance[columns, rows];
-
-            LayoutChanged?.Invoke();
+            this.id = id;
+            this.def = def;
+            this.col = col;
+            this.row = row;
+            this.w = w;
+            this.h = h;
         }
-
-        _prevColumns = columns;
-        _prevRows    = rows;
     }
 
-    private void Awake()
+    public int Width => _width;
+    public int Height => _height;
+
+    public Backpack(int width, int height)
     {
-        if (Application.isPlaying)
-            DontDestroyOnLoad(gameObject);
+        _width = Mathf.Clamp(width, 1, 32);
+        _height = Mathf.Max(1, height);
+
+        _rowMask = new uint[_height];
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        _debugGrid = new int[_height, _width];
+#endif
     }
 
-    private void OnValidate()
+    public void FillItemViews(List<ItemView> buffer)
     {
-        columns = Mathf.Max(1, columns);
-        rows    = Mathf.Max(1, rows);
+        buffer.Clear();
+        buffer.Capacity = Mathf.Max(buffer.Capacity, _placements.Count);
 
-        if (_prevColumns != columns || _prevRows != rows)
+        foreach (var kv in _placements)
         {
-            _prevColumns = columns;
-            _prevRows    = rows;
+            int id = kv.Key;
+            var p = kv.Value;
 
-            if (Application.isPlaying)
+            if (_items.TryGetValue(id, out var item) && item.Def != null)
+                buffer.Add(new ItemView(id, item.Def, p.col, p.row, p.w, p.h));
+        }
+    }
+
+    public bool TryAdd(ItemInstance item, out Vector2Int placeAt, out AddFailReason reason)
+    {
+        placeAt = default;
+        reason = AddFailReason.None;
+
+        if (item == null || item.Def == null) { reason = AddFailReason.NullItem; return false; }
+        if (_items.ContainsKey(item.Id)) { reason = AddFailReason.AlreadyInside; return false; }
+
+        int w = Mathf.Max(1, item.Def.width);
+        int h = Mathf.Max(1, item.Def.height);
+
+        if (w > _width || h > _height) { reason = AddFailReason.TooLarge; return false; }
+
+        uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
+
+        int maxRow = _height - h;
+        int maxCol = _width - w;
+
+        for (int row = 0; row <= maxRow; row++)
+        {
+            for (int col = 0; col <= maxCol; col++)
             {
-                occupied = new ItemInstance[columns, rows];
-                items.Clear();
-            }
+                uint shifted = baseMask << col;
+                if (!CanPlaceAtFast(row, h, shifted)) continue;
 
-            LayoutChanged?.Invoke();
-        }
-    }
-
-    // ========== API ==========
-    public bool TryAdd(ItemDef def, out ItemInstance placed)
-    {
-        EnsureRuntimeGrid();
-
-        int passes = def.rotatable ? 2 : 1;
-        for (int pass = 0; pass < passes; pass++)
-        {
-            bool rotated = (pass == 1);
-            int w = rotated ? def.height : def.width;
-            int h = rotated ? def.width  : def.height;
-
-            for (int r = 0; r <= rows - h; r++)
-            for (int c = 0; c <= columns - w; c++)
-            {
-                if (CanPlace(c, r, w, h))
-                {
-                    var inst = new ItemInstance { def = def, x = c, y = r, rotated = rotated };
-                    Place(inst);
-                    placed = inst;
-                    Changed?.Invoke();
-                    return true;
-                }
+                PlaceAt(item, col, row, w, h, shifted);
+                placeAt = new Vector2Int(col, row);
+                return true;
             }
         }
 
-        placed = null;
+        reason = AddFailReason.NoSpace;
         return false;
     }
 
-    public void Remove(ItemInstance inst)
+    public bool RemoveById(int itemId)
     {
-        EnsureRuntimeGrid();
+        if (!_placements.TryGetValue(itemId, out var p)) return false;
 
-        for (int yy = 0; yy < inst.H; yy++)
-            for (int xx = 0; xx < inst.W; xx++)
-                if (InBounds(inst.x + xx, inst.y + yy) && occupied[inst.x + xx, inst.y + yy] == inst)
-                    occupied[inst.x + xx, inst.y + yy] = null;
-
-        items.Remove(inst);
-        Changed?.Invoke();
-    }
-
-    /// Начало перетаскивания: освобождаем занятые предметом клетки.
-    public void FreeCellsForDrag(ItemInstance inst)
-    {
-        EnsureRuntimeGrid();
-        for (int yy = 0; yy < inst.H; yy++)
-            for (int xx = 0; xx < inst.W; xx++)
-                if (InBounds(inst.x + xx, inst.y + yy) && occupied[inst.x + xx, inst.y + yy] == inst)
-                    occupied[inst.x + xx, inst.y + yy] = null;
-    }
-
-    public bool CanPlaceRect(int x, int y, int w, int h) => CanPlace(x, y, w, h);
-
-    public bool TryPlaceAt(ItemInstance inst, int newX, int newY)
-    {
-        EnsureRuntimeGrid();
-        if (!CanPlace(newX, newY, inst.W, inst.H)) return false;
-
-        inst.x = newX; inst.y = newY;
-        Place(inst);
-        Changed?.Invoke();
+        ClearPlacement(p);
+        _placements.Remove(itemId);
+        _items.Remove(itemId);
         return true;
     }
 
-    /// Поворот на месте (если влезает), иначе откат.
-    public bool TryRotate(ItemInstance inst)
+    public bool TryExtract(int itemId, out ItemInstance item, out ItemView view)
     {
-        if (inst == null || inst.def == null || !inst.def.rotatable) return false;
+        item = null;
+        view = default;
 
-        EnsureRuntimeGrid();
-        int x = inst.x, y = inst.y;
+        if (!_placements.TryGetValue(itemId, out var p)) return false;
+        if (!_items.TryGetValue(itemId, out item) || item.Def == null) return false;
 
-        // освободим текущие клетки
-        FreeCellsForDrag(inst);
+        view = new ItemView(itemId, item.Def, p.col, p.row, p.w, p.h);
 
-        inst.rotated = !inst.rotated;
-
-        if (CanPlace(x, y, inst.W, inst.H))
-        {
-            inst.x = x; inst.y = y;
-            Place(inst);
-            Changed?.Invoke();
-            return true;
-        }
-
-        // откат
-        inst.rotated = !inst.rotated;
-        inst.x = x; inst.y = y;
-        Place(inst);
-        return false;
-    }
-
-    public void SetGridSize(int cols, int rows)
-    {
-        cols = Mathf.Max(1, cols);
-        rows = Mathf.Max(1, rows);
-        if (cols == columns && rows == this.rows) return;
-
-        columns = cols;
-        this.rows = rows;
-
-        if (Application.isPlaying)
-        {
-            occupied = new ItemInstance[columns, rows];
-            items.Clear();
-        }
-
-        LayoutChanged?.Invoke();
-        Changed?.Invoke();
-    }
-
-    // ========== внутреннее ==========
-    private void EnsureRuntimeGrid()
-    {
-        if (!Application.isPlaying) return;
-        if (occupied == null || occupied.GetLength(0) != columns || occupied.GetLength(1) != rows)
-            occupied = new ItemInstance[columns, rows];
-    }
-
-    private void Place(ItemInstance inst)
-    {
-        if (!items.Contains(inst)) items.Add(inst);
-        for (int yy = 0; yy < inst.H; yy++)
-            for (int xx = 0; xx < inst.W; xx++)
-                occupied[inst.x + xx, inst.y + yy] = inst;
-    }
-
-    private bool CanPlace(int x, int y, int w, int h)
-    {
-        if (x < 0 || y < 0 || x + w > columns || y + h > rows) return false;
-        if (!Application.isPlaying || occupied == null) return true;
-
-        for (int yy = 0; yy < h; yy++)
-            for (int xx = 0; xx < w; xx++)
-                if (occupied[x + xx, y + yy] != null) return false;
-
+        ClearPlacement(p);
+        _placements.Remove(itemId);
+        _items.Remove(itemId);
         return true;
     }
 
-    private bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < columns && y < rows;
+    public bool TryPlaceAt(ItemInstance item, int col, int row, out AddFailReason reason)
+    {
+        reason = AddFailReason.None;
+
+        if (item == null || item.Def == null) { reason = AddFailReason.NullItem; return false; }
+        if (_items.ContainsKey(item.Id)) { reason = AddFailReason.AlreadyInside; return false; }
+
+        int w = Mathf.Max(1, item.Def.width);
+        int h = Mathf.Max(1, item.Def.height);
+
+        if (w > _width || h > _height) { reason = AddFailReason.TooLarge; return false; }
+        if (!Inside(col, row, w, h)) { reason = AddFailReason.NoSpace; return false; }
+
+        uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
+        uint shifted = baseMask << col;
+
+        if (!CanPlaceAtFast(row, h, shifted)) { reason = AddFailReason.NoSpace; return false; }
+
+        PlaceAt(item, col, row, w, h, shifted);
+        return true;
+    }
+
+    public bool CanPlaceAt(int col, int row, int w, int h)
+    {
+        if (w < 1 || h < 1) return false;
+        if (w > _width || h > _height) return false;
+        if (!Inside(col, row, w, h)) return false;
+
+        uint baseMask = (w == 32) ? 0xFFFFFFFFu : ((1u << w) - 1u);
+        uint shifted = baseMask << col;
+
+        return CanPlaceAtFast(row, h, shifted);
+    }
+
+    private bool Inside(int col, int row, int w, int h)
+        => col >= 0 && row >= 0 && (col + w) <= _width && (row + h) <= _height;
+
+    private bool CanPlaceAtFast(int startRow, int h, uint shiftedMask)
+    {
+        int end = startRow + h;
+        for (int r = startRow; r < end; r++)
+            if ((_rowMask[r] & shiftedMask) != 0) return false;
+        return true;
+    }
+
+    private void PlaceAt(ItemInstance item, int col, int row, int w, int h, uint shiftedMask)
+    {
+        int endRow = row + h;
+
+        for (int r = row; r < endRow; r++)
+            _rowMask[r] |= shiftedMask;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        for (int r = row; r < endRow; r++)
+            for (int c = col; c < col + w; c++)
+                _debugGrid[r, c] = item.Id;
+#endif
+
+        _items[item.Id] = item;
+        _placements[item.Id] = new Placement { col = col, row = row, w = w, h = h, rowMaskShifted = shiftedMask };
+    }
+
+    private void ClearPlacement(Placement p)
+    {
+        int endRow = p.row + p.h;
+
+        for (int r = p.row; r < endRow; r++)
+            _rowMask[r] &= ~p.rowMaskShifted;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        for (int r = p.row; r < endRow; r++)
+            for (int c = p.col; c < p.col + p.w; c++)
+                _debugGrid[r, c] = 0;
+#endif
+    }
 }
