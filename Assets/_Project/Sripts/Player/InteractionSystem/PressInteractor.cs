@@ -4,9 +4,15 @@ public class PressInteractor : AbstractInteractor
 {
     [Header("UI Prompt")]
     [SerializeField] private Billboard _billboard;
-    [SerializeField] private ItemDef item;
+    [SerializeField] protected ItemDef item;
 
-    private void Awake() => Deselect();
+    private void Awake()
+    {
+        if (_billboard == null)
+            _billboard = GetComponentInChildren<Billboard>();
+        
+        Deselect();
+    }
 
     public override void Select()
     {

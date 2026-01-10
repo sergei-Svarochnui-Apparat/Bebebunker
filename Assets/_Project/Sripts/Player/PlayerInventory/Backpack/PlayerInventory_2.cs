@@ -79,8 +79,7 @@ public class PlayerInventory_2 : MonoBehaviour
         if (currentBackpackDef == null)
         {
             _runtimeBackpack = null;
-
-            // важно: отвязать модель от UI, чтобы drag не работал по старой ссылке
+            
             _drawBackpack.Bind(null);
 
             _inventoryUIController.ShowBackpack(false);
@@ -111,6 +110,7 @@ public class PlayerInventory_2 : MonoBehaviour
     
     public void UnEquipBackpack()
     {
+        Instantiate(currentBackpackDef.BackpackPrefab, transform.position + 1 * Vector3.up, Quaternion.identity);
         currentBackpackDef = null;
         
         SwapBackpack();

@@ -1,21 +1,10 @@
 using UnityEngine;
 
-public class BackpackObj : MonoBehaviour
+public class BackpackObj : PressInteractor
 {
-    public PlayerBackpack PBackpack => _playerBackpack;
-    public int Width => width;
-    public int Height => height;
-    
-    private PlayerBackpack _playerBackpack;
-    
-    [SerializeField] private int width;
-    [SerializeField] private int height;
-    
-
-    public void CreateBackpack()
+    public override void InteractTap()
     {
-        _playerBackpack = new PlayerBackpack(width, height);
-        _playerBackpack.Resize(width, height);
+        base.InteractTap();
+        Destroy(gameObject);
     }
-    
 }
