@@ -360,6 +360,7 @@ GameObject:
   - component: {fileID: 2538732187054068431}
   - component: {fileID: 4735235712661681516}
   - component: {fileID: 3182325440673835072}
+  - component: {fileID: -3918999065612738919}
   m_Layer: 6
   m_Name: Banana
   m_TagString: Item
@@ -451,7 +452,7 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -472,6 +473,33 @@ MonoBehaviour:
   _panelUI: {fileID: 6229801500515812665}
   _dotUI: {fileID: 2475831877976786278}
   _subject: {fileID: 11400000, guid: c590cb73e5f87d64ba3b9e262b0b492a, type: 2}
+--- !u!54 &-3918999065612738919
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3670845376194000568}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &4609452499269195620
 GameObject:
   m_ObjectHideFlags: 0
@@ -843,4 +871,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 068d84944ff2ae64bbe2bb2f7d9e0086, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  RotateObj: {fileID: 9177924419044306969}
+  refDist: 3
+  refScale: 1
+  _planeRenderer: {fileID: 0}
+  _textRenderer: {fileID: 0}

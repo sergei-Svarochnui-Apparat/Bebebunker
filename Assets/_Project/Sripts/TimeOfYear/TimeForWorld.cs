@@ -11,7 +11,8 @@ public class TimeForWorld : MonoBehaviour
     public int Hour => hour;
     private int sec = 0;
     private int min = 0;
-    private int hour = 0;
+    public int hour = 0; 
+    
     private Coroutine _timerCoroutine;
     [SerializeField] private TMP_Text _timerTxt;
     [Header("Настройка времени в игре")]

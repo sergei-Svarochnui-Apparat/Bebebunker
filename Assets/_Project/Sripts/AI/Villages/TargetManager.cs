@@ -1,33 +1,26 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
 using Random = UnityEngine.Random;
 
 public class TargetManager : MonoBehaviour
 {
-    [Header("Настройка маршрутов")]
-    public Transform[] TargetPath0;
-    public Transform[] TargetPath1;
-    public Transform[] TargetPath2;
-    private List<List<Transform>> StageListTargetPath;
-    public List<Transform> DefaultWalkingPointsList;
-
-    private void Awake()
+    [Serializable]
+    public class TransformTarget
     {
-        StageListTargetPath = new List<List<Transform>>();
-        DefaultWalkingPointsList = new List<Transform>();
-        StageListTargetPath.Add(new List<Transform>(TargetPath0));
-        StageListTargetPath.Add(new List<Transform>(TargetPath1));
-        StageListTargetPath.Add(new List<Transform>(TargetPath2));
-    }
-
-    public Transform[] RequestTargetDots()
-    {        
-        if (StageListTargetPath.Count == 0) return null;
-        int random = Random.Range(0, StageListTargetPath.Count);
-        DefaultWalkingPointsList = StageListTargetPath[random];
-        
-        return DefaultWalkingPointsList.ToArray();
+        public List<Transform> items;
     }
     
+    [Header("Настройка маршрутов")]
+    [SerializeField] private List<TransformTarget> targets;
+    
+    public Transform[] RequestTargetDots()
+    {
+        if (targets.Count == 0) return null;
+        int random = Random.Range(0, targets.Count);
+        return targets[random].items.ToArray();
+    }
 }
+

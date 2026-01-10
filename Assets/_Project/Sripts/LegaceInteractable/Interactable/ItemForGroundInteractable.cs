@@ -5,7 +5,7 @@ public class ItemForGroundInteractable : AbstractInteractable
 {
     [SerializeField] private GameObject _panelUI;
     [SerializeField] private GameObject _dotUI;
-    [SerializeField] private Subject _subject;
+    public Subject _subject;
 
     public void Start()
     {

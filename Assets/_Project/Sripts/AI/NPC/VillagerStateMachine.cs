@@ -8,10 +8,7 @@ public class VillagerStateMachine
     public IVillagerState EnergyState => _energyState;
     public IVillagerState EnergyLongState => _energyLongState;
     public IVillagerState Sentiment => _sentimentState;
-
-
-    public Villager currentVillager { get; private set; }
-    
+    public Villager currentVillager {get; private set;}
     
     private IVillagerState _defaultState;
     private IVillagerState _eatState;
@@ -19,7 +16,8 @@ public class VillagerStateMachine
     private IVillagerState _sentimentState;
     private IVillagerState _energyLongState;
     
-    public VillagerStateMachine() 
+    
+    public VillagerStateMachine()
     {
         _defaultState = new DefaultVillagerState(this);
         _eatState = new EatVillagerState(this);
@@ -33,6 +31,7 @@ public class VillagerStateMachine
         currentVillager = villager;
         currentState = newState;
         currentState.Enter();
+        Debug.Log(currentState);
     }
 
     public void TransitionTo(IVillagerState nextState)
@@ -41,11 +40,11 @@ public class VillagerStateMachine
         currentState = nextState;
         currentState.Enter();
         Debug.Log(currentState);
+        
     }
 
     public void Execute()
     {
-
         if (currentState != null)
         {
             currentState.Execute();
