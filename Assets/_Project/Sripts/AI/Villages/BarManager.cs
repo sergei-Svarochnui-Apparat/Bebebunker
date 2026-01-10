@@ -1,28 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class BarManager : MonoBehaviour
 {
-    [Header("Свободные места еды")]
-    public List<Transform> listEatPlace;
-    [Header("Занятые места еды")]
-    public List<Transform> listEatPlaceBusy;
-    
-    public Transform RequestBarDot(int indexDot)
-    {
-        if (listEatPlace.Count == 0) return null;
-        //int random = Mathf.Max(0, listEatPlace.Count);
-        Transform barDot = listEatPlace[indexDot];
-        listEatPlaceBusy.Add(listEatPlace[indexDot]);
-        listEatPlace.RemoveAt(indexDot);
-        
-        return barDot;
-    }
+    [Header("Расположение точек еды")]
+    public Transform[] DotsBars;
+    public GameObject BarPrefab;
 
-    public void ReturnBarDot(int indexDot)
+    public Transform SpawnBars(int numBars)
     {
-        if (listEatPlaceBusy.Count == 0) return;
-        listEatPlace.Add(listEatPlaceBusy[indexDot]);
-        listEatPlaceBusy.Remove(listEatPlaceBusy[indexDot]);
+        if(DotsBars.Length > numBars)
+            return Instantiate(BarPrefab, DotsBars[numBars].position, Quaternion.identity).transform;
+        return null;
     }
 }

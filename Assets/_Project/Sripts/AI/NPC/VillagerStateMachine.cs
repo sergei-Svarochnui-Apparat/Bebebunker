@@ -24,7 +24,6 @@ public class VillagerStateMachine
         _energyState = new EnergyVillagerState(this);
         _sentimentState = new SentimentVillagerState(this);
         _energyLongState = new EnergyLongVillagerState(this);
-        
     }
     
     public void Init(Villager villager, IVillagerState newState)

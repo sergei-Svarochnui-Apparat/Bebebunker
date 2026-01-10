@@ -36,7 +36,6 @@ public class VillagerSpawner : MonoBehaviour
         sentimentManager = gameObject.GetComponent<SentimentManager>();
         targetManager = gameObject.GetComponent<TargetManager>();
         valuablesManager = gameObject.GetComponent<ValuablesManager>();
-        
     }
     private void Start()
     {
@@ -47,10 +46,11 @@ public class VillagerSpawner : MonoBehaviour
                 var villager = Instantiate(ListNpc[i], transform.position, Quaternion.identity);
                 //villager.Base = Base; //База тоже самое у всех нпс она есть
                 //villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
-                villager.BedDot = bedManager.TestSpawn(_quantityCount++);
                 villager.DefDotNpc = targetManager.RequestTargetDots();
-                villager.EatDot = barManager.RequestBarDot(0);
-                villager.SentimentDot = sentimentManager.RequestSentimentDot(0);
+                villager.BedDot = bedManager.SpawnBeds(_quantityCount);
+                villager.EatDot = barManager.SpawnBars(_quantityCount);
+                villager.SentimentDot = sentimentManager.SpawnSentiment(_quantityCount++);
+
                 if (villager is CollectVillager collectVillager)
                 { 
                     collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
