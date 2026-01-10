@@ -74,20 +74,23 @@ public class PlayerInventory_2 : MonoBehaviour
         SwapBackpack();
     }
 
-    public void SwapBackpack()
+    private void SwapBackpack()
     {
         if (currentBackpackDef == null)
         {
             _runtimeBackpack = null;
+
+            // важно: отвязать модель от UI, чтобы drag не работал по старой ссылке
+            _drawBackpack.Bind(null);
+
             _inventoryUIController.ShowBackpack(false);
             _inventoryUIController.SetBackpackSlot(null);
-            
             return;
         }
 
         _runtimeBackpack = new PlayerBackpack(maxWidth: 16, maxHeight: 16);
         _runtimeBackpack.Resize(currentBackpackDef.Width, currentBackpackDef.Height);
-        
+
         _drawBackpack.RebuildCells(_runtimeBackpack.Width, _runtimeBackpack.Height);
         _drawBackpack.Bind(_runtimeBackpack);
     }
