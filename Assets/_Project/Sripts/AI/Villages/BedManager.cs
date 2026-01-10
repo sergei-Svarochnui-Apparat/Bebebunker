@@ -14,20 +14,23 @@ public class BedManager : MonoBehaviour
 
     public GameObject Bed;
 
+    
+    
     void Awake()
     {
+        
     }
-
+    
     public Transform TestSpawn(int num)
     {
         // print(listBedsDots.Length);
         // print(num);
         if (listBedsDots.Length > num)
-            return Instantiate(Bed, listBedsDots[num].position, Quaternion.identity).transform; 
+            return Instantiate(Bed, listBedsDots[num].position, Quaternion.Euler(-90,0,0)).transform; 
         
         return null;
     }
-
+    
     public Transform RequestBedDot(int indexBed)
     {
         if (listBeds.Count == 0) return null;
