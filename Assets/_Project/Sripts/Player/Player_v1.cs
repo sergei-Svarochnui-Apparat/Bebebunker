@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
@@ -8,20 +9,32 @@ namespace PlayerController
     [RequireComponent(typeof(FPController))]
     public class Player_v1 : MonoBehaviour
     {
+        public FPController Controller => fpController;
+
         private bool _onJump = true;
 
         private FPController fpController;
         private InteractionSystem _interactionSystem;
         private PlayerInput _playerInput;
         private InputAction _move, _look, _jump, _sprint, _interact, _inventory;
+        private PlayerInventoryStateMachine _stateMachine;
         
         bool _holdActive;
         double _holdStart;
-        float  _holdDuration;
+        float _holdDuration;
 
         private void Awake()
         {
             _playerInput = GetComponent<PlayerInput>();
+        }
+
+        private void Start()
+        {
+            fpController = GetComponent<FPController>();
+            _interactionSystem = GetComponent<InteractionSystem>();
+            _stateMachine = new PlayerInventoryStateMachine(this);
+            
+            _stateMachine.Initialize(this, _stateMachine.DefaultState);
         }
 
         private void OnMove(InputAction.CallbackContext context)
@@ -83,27 +96,15 @@ namespace PlayerController
 
         private void OnOpenInventory(InputAction.CallbackContext context)
         {
-            fpController.isInventory = true;
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
+            _stateMachine.TransitionTo(_stateMachine.InventoryState);
         }
 
         private void OnCloseInventory(InputAction.CallbackContext context)
         {
-            fpController.isInventory = false;
-            Cursor.visible = false;
-            Cursor.lockState = CursorLockMode.Locked;
+            _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
 
-        private void Start()
-        {
-            fpController = GetComponent<FPController>();
-            _interactionSystem = GetComponent<InteractionSystem>();
 
-
-            Cursor.visible = false;
-            Cursor.lockState = CursorLockMode.Locked;
-        }
 
         private void OnEnable()
         {
@@ -141,6 +142,8 @@ namespace PlayerController
         
         private void Update()
         {
+            _stateMachine.Execute();
+            
             if (!_holdActive) return;
             
             double elapsed = Time.realtimeSinceStartupAsDouble - _holdStart;

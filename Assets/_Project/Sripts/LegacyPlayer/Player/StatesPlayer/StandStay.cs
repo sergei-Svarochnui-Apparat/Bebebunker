@@ -17,7 +17,7 @@ public class StandStay : IPlayerStates
     }
     public void Execute()
     {
-        _playerStateMachine.FPControlleR.UpMove();
+        
     }
     public void Exit()
     {

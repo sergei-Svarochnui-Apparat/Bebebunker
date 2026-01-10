@@ -50,6 +50,7 @@ namespace PlayerController
         private float _coyoteTimer;
         private bool _groundedPrev;
         private float _jumpBufferTimer;
+        private Vector3 _frameVelocity;
         
         public bool isSprinting
         {
@@ -80,14 +81,11 @@ namespace PlayerController
         {
             _characterController = GetComponent<CharacterController>();
         }
-
-        public bool isInventory;
+        
         private void Update()
         {
-            if (isInventory) return;
-            LookUpdate();
-            CameraUpdate();
-            Movement();
+            
+
         }
 
         public void CurrentVelocityZ()
@@ -99,16 +97,26 @@ namespace PlayerController
 
         public void Movement()
         {
-            if (_coyoteTimer > 0f) _coyoteTimer -= Time.deltaTime;
-            if (_jumpBufferTimer > 0f) _jumpBufferTimer -= Time.deltaTime;
-            
             Vector3 dir = transform.right * moveInput.x + transform.forward * moveInput.y;
             if (dir.sqrMagnitude > 1f) dir.Normalize();
+
             Vector3 vel = dir * _currSpeed;
-            
+            _frameVelocity.x += vel.x;
+            _frameVelocity.z += vel.z;
+        }
+        
+        public void Gravity()
+        {
+            if (_coyoteTimer > 0f) _coyoteTimer -= Time.deltaTime;
+            if (_jumpBufferTimer > 0f) _jumpBufferTimer -= Time.deltaTime;
+
             if (_groundedPrev && verticalVelocity <= 0f) verticalVelocity = -2f;
             else verticalVelocity += Physics.gravity.y * gravityScale * Time.deltaTime;
             
+        }
+        
+        public void Jump()
+        {
             if (_jumpBufferTimer > 0f && (_groundedPrev || _coyoteTimer > 0f))
             {
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y * gravityScale);
@@ -116,39 +124,27 @@ namespace PlayerController
                 _coyoteTimer = 0f;
                 _groundedPrev = false;
             }
+        }
+        
+        public void ApplyMove()
+        {
+            _frameVelocity.y = verticalVelocity;
 
-            vel.y = verticalVelocity;
-            
-            CollisionFlags flags = _characterController.Move(vel * Time.deltaTime);
-            
+            CollisionFlags flags = _characterController.Move(_frameVelocity * Time.deltaTime);
+
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
                 verticalVelocity = 0f;
-            
+
             bool groundedNow = (flags & CollisionFlags.Below) != 0;
             if (groundedNow)
             {
-                _coyoteTimer = coyoteTime; 
+                _coyoteTimer = coyoteTime;
                 if (verticalVelocity < 0f) verticalVelocity = -2f;
             }
             _groundedPrev = groundedNow;
             
+            _frameVelocity = Vector3.zero;
         }
-
-        
-        
-        public void UpMove()
-        {
-            if (isGrounded && verticalVelocity <= 0.01f)
-                verticalVelocity = -gravityScale;
-            else
-            {
-                verticalVelocity += Physics.gravity.y * (gravityScale * Time.deltaTime);
-            }
-            Vector3 fullVector = new Vector3(CurrentVelocity.x, verticalVelocity, CurrentVelocity.z);
-
-            _characterController.Move(fullVector * Time.deltaTime);
-        }
-        
         public void LookUpdate()
         {
             Vector2 input = new Vector2(lookInput.x * lookSensitivity.x * lookSensMultiplier, lookInput.y * lookSensitivity.y * lookSensMultiplier);

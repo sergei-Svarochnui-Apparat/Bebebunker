@@ -6,12 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="83528486-f921-4a51-9ca8-6c6a0a66bffc" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Scenes/Maks.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Scenes/Maks.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Render/New Material.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/Render/New Material.mat" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Render/Simple-Dimple_Lit.shader" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Render/Simple-Dimple_Lit.shader.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Render/ToonPost.shader" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/Render/ToonPost.shader.meta" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,6 +17,7 @@
   </component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/2c905ff8709040c0abeed71350c0b2e02b200/89/58d01a0e/CharacterController.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/749a41da1b344775b15ef69299de3a86200000/3f/f8c9623d/VisualElement.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$USER_HOME$/OneDrive/Рабочий стол/Inventory-master/Unity Project/Packages/FarrokGames.Inventory/Runtime/InventoryRenderer.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/DefaultVillagerState.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/IVillagerState.cs" root0="FORCE_HIGHLIGHTING" />
@@ -30,13 +25,35 @@
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/HintCulling/AbstractHintCullingObj.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/HintCulling/PrikoluhaHintCulling.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/InteractionSystem/ChestInteractor.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/BackpackPresenter.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDef.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack/BackpackObj.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack/DrawBackpack.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack/InventoryUIController.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack/PlayerBackpack.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/Backpack/PlayerInventory_2.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemDefinition.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/ItemInstance.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/BackpackRenderer.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/GridLayoutCalculator.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/IItemRule.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/InventoryBinder.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/ItemKind.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/ItemKindRule.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/PanelVisibilityController.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/SingleSlot.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIInventoryPresenter.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/PlayerInventory/UI/UIRefs.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/Player_v1.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/DefaultInvetoryState.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/MechanicState.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/PlayerInventoryStateMachine.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/QotaState.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/StateMachine/TradeState.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Render/BlueTintRenderFeature.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Render/BlueTintRenderPass.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Render/ToonPostFeature.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.ide.rider@4d374c7eb6db/Rider/Editor/RiderScriptEditor.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.inputsystem@7fe8299111a7/InputSystem/Plugins/PlayerInput/PlayerInput.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.inputsystem@7fe8299111a7/InputSystem/Utilities/DelegateHelpers.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.render-pipelines.core@47a0d8baabbd/ShaderLibrary/Common.hlsl" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.render-pipelines.universal@bf6d194af387/Runtime/Passes/AdditionalLightsShadowCasterPass.cs" root0="SKIP_HIGHLIGHTING" />
@@ -169,6 +186,20 @@
       <workItem from="1763611529330" duration="4099000" />
       <workItem from="1763741787893" duration="5691000" />
       <workItem from="1763811613395" duration="888000" />
+      <workItem from="1766341751317" duration="6040000" />
+      <workItem from="1766553647407" duration="867000" />
+      <workItem from="1766594678008" duration="6364000" />
+      <workItem from="1766766024830" duration="1409000" />
+      <workItem from="1766940626573" duration="3333000" />
+      <workItem from="1767069866751" duration="8801000" />
+      <workItem from="1767368720697" duration="6699000" />
+      <workItem from="1767426466823" duration="1245000" />
+      <workItem from="1767609100546" duration="8475000" />
+      <workItem from="1767687549635" duration="4188000" />
+      <workItem from="1767778047318" duration="9433000" />
+      <workItem from="1767796319080" duration="999000" />
+      <workItem from="1767865313137" duration="20384000" />
+      <workItem from="1767970174975" duration="10161000" />
     </task>
     <servers />
   </component>
