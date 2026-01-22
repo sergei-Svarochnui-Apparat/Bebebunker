@@ -5,7 +5,6 @@ public class EnergyLongCollVillagerState : IVillagerState
     public CollectVillagerStateMachine  _stateMachine;
 
     private int _villageIndex = 0;
-
     
     public EnergyLongCollVillagerState(CollectVillagerStateMachine stateMachine)
     {
