@@ -13,10 +13,11 @@ public class CollectVillager : Villager
     [SerializeField] private LayerMask _layerMaskEnemy; //Определение врага через слои
     [SerializeField] private Vector3 _startPosition;
     [SerializeField] private Vector3 _dirToPlayer;
-    [SerializeField] private float _seeDistance = 15f; //Дистанция на которой НПС видит
-    [SerializeField] private float _actualSeeDistance;
-    [SerializeField] private float _angle = 60f;
+    [SerializeField] private float _maxSeeDistance; //max Дистанция на которой НПС видит
+
+    [SerializeField] private float _angle; //Угол обзора нпс
     private float _angleVector; //Угол высчитывания реал лайф
+    private float _actualSeeDistance;
     public Transform _transformEssence;
     
 
@@ -62,7 +63,10 @@ public class CollectVillager : Villager
     public override void Update()
     {
         _stateMachineCollVill.Execute();
-        VisibilityNpc();
+        if(VisibilityNpc())
+        {
+            print("npc видит врага");
+        }
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -85,17 +89,24 @@ public class CollectVillager : Villager
         }
     }
     
-    void VisibilityNpc()
+    bool VisibilityNpc()
     {
         Debug.DrawRay(transform.position,_startPosition, Color.red);
         _dirToPlayer = (_transformEssence.position - this.transform.position).normalized;
         Debug.DrawRay(this.transform.position, _dirToPlayer,Color.forestGreen);
         _angleVector = Vector3.SignedAngle(_startPosition, _dirToPlayer, Vector3.up);
         print(_angleVector);
-        _actualSeeDistance = Vector3.Distance(this.transform.position, _transformEssence.position);
-        print(_actualSeeDistance);
+        if (_angleVector > 0 && _angleVector < _angle) 
+            print("Обзор совпал");
+        else
+            return false;
+        // _actualSeeDistance = Vector3.Distance(this.transform.position, _transformEssence.position);
+        // print(_actualSeeDistance);
+        if (Physics.Raycast(this.transform.position, _dirToPlayer, _maxSeeDistance, _layerMaskEnemy))
+            print("Рейкаст");
+        else
+            return false;
         
-        
-
+        return true;
     }
 }

@@ -7,7 +7,6 @@ using UnityEngine.AI;
 public class Villager : MonoBehaviour
 {
     public VillagerStateMachine stateMachine => _stateMachine;
-    public LayerMask VillageLayerMask;
     public float Eat { get; set; }
     public float Sentiment { get; set; }
     public float Energy { get; set; }
