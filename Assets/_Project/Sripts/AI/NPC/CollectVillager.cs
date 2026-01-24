@@ -19,7 +19,7 @@ public class CollectVillager : Villager
     private float _angleVector; //Угол высчитывания реал лайф
     private float _actualSeeDistance;
     
-    public Collider[] _colliderEssence = new Collider[10];
+    public Collider[] _colliderEssence; //В
 
     [Header("Инвентарь NPC")]
     [SerializeField] private int MaxQuantityIndex = 5; //Сколько items должен быть инвентарь
@@ -57,13 +57,13 @@ public class CollectVillager : Villager
     {
         base.Start();
         InventoryNpc = new List<Subject>();
-        
-        VisibilityTrig();
+
     }
 
     public override void Update()
     {
         _stateMachineCollVill.Execute();
+        VisibilityTrig();
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -85,40 +85,30 @@ public class CollectVillager : Villager
             Debug.Log("инвентарь переполнен");
         }
     }
-
-    private void OnTriggerStay(Collider other)
-    {
-        
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        
-    }
     void VisibilityTrig()
     {
         //_colliderEssence = Physics.OverlapSphere(transform.position, _maxSeeDistance, _layerMaskEnemy);
         int count = Physics.OverlapSphereNonAlloc(transform.position, _maxSeeDistance, _colliderEssence,_layerMaskEnemy);
-        //Array.Sort(_colliderEssence);
-        print(count);
+        Array.Sort(_colliderEssence,(a,b)=> Vector3.Distance(transform.position,a.transform.position).CompareTo(Vector3.Distance(transform.position,b.transform.position)));
         for (int i = 0; i < count; i++)
-        {
-            print(_colliderEssence[i].transform);
-            _actualSeeDistance = Vector3.Distance(transform.position,_colliderEssence[i].transform.position); //возможно нужна будет в будущем?
-            print(_actualSeeDistance);
+        {        
+            //print(_colliderEssence[i].transform);
+            //_actualSeeDistance = Vector3.Distance(transform.position,_colliderEssence[i].transform.position); //возможно нужна будет в будущем?
+            //print(_actualSeeDistance);
             if (VisibilityNpc(_colliderEssence[i].transform))
             {
-                print("Вижу!!!");
                 
+                print(_colliderEssence[i].name);
             }
         }
+        
     }	
     bool VisibilityNpc(Transform PosNpc)
     {
-        Debug.DrawRay(transform.position,_startPosition, Color.red);
         _dirToPlayer = (PosNpc.position - transform.position).normalized;
-        Debug.DrawRay(transform.position, _dirToPlayer,Color.forestGreen);
         _angleVector = Vector3.SignedAngle(_startPosition, _dirToPlayer, Vector3.up);
+        Debug.DrawRay(transform.position,_startPosition, Color.red);
+        Debug.DrawRay(transform.position, _dirToPlayer,Color.forestGreen);
         //print(_angleVector);
         if (_angleVector < 0 || _angleVector > _angle) //отбрасываем лишние границы обзора
             return false;

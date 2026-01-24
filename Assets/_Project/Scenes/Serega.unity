@@ -571,9 +571,18 @@ MonoBehaviour:
     m_Bits: 0
   _startPosition: {x: 0, y: 0, z: 0}
   _dirToPlayer: {x: 0, y: 0, z: 0}
-  _maxSeeDistance: 10
-  _angle: 60
+  _maxSeeDistance: 0
+  _angle: 0
   _colliderEssence:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   - {fileID: 0}
   MaxQuantityIndex: 4
   InventoryNpc: []
@@ -4609,14 +4618,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b20b0c335673c94ab67f57ae7c4771b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DotsSentiments:
-  - {fileID: 2074634851}
-  - {fileID: 141180521}
-  - {fileID: 81360639}
-  - {fileID: 9866824}
-  - {fileID: 1624407140}
-  - {fileID: 763639659}
-  SentimentPrefab: {fileID: 4337024769585593634, guid: ec03eb23c6791a3429ba54349856437f, type: 3}
+  DotsSentiments: []
+  SentimentPrefab: {fileID: 0}
 --- !u!114 &155711569
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4629,13 +4632,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bbff6f74b12e234bb4547deb740d7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  listBedsDots:
-  - {fileID: 1340758641}
-  - {fileID: 238058690}
-  - {fileID: 920954553}
-  - {fileID: 1930720083}
-  - {fileID: 708670684}
-  Bed: {fileID: 8663969867453141315, guid: 6d24bc6afc21c8d41acc76276226c076, type: 3}
+  listBedsDots: []
+  Bed: {fileID: 0}
 --- !u!114 &155711570
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4648,14 +4646,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d591ed7a53c0d354fba849f8fd885b11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DotsBars:
-  - {fileID: 2146695909}
-  - {fileID: 1286612349}
-  - {fileID: 1039496735}
-  - {fileID: 2060965621}
-  - {fileID: 952198697}
-  - {fileID: 2100396221}
-  BarPrefab: {fileID: 6950612676007214526, guid: 2ee1dc3c8532c6947b8a95d204475041, type: 3}
+  DotsBars: []
+  BarPrefab: {fileID: 0}
 --- !u!114 &155711571
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4668,20 +4660,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19622c812022a6142836ad263512bd70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targets:
-  - items:
-    - {fileID: 1118510014}
-    - {fileID: 1423116562}
-    - {fileID: 884806666}
-    - {fileID: 797704150}
-    - {fileID: 644593848}
-    - {fileID: 1990383006}
-  - items:
-    - {fileID: 347930760}
-    - {fileID: 2128166638}
-    - {fileID: 2146819959}
-    - {fileID: 1315814289}
-    - {fileID: 1576464142}
+  targets: []
 --- !u!114 &155711572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16899,7 +16878,7 @@ Transform:
   m_GameObject: {fileID: 641622264}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 200.94, y: 1.05, z: -181.46}
+  m_LocalPosition: {x: 202.79, y: 1.05, z: -177.85}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17049,7 +17028,7 @@ Transform:
   m_GameObject: {fileID: 641736105}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 199.77, y: 1.05, z: -181.68}
+  m_LocalPosition: {x: 203.46, y: 1.05, z: -179.19}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21811,7 +21790,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6099627630139001038, guid: e2a5638679abbde48abef8765b45ce8a, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6718722466787789794, guid: e2a5638679abbde48abef8765b45ce8a, type: 3}
       propertyPath: m_Pivot.x
@@ -25717,7 +25696,7 @@ Transform:
   m_GameObject: {fileID: 955160763}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 198.52, y: 1.05, z: -181.83}
+  m_LocalPosition: {x: 198.84, y: 1.05, z: -181.77}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -89244,7 +89223,7 @@ Transform:
   m_GameObject: {fileID: 2199925237974287737}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 202.35, y: 1.05, z: -181.35}
+  m_LocalPosition: {x: 202.95, y: 1.05, z: -182.31}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -100322,9 +100301,14 @@ MonoBehaviour:
     m_Bits: 4096
   _startPosition: {x: -2.5, y: 0, z: 2.5}
   _dirToPlayer: {x: 0, y: 0, z: 0}
-  _maxSeeDistance: 9.5
+  _maxSeeDistance: 10
   _angle: 90
-  _colliderEssence: []
+  _colliderEssence:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   MaxQuantityIndex: 5
   InventoryNpc: []
   StrItems: {fileID: 0}
