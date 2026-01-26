@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2165089787125716062}
   - component: {fileID: 6096947194411214199}
   - component: {fileID: 6410312841055070324}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: npcTested4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -124,14 +124,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0d5d8ef3624e4f4cab674181a85b49b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  VillageLayerMask:
+  DefDotNpc: []
+  EatDot: {fileID: 0}
+  SentimentDot: {fileID: 0}
+  BedDot: {fileID: 0}
+  _layerMaskEnemy:
     serializedVersion: 2
-    m_Bits: 4096
-  _targetNpc: []
+    m_Bits: 65536
+  _dirToPlayer: {x: 0, y: 0, z: 0}
+  _maxSeeDistance: 10
+  _angle: 90
+  _colliderEssence:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   MaxQuantityIndex: 5
   InventoryNpc: []
-  strItems: {fileID: 0}
-  MyBase: {fileID: 0}
+  StrItems: {fileID: 0}
+  Base: {fileID: 0}
+  PointsValuablesNpc: []
 --- !u!195 &6410312841055070324
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -11,16 +11,15 @@ public class CollectVillager : Villager
 
     [Header("Настройка луча")]
     [SerializeField] private LayerMask _layerMaskEnemy; //Определение врага через слои
-    [SerializeField] private Vector3 _startPosition;
     [SerializeField] private Vector3 _dirToPlayer;
     [SerializeField] private float _maxSeeDistance; //max Дистанция на которой НПС видит
-
     [SerializeField] private float _angle; //Угол обзора нпс
     private float _angleVector; //Угол высчитывания реал лайф
     private float _actualSeeDistance;
+    public Collider[] _colliderEssence;
     
-    public Collider[] _colliderEssence; //В
-
+    public Transform TmpTransformNpc;
+    public bool Switch = true;
     [Header("Инвентарь NPC")]
     [SerializeField] private int MaxQuantityIndex = 5; //Сколько items должен быть инвентарь
     public List<Subject> InventoryNpc;
@@ -63,7 +62,12 @@ public class CollectVillager : Villager
     public override void Update()
     {
         _stateMachineCollVill.Execute();
-        VisibilityTrig();
+        if (Switch)
+        {
+            VisibilityTrig();
+            Switch = false;
+        }
+
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -74,10 +78,6 @@ public class CollectVillager : Villager
             Destroy(other.gameObject);
             //print("Item Сработало");
         }
-        else
-        {
-            //print("Item не сработало");
-        }
         if (InventoryNpc.Count == MaxQuantityIndex)
         {
             _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
@@ -87,34 +87,35 @@ public class CollectVillager : Villager
     }
     void VisibilityTrig()
     {
-        //_colliderEssence = Physics.OverlapSphere(transform.position, _maxSeeDistance, _layerMaskEnemy);
         int count = Physics.OverlapSphereNonAlloc(transform.position, _maxSeeDistance, _colliderEssence,_layerMaskEnemy);
-        Array.Sort(_colliderEssence,(a,b)=> Vector3.Distance(transform.position,a.transform.position).CompareTo(Vector3.Distance(transform.position,b.transform.position)));
+        //Array.Sort(_colliderEssence,(a,b)=> Vector3.Distance(transform.position,a.transform.position).CompareTo(Vector3.Distance(transform.position,b.transform.position))); //если понадобится то это сортировка 
+        //для обноружения первого НПС, но нужно доробатывать...
         for (int i = 0; i < count; i++)
-        {        
-            //print(_colliderEssence[i].transform);
-            //_actualSeeDistance = Vector3.Distance(transform.position,_colliderEssence[i].transform.position); //возможно нужна будет в будущем?
-            //print(_actualSeeDistance);
-            if (VisibilityNpc(_colliderEssence[i].transform))
+        {
+            if (_colliderEssence[i].transform != null && VisibilityNpc(_colliderEssence[i].transform))
             {
-                
                 print(_colliderEssence[i].name);
+                TmpTransformNpc = _colliderEssence[i].transform;
+                
+                print(Vector3.Distance(transform.position,TmpTransformNpc.position));
+                _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
+                break;
             }
         }
-        
-    }	
+    }
     bool VisibilityNpc(Transform PosNpc)
     {
+        Vector3 _forwardPos = transform.forward; // если Объявить _forwardPos БЕЗ Vector3 то получится статический вектор,а так у нас динамический который работает в реал лайф
         _dirToPlayer = (PosNpc.position - transform.position).normalized;
-        _angleVector = Vector3.SignedAngle(_startPosition, _dirToPlayer, Vector3.up);
-        Debug.DrawRay(transform.position,_startPosition, Color.red);
-        Debug.DrawRay(transform.position, _dirToPlayer,Color.forestGreen);
-        //print(_angleVector);
-        if (_angleVector < 0 || _angleVector > _angle) //отбрасываем лишние границы обзора
+        _angleVector = Vector3.SignedAngle(_forwardPos, _dirToPlayer, Vector3.up); 
+        if (-45f < _angleVector && _angleVector < 45f)
+        {
+            print("айс");
+        }
+        else
             return false;
         if (Physics.Raycast(this.transform.position, _dirToPlayer, _maxSeeDistance, _layerMaskEnemy))
             return true;
-        
         return false;
     }
 }
