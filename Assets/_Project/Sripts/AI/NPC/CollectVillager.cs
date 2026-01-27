@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -20,6 +21,9 @@ public class CollectVillager : Villager
     
     public Transform TmpTransformNpc;
     public bool Switch = true;
+    private bool _targetVis;
+    public float _timeVis = 3;
+    private int waitMoment = 0;
     [Header("Инвентарь NPC")]
     [SerializeField] private int MaxQuantityIndex = 5; //Сколько items должен быть инвентарь
     public List<Subject> InventoryNpc;
@@ -56,17 +60,18 @@ public class CollectVillager : Villager
     {
         base.Start();
         InventoryNpc = new List<Subject>();
-
+        OnCoroutineVisible();
     }
 
     public override void Update()
     {
         _stateMachineCollVill.Execute();
-        if (Switch)
-        {
-            VisibilityTrig();
-            Switch = false;
-        }
+        
+        // if (Switch && VisibilityTrig())
+        // {
+        //
+        //     Switch = false;
+        // }
 
     }
     private void OnTriggerEnter(Collider other)
@@ -81,12 +86,15 @@ public class CollectVillager : Villager
         if (InventoryNpc.Count == MaxQuantityIndex)
         {
             _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
-
             Debug.Log("инвентарь переполнен");
         }
     }
-    void VisibilityTrig()
+    bool VisibilityTrig()
     {
+        for (int i = 0; i < _colliderEssence.Length; i++)
+        {
+            _colliderEssence[i] = null;
+        }
         int count = Physics.OverlapSphereNonAlloc(transform.position, _maxSeeDistance, _colliderEssence,_layerMaskEnemy);
         //Array.Sort(_colliderEssence,(a,b)=> Vector3.Distance(transform.position,a.transform.position).CompareTo(Vector3.Distance(transform.position,b.transform.position))); //если понадобится то это сортировка 
         //для обноружения первого НПС, но нужно доробатывать...
@@ -94,20 +102,20 @@ public class CollectVillager : Villager
         {
             if (_colliderEssence[i].transform != null && VisibilityNpc(_colliderEssence[i].transform))
             {
-                print(_colliderEssence[i].name);
                 TmpTransformNpc = _colliderEssence[i].transform;
+                //print(Vector3.Distance(transform.position,TmpTransformNpc.position));
                 
-                print(Vector3.Distance(transform.position,TmpTransformNpc.position));
-                _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
-                break;
+                //_stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
+                return true;
             }
         }
+        return false;
     }
     bool VisibilityNpc(Transform PosNpc)
     {
         Vector3 _forwardPos = transform.forward; // если Объявить _forwardPos БЕЗ Vector3 то получится статический вектор,а так у нас динамический который работает в реал лайф
         _dirToPlayer = (PosNpc.position - transform.position).normalized;
-        _angleVector = Vector3.SignedAngle(_forwardPos, _dirToPlayer, Vector3.up); 
+        _angleVector = Vector3.SignedAngle(_forwardPos, _dirToPlayer, Vector3.up);
         if (-45f < _angleVector && _angleVector < 45f)
         {
             print("айс");
@@ -118,4 +126,36 @@ public class CollectVillager : Villager
             return true;
         return false;
     }
+
+    public void OnCoroutineVisible()
+    {
+        StartCoroutine(_timerVisibleEnemy(_stateMachineCollVill.AttackVillagerState));
+    }
+    public void OffCoroutineVisible()
+    {
+        this.StopAllCoroutines();
+        waitMoment = 0;
+    }
+    private IEnumerator _timerVisibleEnemy(IVillagerState _state)
+    {
+        while(true)
+        {
+            print("сек");
+            yield return new WaitForSeconds(1f);
+            _targetVis = VisibilityNpc(TmpTransformNpc);
+
+            if (_targetVis)
+            {
+                waitMoment++;
+                if (waitMoment >= _timeVis)
+                {
+                    _stateMachineCollVill.TransitionTo(_state);
+                }
+            }
+            else
+            {
+                waitMoment = 0;
+            }
+        }
+    } 
 }

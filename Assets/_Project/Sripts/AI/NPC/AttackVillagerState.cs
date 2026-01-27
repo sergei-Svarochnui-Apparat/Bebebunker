@@ -10,6 +10,7 @@ public class AttackVillagerState : IVillagerState
     }
     public void Enter()
     {
+        _collectVillagerStateMachine.currentCollectVillager.OffCoroutineVisible();
         
     }
 
