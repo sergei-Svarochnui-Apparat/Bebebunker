@@ -4,33 +4,37 @@ using UnityEngine;
 public class VisibilityVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _collectVillagerStateMachine;
-
+    
     public VisibilityVillagerState(CollectVillagerStateMachine  collectVillagerStateMachine)
     {
         _collectVillagerStateMachine = collectVillagerStateMachine;
     }
     public void Enter()
     {
-        if (_collectVillagerStateMachine.currentCollectVillager.TmpTransformNpc != null)
-        {
-            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_collectVillagerStateMachine.currentCollectVillager.TmpTransformNpc.position);
-        }
+        _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.OnCoroutineVisibleEnemy(_collectVillagerStateMachine);
         Debug.Log("Enter");
     }
 
     public void Execute()
     {
-        if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending && 
-            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
+        if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending &&
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <=
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
         {
-            //_collectVillagerStateMachine.currentCollectVillager.Switch = true;
-            Debug.Log("Ушёл");
-            _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
+            if (_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc != null && _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.VisionCol)
+            {
+                _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc.position);
+                _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.VisionCol = false;
+            }
+            else
+            {
+                Debug.Log("Чувака не видно");
+            }
         }
     }
 
     public void Exit()
     {
-        
+        _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.OffCoroutineVisibleEnemy();
     }
 }

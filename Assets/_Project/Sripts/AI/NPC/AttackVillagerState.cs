@@ -10,17 +10,32 @@ public class AttackVillagerState : IVillagerState
     }
     public void Enter()
     {
-        _collectVillagerStateMachine.currentCollectVillager.OffCoroutineVisible();
-        
+        Debug.Log("Вошли в атаку");
+        if (_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc != null)
+        {
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc.position);
+        }
     }
 
     public void Execute()
     {
-        
+        if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending && 
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance )
+        {
+            //_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc
+            if (_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc != null)
+            {
+                Debug.Log("Уничтожаем врага монолита!");
+                _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.DestroyEnemy();
+
+            }
+            else
+                _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
+        }
     }
 
     public void Exit()
     {
-        
+        _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.Switch = true;
     }
 }

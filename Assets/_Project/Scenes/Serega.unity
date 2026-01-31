@@ -566,26 +566,7 @@ MonoBehaviour:
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
   BedDot: {fileID: 0}
-  _layerMaskEnemy:
-    serializedVersion: 2
-    m_Bits: 0
-  _dirToPlayer: {x: 0, y: 0, z: 0}
-  _maxSeeDistance: 0
-  _angle: 0
-  _colliderEssence:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  TmpTransformNpc: {fileID: 0}
   Switch: 1
-  _timeVis: 0
   MaxQuantityIndex: 4
   InventoryNpc: []
   StrItems: {fileID: 0}
@@ -15314,7 +15295,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 558005085}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a110eadd78ffe64aa17878eea7f656f, type: 3}
   m_Name: 
@@ -16785,7 +16766,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 641622264}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a110eadd78ffe64aa17878eea7f656f, type: 3}
   m_Name: 
@@ -16879,7 +16860,7 @@ Transform:
   m_GameObject: {fileID: 641622264}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 204.44, y: 1.05, z: -175.89}
+  m_LocalPosition: {x: 207.59, y: 1.05, z: -179.28}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16935,7 +16916,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 641736105}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a110eadd78ffe64aa17878eea7f656f, type: 3}
   m_Name: 
@@ -25603,7 +25584,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 955160763}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a110eadd78ffe64aa17878eea7f656f, type: 3}
   m_Name: 
@@ -64007,7 +63988,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2199925237974287737}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a110eadd78ffe64aa17878eea7f656f, type: 3}
   m_Name: 
@@ -80089,6 +80070,7 @@ GameObject:
   - component: {fileID: 1378093771903378788}
   - component: {fileID: 7227077214731612201}
   - component: {fileID: 8257471893908253647}
+  - component: {fileID: 8257471893908253648}
   - component: {fileID: 68738783692252877}
   m_Layer: 0
   m_Name: npcTested3 (1)
@@ -100512,6 +100494,24 @@ MonoBehaviour:
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
   BedDot: {fileID: 0}
+  Switch: 1
+  MaxQuantityIndex: 5
+  InventoryNpc: []
+  StrItems: {fileID: 0}
+  Base: {fileID: 0}
+  PointsValuablesNpc: []
+--- !u!114 &8257471893908253648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955328137679577209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24b1253ff0cbc4d4a9df67484f9e00b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   _layerMaskEnemy:
     serializedVersion: 2
     m_Bits: 4096
@@ -100524,14 +100524,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  TmpTransformNpc: {fileID: 641622270}
-  Switch: 1
-  _timeVis: 0
-  MaxQuantityIndex: 5
-  InventoryNpc: []
-  StrItems: {fileID: 0}
-  Base: {fileID: 0}
-  PointsValuablesNpc: []
 --- !u!23 &8260499102839731622
 MeshRenderer:
   m_ObjectHideFlags: 0
