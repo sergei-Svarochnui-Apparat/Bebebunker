@@ -52,7 +52,7 @@ public class VisionColVillager : MonoBehaviour
                 Switch = true;
                 //_stateMachine.TransitionTo(_stateMachine.LootState);
             }
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSeconds(1f);
         }
     }
     public void DestroyEnemy()
