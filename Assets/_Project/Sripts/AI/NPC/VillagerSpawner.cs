@@ -54,8 +54,9 @@ public class VillagerSpawner : MonoBehaviour
                 if (villager is CollectVillager collectVillager)
                 { 
                     collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
-                    collectVillager.Base = Base;
-                    collectVillager.StrItems = strItems;
+                    
+                    collectVillager.InventoryCollVil.Base = Base;
+                    collectVillager.InventoryCollVil.StrItems = strItems;
                 }
             }
         }   

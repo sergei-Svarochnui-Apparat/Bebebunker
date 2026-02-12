@@ -9,21 +9,13 @@ using Random = System.Random;
 public class CollectVillager : Villager                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
 {
     public CollectVillagerStateMachine StateMachineCollVill => _stateMachineCollVill;
-    public VisionColVillager VisionCollectVillager => _visionColVillager;
+    private CollectVillagerStateMachine _stateMachineCollVill; //state machine
     
-    private VisionColVillager _visionColVillager;//типа менеджера
-    
-    [Header("Инвентарь NPC")]
-    [SerializeField] private int MaxQuantityIndex = 5; //Сколько items должен быть инвентарь
-    public List<Subject> InventoryNpc;
 
-    public StorageItems StrItems;
-    
-    public Transform Base;
+    public InventoryCollectVillager InventoryCollVil;
+    public AISensor _aiSensor;
+        
     public Transform[] PointsValuablesNpc;
-    
-    private ItemForGroundInteractable _Item;
-    private CollectVillagerStateMachine _stateMachineCollVill;
     
     public CollectVillager()
     {
@@ -44,38 +36,31 @@ public class CollectVillager : Villager
     {
         _stateMachineCollVill.Init(this,_stateMachineCollVill.LootState);
     }
-    
+
+    private void SeeEnemies() //Метод для перехода в visibility
+    {
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
+        _aiSensor.isScanning = false;
+    }
+    public void Awake()
+    {
+        _aiSensor = GetComponent<AISensor>();
+        InventoryCollVil = GetComponent<InventoryCollectVillager>();
+    }
+
     public override void Start()
     {
-        _visionColVillager = gameObject.GetComponent<VisionColVillager>();
+        _aiSensor.EnemyVision += SeeEnemies;
         base.Start();
-        InventoryNpc = new List<Subject>();
     }
 
     public override void Update()
     {
         _stateMachineCollVill.Execute();
-        
-        if (_visionColVillager.Switch && _visionColVillager.VisibilityTrig()) //додумать..
-        {
-            _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
-            _visionColVillager.Switch = false;
-        }
-
     }
-    private void OnTriggerEnter(Collider other)
+
+    public void OnDestroy()
     {
-        if (other.TryGetComponent(out ItemForGroundInteractable Item) && InventoryNpc.Count < MaxQuantityIndex)
-        {
-            _Item = Item;
-            InventoryNpc.Add(_Item._subject);
-            Destroy(other.gameObject);
-            //print("Item Сработало");
-        }
-        if (InventoryNpc.Count == MaxQuantityIndex)
-        {
-            _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
-            Debug.Log("инвентарь переполнен");
-        }
+        _aiSensor.EnemyVision -= SeeEnemies;
     }
 }

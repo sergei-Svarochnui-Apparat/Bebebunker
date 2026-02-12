@@ -10,6 +10,7 @@ public class CollectVillagerStateMachine
     public IVillagerState AttackVillagerState => _attackVillagerState;
     
     public CollectVillager currentCollectVillager {get; private set;}
+    public GameObject currentEnemy  {get; set;}
     
     private IVillagerState _lootVillagerState;
     private IVillagerState _foldItemState;
@@ -49,4 +50,5 @@ public class CollectVillagerStateMachine
             currentState.Execute();
         }
     }
+    
 }

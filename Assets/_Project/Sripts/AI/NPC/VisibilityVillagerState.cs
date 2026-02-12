@@ -4,6 +4,7 @@ using UnityEngine;
 public class VisibilityVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _collectVillagerStateMachine;
+
     
     public VisibilityVillagerState(CollectVillagerStateMachine  collectVillagerStateMachine)
     {
@@ -11,30 +12,31 @@ public class VisibilityVillagerState : IVillagerState
     }
     public void Enter()
     {
-        _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.OnCoroutineVisibleEnemy(_collectVillagerStateMachine);
         Debug.Log("Enter");
+        _collectVillagerStateMachine.currentCollectVillager._aiSensor.OnCoroutineVisibleEnemy();
+        //Прошёл половину пути
     }
 
     public void Execute()
     {
-        if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending &&
-            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <=
-            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
+        
+        if (_collectVillagerStateMachine.currentCollectVillager._aiSensor.waitMoment == 0 && _collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject == null)
         {
-            if (_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc != null && _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.VisionCol)
-            {
-                _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.TMPTransformNpc.position);
-                _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.VisionCol = false;
-            }
-            else
-            {
-                Debug.Log("Чувака не видно");
-            }
+            _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
+            _collectVillagerStateMachine.currentCollectVillager._aiSensor.isScanning = true;
         }
+        if (_collectVillagerStateMachine.currentCollectVillager._aiSensor.waitMoment >=
+            _collectVillagerStateMachine.currentCollectVillager._aiSensor._timeVis)
+        {
+            _collectVillagerStateMachine.currentCollectVillager._aiSensor.waitMoment = 0f;
+            _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.AttackVillagerState);
+        }
+        
     }
 
     public void Exit()
     {
-        _collectVillagerStateMachine.currentCollectVillager.VisionCollectVillager.OffCoroutineVisibleEnemy();
+        _collectVillagerStateMachine.currentCollectVillager._aiSensor.OffCoroutineVisibleEnemy();
     }
+    
 }

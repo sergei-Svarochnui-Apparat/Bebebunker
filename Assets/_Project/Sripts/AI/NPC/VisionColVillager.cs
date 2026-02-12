@@ -5,22 +5,31 @@ using UnityEngine;
 public class VisionColVillager : MonoBehaviour
 {
     public Transform TMPTransformNpc => _tmpTransformNpc;
+
+    [Header("Настройка наблюдение НПС")] 
+    public int QuantityColliderEssence;
+    public Collider[] _colliderEssence;
+    [SerializeField] private float _angle;
     
-    [Header("Наблюдение НПС")]
     private int waitMoment = 0;
     private float _timeVis = 3;// "3" секунды
     private bool _targetVis;
     [SerializeField] private LayerMask _layerMaskEnemy; //Определение врага через слои
     [SerializeField] private Vector3 _dirToPlayer;
     [SerializeField] private float _maxSeeDistance; //max Дистанция на которой НПС видит
-    [SerializeField] private float _angle; //Угол обзора нпс
+     //Угол обзора нпс
     private float _angleVector; //Угол высчитывания реал лайф
-    private float _actualSeeDistance;
-    public Collider[] _colliderEssence;
+    
     [SerializeField] private Transform _tmpTransformNpc;
     public bool Switch = true;
     public bool VisionCol = true;
-    
+
+    public void Awake()
+    {
+        _colliderEssence = new Collider[QuantityColliderEssence];
+        
+    }
+
     public void OnCoroutineVisibleEnemy(CollectVillagerStateMachine stateMachine)
     {
         StartCoroutine(_timerVisibleEnemy(stateMachine));
@@ -43,14 +52,12 @@ public class VisionColVillager : MonoBehaviour
                 if (waitMoment >= _timeVis)
                 {
                     waitMoment = 0;
-                    _stateMachine.TransitionTo(_stateMachine.AttackVillagerState);
+                    //_stateMachine.TransitionTo(_stateMachine.AttackVillagerState);
                 }
             }
             else
             {
                 waitMoment = 0;
-                Switch = true;
-                //_stateMachine.TransitionTo(_stateMachine.LootState);
             }
             yield return new WaitForSeconds(1f);
         }
@@ -89,14 +96,8 @@ public class VisionColVillager : MonoBehaviour
         Vector3 _forwardPos = transform.forward; // если Объявить _forwardPos БЕЗ Vector3 то получится статический вектор,а так у нас динамический который работает в реал лайф
         _dirToPlayer = (PosNpc.position - transform.position).normalized;
         _angleVector = Vector3.SignedAngle(_forwardPos, _dirToPlayer, Vector3.up);
-        if (-45f < _angleVector && _angleVector < 45f)
-        {
-            print("айс");
-        }
-        else
-            return false;
-        if (Physics.Raycast(this.transform.position, _dirToPlayer, _maxSeeDistance, _layerMaskEnemy))
-            return true;
+        if (Mathf.Abs(_angleVector) > _angle) return false;
+        if (Physics.Raycast(this.transform.position, _dirToPlayer, _maxSeeDistance, _layerMaskEnemy)) return true;
         return false;
     }
 }

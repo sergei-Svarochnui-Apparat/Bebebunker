@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 5847878511478412124}
   - component: {fileID: 7417673796464120565}
   - component: {fileID: 2165089787125716062}
+  - component: {fileID: 2187889201746341162}
+  - component: {fileID: -5256892176674684959}
   - component: {fileID: 6096947194411214199}
   - component: {fileID: 6410312841055070324}
   m_Layer: 17
@@ -112,6 +114,47 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2187889201746341162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8767454532158179421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6693f6819cbac5f418f3bc46f3402f49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  MaxQuantityIndex: 5
+  InventoryNpc: []
+  StrItems: {fileID: 0}
+  Base: {fileID: 0}
+--- !u!114 &-5256892176674684959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8767454532158179421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f1ed87d905b024459e371a5dae5ba96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  distance: 10
+  angle: 30
+  height: 1
+  meshColor: {r: 1, g: 0, b: 0, a: 1}
+  scanFrequency: 30
+  layers:
+    serializedVersion: 2
+    m_Bits: 65536
+  occlusionLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  Objects: []
+  isScanning: 1
 --- !u!114 &6096947194411214199
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -128,22 +171,7 @@ MonoBehaviour:
   EatDot: {fileID: 0}
   SentimentDot: {fileID: 0}
   BedDot: {fileID: 0}
-  _layerMaskEnemy:
-    serializedVersion: 2
-    m_Bits: 65536
-  _dirToPlayer: {x: 0, y: 0, z: 0}
-  _maxSeeDistance: 10
-  _angle: 90
-  _colliderEssence:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  MaxQuantityIndex: 5
-  InventoryNpc: []
-  StrItems: {fileID: 0}
-  Base: {fileID: 0}
+  InventoryCollVil: {fileID: 0}
   PointsValuablesNpc: []
 --- !u!195 &6410312841055070324
 NavMeshAgent:
