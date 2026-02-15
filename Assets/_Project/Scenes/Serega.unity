@@ -44887,7 +44887,7 @@ GameObject:
   - component: {fileID: 1582724105}
   - component: {fileID: 1582724104}
   - component: {fileID: 1582724103}
-  m_Layer: 16
+  m_Layer: 0
   m_Name: npcTested3 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -45001,7 +45001,7 @@ Transform:
   m_GameObject: {fileID: 1582724102}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 213.143, y: 0.988, z: -173.061}
+  m_LocalPosition: {x: 214.55, y: 0.988, z: -151.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -63408,11 +63408,11 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 5
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 7
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -80389,6 +80389,7 @@ GameObject:
   - component: {fileID: 1865974413276431283}
   - component: {fileID: 1378093771268582304}
   - component: {fileID: 7227077214368136941}
+  - component: {fileID: 8217903889671696699}
   - component: {fileID: 68738784402483209}
   m_Layer: 16
   m_Name: npcTested3 (1)
@@ -93774,7 +93775,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 7
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -100849,12 +100850,26 @@ Transform:
   m_GameObject: {fileID: 3955328137044258493}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 213.143, y: 0.988, z: -173.061}
+  m_LocalPosition: {x: 211.68, y: 0.988, z: -172.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8217903889671696699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955328137044258493}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 946f9e28b2b1d1942a4bc6e91d61590d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  agent: {fileID: 68738784402483209}
+  pos: {fileID: 1582724107}
 --- !u!33 &8221030410958519246
 MeshFilter:
   m_ObjectHideFlags: 10
@@ -102311,9 +102326,10 @@ MonoBehaviour:
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 0
-  Objects: []
+  Objects:
+  - {fileID: 3955328137044258493}
   tempObject: {fileID: 0}
-  _timeVis: 5
+  _timeVis: 3
 --- !u!114 &8767454532118673348
 MonoBehaviour:
   m_ObjectHideFlags: 0

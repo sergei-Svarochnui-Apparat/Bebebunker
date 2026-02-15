@@ -8,17 +8,11 @@
       <change beforePath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF - Fallback.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF - Fallback.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/AttackVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/AttackVillagerState.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillager.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillagerStateMachine.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/CollectVillagerStateMachine.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/FoldItemState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/FoldItemState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/LootVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/LootVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VillagerSpawner.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/NpcCollectVillager/AISensor.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/NpcCollectVillager/AISensor.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VisibilityVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VisibilityVillagerState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VisionColVillager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/VisionColVillager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/npcTested3.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/npcTested3.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/npcTested4.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/npcTested4.prefab" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/Packages/com.unity.probuilder/Settings.json" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/Packages/com.unity.probuilder/Settings.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,6 +26,7 @@
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/5a41d6b7189842eca409fd0b1c3e3dcf17bf78/bf/056add9c/Action.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/ce25f60185214755aecd20f4c928c90e1eae00/07/40faffa6/Transform.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/ce25f60185214755aecd20f4c928c90e1eae00/2c/9560d9ed/Vector3.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/ce25f60185214755aecd20f4c928c90e1eae00/72/c2f42ff7/Mesh.cs" root0="FORCE_HIGHLIGHTING" />
@@ -78,8 +73,9 @@
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.render-pipelines.core@47a0d8baabbd/ShaderLibrary/Common.hlsl" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.render-pipelines.universal@bf6d194af387/Runtime/Passes/AdditionalLightsShadowCasterPass.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
+  <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProblemsViewState">
-    <option name="selectedTabId" value="CurrentFile" />
+    <option name="selectedTabId" value="SWEA" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -261,12 +257,16 @@
       <workItem from="1770787235596" duration="4043000" />
       <workItem from="1770846715843" duration="9121000" />
       <workItem from="1770857046735" duration="4529000" />
+      <workItem from="1770950683110" duration="2003000" />
+      <workItem from="1770979952777" duration="11044000" />
+      <workItem from="1771002531978" duration="31666000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="true" />
   <component name="UnityProjectDiscoverer">
     <option name="hasUnityReference" value="true" />

@@ -67,7 +67,7 @@ public class Villager : MonoBehaviour
         _stateMachine.Execute();
     }
 
-    public void OnDestroy()
+    public virtual void OnDestroy()
     {
         TimeManager.TriggerNightCycle -= TransitionToEnergyLongState;
         TimeManager.TriggerMorningCycle -= TransitionToDefState;
