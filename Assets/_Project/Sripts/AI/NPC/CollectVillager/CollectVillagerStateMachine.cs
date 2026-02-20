@@ -10,8 +10,6 @@ public class CollectVillagerStateMachine
     public IVillagerState AttackVillagerState => _attackVillagerState;
     
     public CollectVillager currentCollectVillager {get; private set;}
-    public Transform currentPosCollectVillager { get; private set;}
-    public Transform currentEnemy {get; private set;}
     
     private IVillagerState _lootVillagerState;
     private IVillagerState _foldItemState;
@@ -41,14 +39,6 @@ public class CollectVillagerStateMachine
         currentState = nextState;
         currentState.Enter();
         Debug.Log(currentState);
-    }
-    
-    public void UpdateParamEnemy(Transform currentNpc,Transform enemy)
-    {
-        currentPosCollectVillager = currentNpc;
-        currentEnemy = enemy;
-        Debug.Log(currentNpc);
-        Debug.Log(enemy);
     }
     
     public void Execute()

@@ -11,7 +11,6 @@ public class AISensor : MonoBehaviour
     public float angle = 30f;
     public float height = 1.0f;
     public Color meshColor = Color.red;
-    public int scanFrequency = 30;
     public LayerMask layers;
     public LayerMask occlusionLayers;
     public List<GameObject> Objects = new List<GameObject>();
@@ -24,11 +23,12 @@ public class AISensor : MonoBehaviour
     
     public bool isScanning {get; set;}
     public Action EnemyVision;
-    public Action<Transform> EnemyPos;
+    
     private Coroutine _coroutineTimerVisibleEnemy;
 
     [Header("Время подтверждения цели")]
     public GameObject tempObject;//{ get; private set;}
+    public GameObject memoryLastObj;
     private bool _targetVis;
     public float _timeVis = 3f;// "3" до скольки длится проверка
     public float waitMoment { get; set; } //вообще можно float сделать и постепенно проверять через ienumerator
@@ -36,39 +36,34 @@ public class AISensor : MonoBehaviour
 
     void Start()
     {
-        scanInterval = 1.0f / scanFrequency; // пока интервал в секунду
+        scanInterval = 0.33f; // пока интервал в секунду
         isScanning = true;
     }
 
     void Update() //раз в 1 сек проверка на сканирование
-    {
-        if (isScanning)
+    {        
+        scanTimer -= Time.deltaTime;
+        if (scanTimer < 0)
         {
-            scanTimer -= Time.deltaTime;
-            if (scanTimer < 0)
-            {
-                scanTimer += scanInterval;
-                Scan();
-            }
+            scanTimer += scanInterval;
+            Scan();
         }
     }
     private void Scan()
     {
         count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
-        //Objects.Clear();
-        // for (int i = 0; i < count; ++i)
-        // {
-            tempObject = colliders[0].gameObject;
-            if (tempObject != null && IsInSight(tempObject))
-            {
-                Objects.Add(tempObject);
-                EnemyVision.Invoke();
-            }
-            else
-            {
-                tempObject = null;
-            }
-        //}
+        if (count > 0)
+        {
+            tempObject = colliders[0].gameObject; // Первый попавшийся
+            memoryLastObj = tempObject;
+        }
+        else
+            tempObject = null;
+        
+        if (tempObject != null && IsInSight(tempObject) && isScanning)
+        {
+            EnemyVision.Invoke();
+        }
     }
     public void OnCoroutineVisibleEnemy()
     {
@@ -124,8 +119,10 @@ public class AISensor : MonoBehaviour
 
         origin.y += height / 2; // это своего рода высота
         dest.y = origin.y;
-        if (Physics.Linecast(origin, dest, occlusionLayers))
+        
+        if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers))
         {
+            print(hitInfo.transform.name);
             return false;
         }
         return true;
@@ -209,7 +206,6 @@ public class AISensor : MonoBehaviour
     private void OnValidate()//Вызывается при изменении з-н в инспекторе
     {
         mesh = CreateWedgeMesh();
-        scanInterval = 1.0f / scanFrequency;
     }
 
     private void OnDrawGizmos() //Рисует мешы

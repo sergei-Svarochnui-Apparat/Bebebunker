@@ -31,9 +31,9 @@ public class CollectVillager : Villager
         _stateMachineCollVill.Init(this,_stateMachineCollVill.LootState);
     }
 
-    private void UpdatePos(Transform transformEnemy) //обновление позиции 
+    public void DestroyEnemy(GameObject obj)
     {
-        _stateMachineCollVill.UpdateParamEnemy(this.transform,transformEnemy);
+        obj.SetActive(false);
     }
     private void SeeEnemies() //Метод для перехода в visibility
     {
@@ -48,7 +48,6 @@ public class CollectVillager : Villager
 
     public override void Start()
     {
-        _aiSensor.EnemyPos += UpdatePos;
         _aiSensor.EnemyVision += SeeEnemies;
         base.Start();
     }
@@ -61,7 +60,6 @@ public class CollectVillager : Villager
 
     public override void OnDestroy()
     {
-        _aiSensor.EnemyPos -= UpdatePos;
         _aiSensor.EnemyVision -= SeeEnemies;
         base.OnDestroy();
     }
