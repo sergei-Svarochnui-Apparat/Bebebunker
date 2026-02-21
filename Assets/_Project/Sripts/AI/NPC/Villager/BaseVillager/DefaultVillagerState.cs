@@ -4,7 +4,7 @@ using UnityEngine;
 public class DefaultVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine; //Через неё получаем все состояния
-    private int _villageIndex = 0;
+    private int _villageIndex;
     public DefaultVillagerState(VillagerStateMachine stateMachine) //Через конструктор при созданни с DefaultVillagerState присваиваем _stateMachine
     {
         _stateMachine = stateMachine; // stateMachine получаем через this => _defaultState = new DefaultVillagerState(this); 
@@ -23,11 +23,10 @@ public class DefaultVillagerState : IVillagerState
 
     public void Execute()
     {
-        
         _stateMachine.currentVillager.Eat = Mathf.Max(0, _stateMachine.currentVillager.Eat - Time.deltaTime / _stateMachine.currentVillager.EatEndTime);
         _stateMachine.currentVillager.Sentiment = Mathf.Max(0, _stateMachine.currentVillager.Sentiment - Time.deltaTime / _stateMachine.currentVillager.SentimentEndTime);
         _stateMachine.currentVillager.Energy = Mathf.Max(0, _stateMachine.currentVillager.Energy - Time.deltaTime / _stateMachine.currentVillager.EnergyEndTime);
-
+        
         //Debug.Log("Еда: " + _stateMachine.currentVillager.Eat);
         //Debug.Log("Настроение: " +_stateMachine.currentVillager.Sentiment);
         //Debug.Log("Энергия: " +_stateMachine.currentVillager.Energy);
@@ -50,7 +49,6 @@ public class DefaultVillagerState : IVillagerState
                  _stateMachine.TransitionTo(_stateMachine.Sentiment);
                  return;
             }
-            //if ()
             if (_stateMachine.currentVillager.DefDotNpc.Length != 0)
             {
                 _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.DefDotNpc[_villageIndex++].position);

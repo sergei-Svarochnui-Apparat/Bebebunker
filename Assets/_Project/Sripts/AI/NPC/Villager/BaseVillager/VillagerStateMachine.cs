@@ -8,7 +8,7 @@ public class VillagerStateMachine
     public IVillagerState EnergyState => _energyState;
     public IVillagerState EnergyLongState => _energyLongState;
     public IVillagerState Sentiment => _sentimentState;
-    public Villager currentVillager {get; private set;}
+    public BaseVillager currentVillager {get; private set;}
     
     private IVillagerState _defaultState;
     private IVillagerState _eatState;
@@ -26,7 +26,7 @@ public class VillagerStateMachine
         _energyLongState = new EnergyLongVillagerState(this);
     }
     
-    public void Init(Villager villager, IVillagerState newState)
+    public void Init(BaseVillager villager, IVillagerState newState)
     {
         currentVillager = villager;
         currentState = newState;
