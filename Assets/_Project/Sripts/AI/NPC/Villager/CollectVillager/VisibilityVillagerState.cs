@@ -7,7 +7,7 @@ public class VisibilityVillagerState : IVillagerState
     //Для интервала
     private float _timerFor = 0f;
     //Для таймера
-    private float timeForAttack = 3f;//Сколько секунд для перехода в атаку наблюдение
+    private float timeForAttack;//Сколько секунд для перехода в атаку наблюдение
     public VisibilityVillagerState(CollectVillagerStateMachine  collectVillagerStateMachine)
     {
         _collectVillagerStateMachine = collectVillagerStateMachine;
@@ -27,8 +27,8 @@ public class VisibilityVillagerState : IVillagerState
     }
     public void Enter()
     {        
-        
-        Debug.Log("Enter");
+        timeForAttack = _collectVillagerStateMachine.currentCollectVillager._aiSensor.TimeForVision;
+        Debug.Log(timeForAttack);
     }
 
     public void Execute()
@@ -48,6 +48,6 @@ public class VisibilityVillagerState : IVillagerState
     public void Exit()
     {
         _timerFor = 0f;
-        timeForAttack = 3f;
+        timeForAttack = 0f;
     }
 }

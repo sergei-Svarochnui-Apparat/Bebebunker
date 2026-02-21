@@ -1,14 +1,16 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System;
 public class InventoryCollectVillager : MonoBehaviour
 {
     [Header("Инвентарь NPC")]
     public int MaxQuantityIndex; //Сколько items должен быть инвентарь
     public List<Subject> InventoryNpc;
-    [HideInInspector] public StorageItems StrItems;
-    [HideInInspector] public Transform Base;
+    public StorageItems StrItems;
+    //[HideInInspector]
+    public Transform Base;
     private ItemForGroundInteractable _Item;
-
+    public Action FullInventory;
     private void Start()
     {
         InventoryNpc = new List<Subject>();
@@ -20,6 +22,10 @@ public class InventoryCollectVillager : MonoBehaviour
             _Item = Item;
             InventoryNpc.Add(_Item._subject);
             Destroy(other.gameObject);
+        }
+        if (InventoryNpc.Count == MaxQuantityIndex)
+        {
+            FullInventory.Invoke();
         }
     }
 }

@@ -10,7 +10,6 @@ public class FoldItemState : IVillagerState
     }
     public void Enter()
     {
-        
         if (_stateMachine.currentCollectVillager.InventoryCollVil.Base !=null)
         {
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.InventoryCollVil.Base.position);

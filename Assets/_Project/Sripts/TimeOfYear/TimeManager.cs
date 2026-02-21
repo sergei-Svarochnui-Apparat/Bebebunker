@@ -22,6 +22,7 @@ public class TimeManager : MonoBehaviour
     {
         if(_timeForWorld.Hour == nightDelta && TrigEvent) //
         {
+
             TriggerNightCycle?.Invoke();//если подписки есть тогда выполняем дальше
             TrigEvent = false; //доработать с флагом
         }

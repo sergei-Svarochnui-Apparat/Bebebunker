@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System;
 using System.Collections;
 
-//[ExecuteInEditMode]
 public class AISensor : MonoBehaviour
 {
     [Header("Общая настройка наблюдения")]
@@ -15,24 +14,19 @@ public class AISensor : MonoBehaviour
     public LayerMask occlusionLayers;
     public List<GameObject> Objects = new List<GameObject>();
 
-    Collider[] colliders = new Collider[50];
+    private Collider[] colliders = new Collider[25];
     private Mesh mesh;
     private int count;
     private float scanInterval;
-    float scanTimer;
+    private float scanTimer;
     
-    public bool isScanning {get; set;}
     public Action EnemyVision;
+    public GameObject tempObject { get; private set;}
+    public GameObject memoryLastObj { get; private set;}
+    public bool isScanning {get; set;}
+    [Header("Время подтверждения цели " + "Ставь > 0 иначе мы сразу" + "\n в атаку будем переключаться")]
+    public int TimeForVision;
     
-    private Coroutine _coroutineTimerVisibleEnemy;
-
-    [Header("Время подтверждения цели")]
-    public GameObject tempObject;//{ get; private set;}
-    public GameObject memoryLastObj;
-    private bool _targetVis;
-    public float _timeVis = 3f;// "3" до скольки длится проверка
-    public float waitMoment { get; set; } //вообще можно float сделать и постепенно проверять через ienumerator
-    private float timeIEnum = 0.25f; //время для настройки инумератора
 
     void Start()
     {
@@ -65,41 +59,6 @@ public class AISensor : MonoBehaviour
             EnemyVision.Invoke();
         }
     }
-    public void OnCoroutineVisibleEnemy()
-    {
-        //_coroutineTimerVisibleEnemy = StartCoroutine(_timerVisibleEnemy());
-    }
-    public void OffCoroutineVisibleEnemy()
-    {
-        //StopCoroutine(_coroutineTimerVisibleEnemy);
-        //StopAllCoroutines();
-    }
-    // private IEnumerator _timerVisibleEnemy()
-    // {
-    //     waitMoment = 0;
-    //     while (true)
-    //     {
-    //         Debug.Log(waitMoment);
-    //         count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers);// Если нет цели - ищем
-    //         if (count >= 0)
-    //             tempObject = colliders[0].gameObject; // Первый попавшийся
-    //         else
-    //             tempObject = null;
-    //         
-    //         // Проверяем видимость текущей цели
-    //         if (tempObject != null && IsInSight(tempObject))
-    //         {
-    //             waitMoment += timeIEnum;
-    //             EnemyPos.Invoke(tempObject.transform); //Обновление позиции
-    //         }
-    //         else
-    //         {
-    //             waitMoment = 0;
-    //             tempObject = null;
-    //         }
-    //         yield return new WaitForSeconds(timeIEnum);
-    //     }
-    // }
     public bool IsInSight(GameObject obj)
     {
         Vector3 origin = transform.position;
@@ -122,7 +81,7 @@ public class AISensor : MonoBehaviour
         
         if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers))
         {
-            print(hitInfo.transform.name);
+            
             return false;
         }
         return true;

@@ -12,18 +12,18 @@ public class EatVillagerState : IVillagerState
     }
     public void Enter()
     {
-        if (_stateMachine.currentVillager.EatDot != null)
-        {
-            _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.EatDot.position);
-        }
-        else
-        {
-            Debug.Log("Поставь точку!! ЕДЫ");
-            _stateMachine.currentVillager.Eat = 1f; //Сделал + к еде потому что если мы оставим еду 0.12f меньше и она продолжит уменьшаться и будет переходить 
-                //в  дефолтное состояние то оно может выполняться более 999 раз нам такое не нужно
-
-            _stateMachine.TransitionTo(_stateMachine.DefaultState);
-        }
+         if (_stateMachine.currentVillager.EatDot != null)
+         {
+             _stateMachine.currentVillager.navMeshAgent.SetDestination(_stateMachine.currentVillager.EatDot.position);
+         }
+         else
+         {
+             Debug.Log("Поставь точку!! ЕДЫ");
+             _stateMachine.currentVillager.Eat = 1f; //Сделал + к еде потому что если мы оставим еду 0.12f меньше и она продолжит уменьшаться и будет переходить 
+                 //в  дефолтное состояние то оно может выполняться более 999 раз нам такое не нужно
+        
+             _stateMachine.TransitionTo(_stateMachine.DefaultState);
+         }
         
     }
     public void Execute()

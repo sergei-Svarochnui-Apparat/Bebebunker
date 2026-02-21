@@ -7,7 +7,7 @@ using Unity.VisualScripting;
 public class MobLoot : MonoBehaviour
 {
     [SerializeField] private ItemForGroundInteractable[] _itemPrefab;
-    [Header("����� 0 ��")]
+    [Header("характеристика")]
     [SerializeField] private int _hpMob;
     [SerializeField] private float _timeJump;
     [SerializeField] private bool _onEnabled = true;

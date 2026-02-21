@@ -7,13 +7,15 @@ using Unity.VisualScripting;
 
 public class VillagerSpawner : MonoBehaviour
 {
-    
     [Header("Настройка спавнера")]
     public List<Villager> ListNpc; //Все наши НПС
     [Header("Количество НПС на каждый экземпляр")]
     public List<int> intNpc;
-
-    private int _quantityCount = 0;
+    //индексы для спавна
+    private int _bedCount;
+    private int _eatCount;
+    private int _sentimentCount;
+        
     [Header("Менеджеры маршрутов")]
     private BarManager barManager;
     private BedManager bedManager;
@@ -27,7 +29,7 @@ public class VillagerSpawner : MonoBehaviour
     [Header("Предметы базы")]
     private StorageItems strItems;
     
-    private void Awake() //?
+    private void Awake()
     {
         Base = gameObject.transform;
         strItems = gameObject.GetComponent<StorageItems>();
@@ -46,17 +48,22 @@ public class VillagerSpawner : MonoBehaviour
                 var villager = Instantiate(ListNpc[i], transform.position, Quaternion.identity);
                 //villager.Base = Base; //База тоже самое у всех нпс она есть
                 //villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
-                villager.DefDotNpc = targetManager.RequestTargetDots();
-                villager.BedDot = bedManager.SpawnBeds(_quantityCount);
-                villager.EatDot = barManager.SpawnBars(_quantityCount);
-                villager.SentimentDot = sentimentManager.SpawnSentiment(_quantityCount++);
-
+                villager.BedDot = bedManager.SpawnBeds(_bedCount++);
+                
+                if (villager is BaseVillager baseVillager)
+                {
+                    baseVillager.DefDotNpc = targetManager.RequestTargetDots();
+                    baseVillager.EatDot = barManager.SpawnBars(_eatCount++);
+                    baseVillager.SentimentDot = sentimentManager.SpawnSentiment(_sentimentCount++);
+                }
                 if (villager is CollectVillager collectVillager)
                 { 
+                    collectVillager._valuablesManager = valuablesManager;
                     collectVillager.PointsValuablesNpc = valuablesManager.RequestValuables();
                     
                     collectVillager.InventoryCollVil.Base = Base;
                     collectVillager.InventoryCollVil.StrItems = strItems;
+                    
                 }
             }
         }   
