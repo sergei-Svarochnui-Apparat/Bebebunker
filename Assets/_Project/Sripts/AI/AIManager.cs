@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class AIManager : MonoBehaviour
 {
+    public AISensor Sensor { get; private set; }
+
     public event Action OnAttack;
     public event Action OnDefault;
     public event Action OnEat;
@@ -39,5 +41,15 @@ public class AIManager : MonoBehaviour
     public void RunToCover()
     {
         OnRunToCover?.Invoke();
+    }
+
+    public void Start()
+    {
+        Sensor = GetComponent<AISensor>();
+    }
+
+    private void Update()
+    {
+        
     }
 }

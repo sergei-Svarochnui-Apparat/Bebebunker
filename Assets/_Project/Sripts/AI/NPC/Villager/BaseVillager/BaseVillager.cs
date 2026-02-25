@@ -57,6 +57,8 @@ public class BaseVillager : Villager
         _stateMachine.Execute();
     }
 
+
+
     public override void OnDestroy()
     {
         base.OnDestroy();
