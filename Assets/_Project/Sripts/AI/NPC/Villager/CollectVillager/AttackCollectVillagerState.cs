@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class AttackVillagerState : IVillagerState
+public class AttackCollectVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _collectVillagerStateMachine;
 
-    public AttackVillagerState(CollectVillagerStateMachine collectVillagerStateMachine)
+    public AttackCollectVillagerState(CollectVillagerStateMachine collectVillagerStateMachine)
     {
         _collectVillagerStateMachine = collectVillagerStateMachine;
     }

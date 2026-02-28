@@ -50,7 +50,7 @@ public class VillagerSpawner : MonoBehaviour
                 //villager.BedDot = bedManager.RequestBedDot(0); //у каждого нпс своя кровать
                 villager.BedDot = bedManager.SpawnBeds(_bedCount++);
                 
-                if (villager is BaseVillager baseVillager)
+                if (villager is DefaultVillager baseVillager)
                 {
                     baseVillager.DefDotNpc = targetManager.RequestTargetDots();
                     baseVillager.EatDot = barManager.SpawnBars(_eatCount++);

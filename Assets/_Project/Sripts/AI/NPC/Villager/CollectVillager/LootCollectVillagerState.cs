@@ -1,11 +1,11 @@
 using UnityEngine;
 using System;
-public class LootVillagerState : IVillagerState
+public class LootCollectVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _stateMachine;
     private int _villageIndex = 0;
 
-    public LootVillagerState(CollectVillagerStateMachine stateMachine)
+    public LootCollectVillagerState(CollectVillagerStateMachine stateMachine)
     {
         _stateMachine = stateMachine;
     }

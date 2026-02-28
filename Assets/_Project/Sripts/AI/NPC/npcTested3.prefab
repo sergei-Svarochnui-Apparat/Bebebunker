@@ -146,14 +146,14 @@ MonoBehaviour:
   angle: 30
   height: 1
   meshColor: {r: 1, g: 0, b: 0, a: 1}
-  scanFrequency: 30
   layers:
     serializedVersion: 2
-    m_Bits: 131072
+    m_Bits: 0
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 0
   Objects: []
+  TimeForVision: 0
 --- !u!114 &8257471894826343960
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166,10 +166,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0270e6f21b8283548b5a0c9de0edb1cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DefDotNpc: []
-  EatDot: {fileID: 0}
-  SentimentDot: {fileID: 0}
   BedDot: {fileID: 0}
+  _aiSensor: {fileID: 0}
   InventoryCollVil: {fileID: 0}
   PointsValuablesNpc: []
 --- !u!195 &68738784670110490

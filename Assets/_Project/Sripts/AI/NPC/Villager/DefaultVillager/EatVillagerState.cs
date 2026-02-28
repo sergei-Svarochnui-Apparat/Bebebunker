@@ -3,7 +3,6 @@ using UnityEngine;
 public class EatVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine;
-    //private int _villageIndex = 0;
     float timeEat = 10f;
 
     public EatVillagerState(VillagerStateMachine stateMachine)
@@ -19,7 +18,7 @@ public class EatVillagerState : IVillagerState
          else
          {
              Debug.Log("Поставь точку!! ЕДЫ");
-             _stateMachine.currentVillager.Eat = 1f; //Сделал + к еде потому что если мы оставим еду 0.12f меньше и она продолжит уменьшаться и будет переходить 
+             //_stateMachine.currentVillager.Eat = 1f; //Сделал + к еде потому что если мы оставим еду 0.12f меньше и она продолжит уменьшаться и будет переходить 
                  //в  дефолтное состояние то оно может выполняться более 999 раз нам такое не нужно
         
              _stateMachine.TransitionTo(_stateMachine.DefaultState);
@@ -31,7 +30,7 @@ public class EatVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending &&
             _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
-            DoEat();
+            //DoEat();
         }
     }
     public void Exit() 
@@ -43,7 +42,7 @@ public class EatVillagerState : IVillagerState
         timeEat -= Time.deltaTime;
         if (timeEat < 0.00000f)
         {
-            _stateMachine.currentVillager.Eat = 1f;
+            //_stateMachine.currentVillager.Eat = 1f;
             //_stateMachine.currentVillager.; // когда поел нужно вернуть точку
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }

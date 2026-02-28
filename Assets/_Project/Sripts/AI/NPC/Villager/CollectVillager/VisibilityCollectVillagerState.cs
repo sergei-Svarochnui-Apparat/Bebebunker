@@ -1,14 +1,14 @@
 using System.Collections;
 using UnityEngine;
 
-public class VisibilityVillagerState : IVillagerState
+public class VisibilityCollectVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _collectVillagerStateMachine;
     //Для интервала
     private float _timerFor = 0f;
     //Для таймера
     private float timeForAttack;//Сколько секунд для перехода в атаку наблюдение
-    public VisibilityVillagerState(CollectVillagerStateMachine  collectVillagerStateMachine)
+    public VisibilityCollectVillagerState(CollectVillagerStateMachine  collectVillagerStateMachine)
     {
         _collectVillagerStateMachine = collectVillagerStateMachine;
     }

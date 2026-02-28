@@ -19,11 +19,11 @@ public class CollectVillagerStateMachine
     
     public CollectVillagerStateMachine()
     {
-        _lootVillagerState = new LootVillagerState(this);
+        _lootVillagerState = new LootCollectVillagerState(this);
         _foldItemState = new FoldItemState(this);
         _energyLongCollVillagerState = new EnergyLongCollVillagerState(this);
-        _visibilityVillagerState = new VisibilityVillagerState(this);
-        _attackVillagerState = new AttackVillagerState(this);
+        _visibilityVillagerState = new VisibilityCollectVillagerState(this);
+        _attackVillagerState = new AttackCollectVillagerState(this);
     }
 
     public void Init(CollectVillager villager, IVillagerState newState)
