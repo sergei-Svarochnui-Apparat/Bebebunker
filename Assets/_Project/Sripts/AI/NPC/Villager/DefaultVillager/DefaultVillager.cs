@@ -33,7 +33,7 @@ public class DefaultVillager : Villager
     // {
     //     _stateMachine.TransitionTo(state);
     // }
-    public override void TransitionToEnergyLongState()//метод для ивента
+    public override void TransitionToEnergyLongState()
     {
         _stateMachine.TransitionTo(_stateMachine.EnergyLongState);
     }
@@ -41,22 +41,23 @@ public class DefaultVillager : Villager
     {
         _stateMachine.TransitionTo(_stateMachine.DefaultState);
     }
-    public override void InitializeStateMachine()//это сделано для переопределения состояния
+    public override void InitializeStateMachine()
     {
         _stateMachine.Init(this, _stateMachine.DefaultState);
     }
-
     void Awake()
     {
         _aiManager = GetComponent<AIManager>();
     }
     public override void Start()
     {
+        _aiManager.OnDefault += TransitionToDefState;
         _aiManager.OnEat += TransitionEat;
         _aiManager.OnEnergy += TransitionEnergy;
         _aiManager.OnSentiment += TransitionSentiment;
-        //_aiManager.OnEnergyLong += TransitionToEnergyLongState; эти подписки работают через таймер
-        //_aiManager.OnDefault += TransitionToDefState;
+        _aiManager.OnEnergyLong += TransitionToEnergyLongState;
+        //_aiManager.OnAttack += 
+        
         base.Start();
     }
     public void Update()
@@ -65,11 +66,13 @@ public class DefaultVillager : Villager
     }
     public override void OnDestroy()
     {
+        _aiManager.OnDefault -= TransitionToDefState;
         _aiManager.OnEat -= TransitionEat;
         _aiManager.OnEnergy -= TransitionEnergy;
         _aiManager.OnSentiment -= TransitionSentiment;
-        //_aiManager.OnEnergyLong -= TransitionToEnergyLongState; эти подписки работают через таймер
-        //_aiManager.OnDefault -= TransitionToDefState;
+        _aiManager.OnEnergyLong -= TransitionToEnergyLongState; //эти подписки работают через таймер
+        //_aiManager.OnAttack -= 
+        
         base.OnDestroy();
     }
 }

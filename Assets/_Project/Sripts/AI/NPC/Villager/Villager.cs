@@ -13,8 +13,8 @@ public abstract class Villager : MonoBehaviour
     
     public virtual void Start()
     {
-        TimeManager.TriggerNightCycle += TransitionToEnergyLongState;
-        TimeManager.TriggerMorningCycle += TransitionToDefState;
+        //TimeManager.TriggerNightCycle += TransitionToEnergyLongState; эти подписки будут пока что через aimanager настраиваться
+        //TimeManager.TriggerMorningCycle += TransitionToDefState;
         if (TryGetComponent(out NavMeshAgent navMesh)) //пытаемся получить NavMesh
             _navMeshAgent = navMesh;
 
@@ -23,7 +23,7 @@ public abstract class Villager : MonoBehaviour
 
     public virtual void OnDestroy()
     {
-        TimeManager.TriggerNightCycle -= TransitionToEnergyLongState;
-        TimeManager.TriggerMorningCycle -= TransitionToDefState;
+        //TimeManager.TriggerNightCycle -= TransitionToEnergyLongState;
+        //TimeManager.TriggerMorningCycle -= TransitionToDefState;
     }
 }

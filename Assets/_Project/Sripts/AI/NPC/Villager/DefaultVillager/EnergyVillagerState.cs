@@ -21,7 +21,6 @@ public class EnergyVillagerState : IVillagerState
         else
         {
             Debug.Log("Поставь точку!! ДОБАВЬ КРОВАТЕЙ");
-            //_stateMachine.currentVillager.Energy = 1f;
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }
@@ -30,12 +29,12 @@ public class EnergyVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending
         && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
-            DoSleep();
+            //DoSleep();
         }
     }
     public void Exit()
     {            
-        _sleepTime = 10f;
+        //_sleepTime = 10f;
     }
     void DoSleep()
     {

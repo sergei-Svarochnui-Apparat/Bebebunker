@@ -18,7 +18,6 @@ public class SentimentVillagerState : IVillagerState
         else
         {
             Debug.Log("Поставь точку!! НАСТРОЕНИЯ");
-            //_stateMachine.currentVillager.Sentiment = 1f;// тоже самое что и с едой на всякий случай чтобы не было повторений 999 раз
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
     }
@@ -27,12 +26,12 @@ public class SentimentVillagerState : IVillagerState
         if (!_stateMachine.currentVillager.navMeshAgent.pathPending
         && _stateMachine.currentVillager.navMeshAgent.remainingDistance <= _stateMachine.currentVillager.navMeshAgent.stoppingDistance)
         {
-            DoSentiment();
+            //DoSentiment();
         }
     }
     public void Exit()
     {
-        _sentimentTime = 10f;
+        //_sentimentTime = 10f;
     }
     void DoSentiment()
     {

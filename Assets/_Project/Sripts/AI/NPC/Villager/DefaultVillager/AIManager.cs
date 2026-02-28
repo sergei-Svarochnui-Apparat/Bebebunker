@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class AIManager : MonoBehaviour
 {
-    public DefaultVillager DVillager;
-    
     public event Action OnAttack;
     public event Action OnDefault;
     public event Action OnEat;
@@ -41,10 +39,5 @@ public class AIManager : MonoBehaviour
     public void RunToCover()
     {
         OnRunToCover?.Invoke();
-    }
-
-    void Awake()
-    {
-        
     }
 }
