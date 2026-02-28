@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class RunBrainState : IBrainState
 {
-    private NpcBrainStateMachine _stateMachine;
+    private NpcCollectBrainStateMachine _stateMachine;
     
-    public RunBrainState(NpcBrainStateMachine stateMachine)
+    public RunBrainState(NpcCollectBrainStateMachine stateMachine)
     {
         _stateMachine = stateMachine;
     }

@@ -26,15 +26,15 @@ public class AISensor : MonoBehaviour
     public bool isScanning {get; set;}
     [Header("Время подтверждения цели " + "Ставь > 0 иначе мы сразу" + "\n в атаку будем переключаться")]
     public int TimeForVision;
-    
+
+    public bool IsVisionObj {get; private set; }
 
     void Start()
     {
         scanInterval = 0.33f; // пока интервал в секунду
-        isScanning = true;
     }
 
-    void Update() //раз в 1 сек проверка на сканирование
+    void FixedUpdate() //раз в 1 сек проверка на сканирование
     {        
         scanTimer -= Time.deltaTime;
         if (scanTimer < 0)
@@ -50,13 +50,23 @@ public class AISensor : MonoBehaviour
         {
             tempObject = colliders[0].gameObject; // Первый попавшийся
             memoryLastObj = tempObject;
+            
         }
         else
-            tempObject = null;
-        
-        if (tempObject != null && IsInSight(tempObject) && isScanning)
         {
-            EnemyVision.Invoke();
+            tempObject = null;
+            IsVisionObj = false;
+            return;
+        }
+        
+        if (tempObject != null && IsInSight(tempObject))
+        {
+            //EnemyVision.Invoke();
+            IsVisionObj = true;
+        }
+        else
+        {
+            IsVisionObj = false;
         }
     }
     public bool IsInSight(GameObject obj)
@@ -84,6 +94,7 @@ public class AISensor : MonoBehaviour
             
             return false;
         }
+        
         return true;
     }
     Mesh CreateWedgeMesh()
