@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class AIManager : MonoBehaviour
 {
+    
     public event Action OnAttack;
     public event Action OnDefault;
     public event Action OnEat;

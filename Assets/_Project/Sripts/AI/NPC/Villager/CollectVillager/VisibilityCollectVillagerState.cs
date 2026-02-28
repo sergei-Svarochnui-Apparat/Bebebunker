@@ -33,7 +33,7 @@ public class VisibilityCollectVillagerState : IVillagerState
 
     public void Execute()
     {
-        _timerFor -= Time.deltaTime; // Time.deltaTime вычисляет даже когда мы в другом состоянии !!! фиксится тем что нужно целое число присваивать
+        _timerFor -= Time.deltaTime;
         if (_timerFor < 0)
         {
             _timerFor += 0.25f;
