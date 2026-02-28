@@ -28,7 +28,6 @@ public class DefaultVillager : Villager
     {
         _stateMachine.TransitionTo(_stateMachine.EnergyState);
     }
-    
     // public void TransitionTo(IVillagerState state) //Надо додумать возможно несколько методов можно сократить до 1-ого
     // {
     //     _stateMachine.TransitionTo(state);
@@ -44,6 +43,15 @@ public class DefaultVillager : Villager
     public override void InitializeStateMachine()
     {
         _stateMachine.Init(this, _stateMachine.DefaultState);
+    }
+
+    public void TransitionToVisibility()
+    {
+        _stateMachine.TransitionTo(_stateMachine.VisibilityState);
+    }
+    public void TransitionToAttack()
+    {
+        _stateMachine.TransitionTo(_stateMachine.AttackState);
     }
     void Awake()
     {
