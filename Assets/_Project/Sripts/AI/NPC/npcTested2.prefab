@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8251478624132191800}
   - component: {fileID: 3798056199269500390}
   - component: {fileID: 7576719372498329642}
+  - component: {fileID: 5387279622939574367}
   - component: {fileID: 6269129749531906489}
   - component: {fileID: 9051206134419678127}
   - component: {fileID: 5394676855317171711}
@@ -114,6 +115,30 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5387279622939574367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5889116631424152293}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f1ed87d905b024459e371a5dae5ba96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  distance: 10
+  angle: 30
+  height: 1
+  meshColor: {r: 1, g: 0, b: 0, a: 1}
+  layers:
+    serializedVersion: 2
+    m_Bits: 65536
+  occlusionLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  Objects: []
+  TimeForVision: 0
 --- !u!114 &6269129749531906489
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126,7 +151,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1a3123bdf9cd5e40b5aa4995252c4f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  RefAIManager: {fileID: 9051206134419678127}
 --- !u!114 &9051206134419678127
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,7 +163,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa3664ac59182da47ae15fd53d3f79ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DVillager: {fileID: 5394676855317171711}
 --- !u!114 &5394676855317171711
 MonoBehaviour:
   m_ObjectHideFlags: 0

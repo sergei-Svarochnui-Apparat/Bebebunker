@@ -42138,13 +42138,13 @@ GameObject:
   - component: {fileID: 1582724105}
   - component: {fileID: 1582724104}
   - component: {fileID: 1582724103}
-  m_Layer: 0
+  m_Layer: 16
   m_Name: npcTested3 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!195 &1582724103
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -48215,7 +48215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8767454532158179421, guid: ca4f2b134a4bb7f4a9fa2e0f3daf5037, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -54234,7 +54234,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa3664ac59182da47ae15fd53d3f79ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DVillager: {fileID: 0}
 --- !u!114 &1981481710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -98010,7 +98009,7 @@ Transform:
   m_GameObject: {fileID: 3955328137044258493}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 213.75, y: 0.988, z: -176.28}
+  m_LocalPosition: {x: 207.71, y: 0.988, z: -89.48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

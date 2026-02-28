@@ -6,6 +6,7 @@ public class AIManager : MonoBehaviour
     public AISensor Sensor { get; private set; }
 
     public event Action OnAttack;
+    public event Action OnVisibility;
     public event Action OnDefault;
     public event Action OnEat;
     public event Action OnEnergy;
@@ -17,6 +18,10 @@ public class AIManager : MonoBehaviour
     public void Attack()
     {
         OnAttack?.Invoke();
+    }
+    public void Visibility()
+    {
+        OnVisibility?.Invoke();
     }
     public void DefaultState()
     {

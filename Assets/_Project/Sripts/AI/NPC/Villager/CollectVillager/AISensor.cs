@@ -89,7 +89,7 @@ public class AISensor : MonoBehaviour
         origin.y += height / 2; // это своего рода высота
         dest.y = origin.y;
         
-        if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers))
+        if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers)) //occlusionLayers(маска слоев) - Какие объекты считать препятствиями?
         {
             
             return false;

@@ -5,7 +5,7 @@ public class DefaultVillager : Villager
 {
     public VillagerStateMachine stateMachine => _stateMachine;
     private VillagerStateMachine _stateMachine;
-    private AIManager _aiManager;
+    public AIManager _aiManager {get; private set;}
     
     [Header("Маршруты NPC")]
     public Transform[] DefDotNpc;
@@ -64,7 +64,8 @@ public class DefaultVillager : Villager
         _aiManager.OnEnergy += TransitionEnergy;
         _aiManager.OnSentiment += TransitionSentiment;
         _aiManager.OnEnergyLong += TransitionToEnergyLongState;
-        //_aiManager.OnAttack += 
+        _aiManager.OnVisibility += TransitionToVisibility;
+        _aiManager.OnAttack += TransitionToAttack;
         
         base.Start();
     }
@@ -79,7 +80,8 @@ public class DefaultVillager : Villager
         _aiManager.OnEnergy -= TransitionEnergy;
         _aiManager.OnSentiment -= TransitionSentiment;
         _aiManager.OnEnergyLong -= TransitionToEnergyLongState; //эти подписки работают через таймер
-        //_aiManager.OnAttack -= 
+        _aiManager.OnVisibility -= TransitionToVisibility;
+        _aiManager.OnAttack -= TransitionToAttack;
         
         base.OnDestroy();
     }

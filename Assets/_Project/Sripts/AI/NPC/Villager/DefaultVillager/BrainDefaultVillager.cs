@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class BrainDefaultVillager : MonoBehaviour
 {
-    public AIManager RefAIManager;
+    public AIManager RefAIManager {get; private set; }
+
     private void Awake()
     {
         RefAIManager = GetComponent<AIManager>();
@@ -32,11 +33,11 @@ public class BrainDefaultVillager : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.Alpha6))
         {
-            RefAIManager.Attack(); //Атака
+            RefAIManager.Visibility(); //Наблюдение
         }
         if (Input.GetKeyDown(KeyCode.Alpha7))
         {
-            RefAIManager.EnergyLong(); //Долгий сон
+            RefAIManager.Attack(); //Атака
         }
     }
 }
