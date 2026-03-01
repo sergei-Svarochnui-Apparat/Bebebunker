@@ -3,7 +3,8 @@ using UnityEngine;
 public class CollectVillager : Villager                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
 {
     public CollectVillagerStateMachine StateMachineCollVill => _stateMachineCollVill;
-    private CollectVillagerStateMachine _stateMachineCollVill; //state machine
+    private CollectVillagerStateMachine _stateMachineCollVill;
+    
     public ValuablesManager _valuablesManager {get; set;}
     
     public AISensor _aiSensor;
@@ -25,7 +26,7 @@ public class CollectVillager : Villager
     }
     public override void InitializeStateMachine()
     {
-        _stateMachineCollVill.Init(this,_stateMachineCollVill.LootState);
+        _stateMachineCollVill.Init(this, _stateMachineCollVill.LootState);
     }
 
     public void DestroyEnemy(GameObject obj)
