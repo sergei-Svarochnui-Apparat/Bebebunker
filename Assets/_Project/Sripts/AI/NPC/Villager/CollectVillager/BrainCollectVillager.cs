@@ -11,21 +11,17 @@ public class BrainCollectVillager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Alpha1)) 
         {
-            _refAIManager.();
+            _refAIManager.VisionAttack(); //атака
         }
         if (Input.GetKeyDown(KeyCode.Alpha2)) 
         {
-            _refAIManager.();
+            _refAIManager.DefaultState(); //дефолт-это луттинг 
         }
         if (Input.GetKeyDown(KeyCode.Alpha3)) 
         {
-            _refAIManager.();
+            _refAIManager.EnergyLong(); //Долгий сон
         }
         if (Input.GetKeyDown(KeyCode.Alpha4)) 
-        {
-            _refAIManager.();
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha5)) 
         {
             _refAIManager.FoldItem(); //Вернуться на базу и сложить вещи
         }

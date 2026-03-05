@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class VisibilityVillagerState : IVillagerState
+public class VisionAttackVillagerState : IVillagerState
 {
     private VillagerStateMachine _stateMachine;
     
-    public VisibilityVillagerState(VillagerStateMachine stateMachine)
+    public VisionAttackVillagerState(VillagerStateMachine stateMachine)
     {
         _stateMachine = stateMachine;
     }
@@ -23,7 +23,7 @@ public class VisibilityVillagerState : IVillagerState
     }
     public void Enter()
     {
-        VisionPos();
+        
     }
     public void Execute()
     {

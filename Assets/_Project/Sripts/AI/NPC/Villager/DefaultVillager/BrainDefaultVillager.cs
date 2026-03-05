@@ -33,11 +33,7 @@ public class BrainDefaultVillager : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.Alpha6))
         {
-            _refAIManager.Visibility(); //Наблюдение
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha7))
-        {
-            _refAIManager.Attack(); //Атака
+            _refAIManager.VisionAttack(); //Атака
         }
     }
 }

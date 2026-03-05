@@ -15,17 +15,13 @@ public class CollectVillager : Villager
     {
         _stateMachineCollVill = new CollectVillagerStateMachine();
     }
-    public void TransitionToVisibility()
+    public void TransitionToVisionVisionAttack()
     {
-        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
-    }
-    public void TransitionToAttack()
-    {
-        
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisionAttackVillagerState);
     }
     public void TransitionToFoldItem()
     {
-        
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
     }
     public override void TransitionToEnergyLongState()
     {
@@ -43,11 +39,6 @@ public class CollectVillager : Villager
     {
         obj.SetActive(false);
     }
-    private void EventSeeEnemies() //Метод для перехода в visibility
-    {
-        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
-        _aiSensor.isScanning = false;
-    }
     public void Awake()
     {
         _aiManager = GetComponent<AIManager>();
@@ -56,8 +47,7 @@ public class CollectVillager : Villager
 
     public override void Start()
     {
-        _aiManager.OnAttack += TransitionToAttack;
-        _aiManager.OnVisibility += TransitionToVisibility;
+        _aiManager.OnVisionAttack += TransitionToVisionVisionAttack;
         _aiManager.OnDefault += TransitionToDefState;
         _aiManager.OnEnergyLong += TransitionToEnergyLongState;
         _aiManager.OnFoldItem += TransitionToFoldItem;
@@ -74,8 +64,7 @@ public class CollectVillager : Villager
 
     public override void OnDestroy()
     {
-        _aiManager.OnAttack -= TransitionToAttack;
-        _aiManager.OnVisibility -= TransitionToVisibility;
+        _aiManager.OnVisionAttack -= TransitionToVisionVisionAttack;
         _aiManager.OnDefault -= TransitionToDefState;
         _aiManager.OnEnergyLong -= TransitionToEnergyLongState;
         _aiManager.OnFoldItem -= TransitionToFoldItem;

@@ -6,24 +6,21 @@ public class CollectVillagerStateMachine
     public IVillagerState LootState => _lootVillagerState;
     public IVillagerState FoldItemState => _foldItemState;
     public IVillagerState EnergyLongCollVillState => _energyLongCollVillagerState;
-    public IVillagerState VisibilityVillagerState => _visibilityVillagerState;
-    public IVillagerState AttackVillagerState => _attackVillagerState;
+    public IVillagerState VisionAttackVillagerState => _visionAttackVillagerState;
     
     public CollectVillager currentCollectVillager {get; private set;}
     
     private IVillagerState _lootVillagerState;
     private IVillagerState _foldItemState;
     private IVillagerState _energyLongCollVillagerState;
-    private IVillagerState _visibilityVillagerState;
-    private IVillagerState _attackVillagerState;
+    private IVillagerState _visionAttackVillagerState;
     
     public CollectVillagerStateMachine()
     {
         _lootVillagerState = new LootCollectVillagerState(this);
         _foldItemState = new FoldItemState(this);
         _energyLongCollVillagerState = new EnergyLongCollVillagerState(this);
-        _visibilityVillagerState = new VisibilityCollectVillagerState(this);
-        _attackVillagerState = new AttackCollectVillagerState(this);
+        _visionAttackVillagerState = new VisionAttackCollectVillagerState(this);
     }
 
     public void Init(CollectVillager villager, IVillagerState newState)
@@ -48,5 +45,4 @@ public class CollectVillagerStateMachine
             currentState.Execute();
         }
     }
-    
 }

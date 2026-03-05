@@ -5,8 +5,7 @@ public class AIManager : MonoBehaviour
 {
     public AISensor Sensor { get; private set; }
 
-    public event Action OnAttack;
-    public event Action OnVisibility;
+    public event Action OnVisionAttack;
     public event Action OnDefault;
     public event Action OnEat;
     public event Action OnEnergy;
@@ -14,16 +13,11 @@ public class AIManager : MonoBehaviour
     public event Action OnEnergyLong;
     public event Action OnRunToCover;
     public event Action OnFoldItem;
-    
 
     // methods
-    public void Attack()
+    public void VisionAttack()
     {
-        OnAttack?.Invoke();
-    }
-    public void Visibility()
-    {
-        OnVisibility?.Invoke();
+        OnVisionAttack?.Invoke();
     }
     public void DefaultState()
     {
@@ -57,7 +51,6 @@ public class AIManager : MonoBehaviour
     {
         Sensor = GetComponent<AISensor>();
     }
-
     private void Update()
     {
         

@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 1378093771538010291}
   - component: {fileID: 7227077214635591166}
   - component: {fileID: -7541353007995826964}
+  - component: {fileID: 9138578172071818889}
+  - component: {fileID: 4477015281401889662}
   - component: {fileID: 6512957856659009117}
   - component: {fileID: 8257471894826343960}
   - component: {fileID: 68738784670110490}
@@ -130,6 +132,30 @@ MonoBehaviour:
   InventoryNpc: []
   StrItems: {fileID: 0}
   Base: {fileID: 0}
+--- !u!114 &9138578172071818889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955328137314080174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d81fa18a20eee04e9bcf5add6cf0258, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &4477015281401889662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955328137314080174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa3664ac59182da47ae15fd53d3f79ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &6512957856659009117
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -167,9 +193,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BedDot: {fileID: 0}
-  _aiSensor: {fileID: 0}
-  InventoryCollVil: {fileID: 0}
+  _inventoryCollVil: {fileID: 0}
+  _aiManager: {fileID: 0}
   PointsValuablesNpc: []
+  _valuablesManager: {fileID: 0}
 --- !u!195 &68738784670110490
 NavMeshAgent:
   m_ObjectHideFlags: 0

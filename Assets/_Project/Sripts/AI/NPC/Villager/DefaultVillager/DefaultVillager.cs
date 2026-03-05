@@ -44,13 +44,9 @@ public class DefaultVillager : Villager
     {
         _stateMachine.Init(this, _stateMachine.DefaultState);
     }
-    public void TransitionToVisibility()
+    public void TransitionToVisionAttack()
     {
-        _stateMachine.TransitionTo(_stateMachine.VisibilityState);
-    }
-    public void TransitionToAttack()
-    {
-        _stateMachine.TransitionTo(_stateMachine.AttackState);
+        _stateMachine.TransitionTo(_stateMachine.VisionAttackState);
     }
     void Awake()
     {
@@ -63,8 +59,7 @@ public class DefaultVillager : Villager
         _aiManager.OnEnergy += TransitionEnergy;
         _aiManager.OnSentiment += TransitionSentiment;
         _aiManager.OnEnergyLong += TransitionToEnergyLongState;
-        _aiManager.OnVisibility += TransitionToVisibility;
-        _aiManager.OnAttack += TransitionToAttack;
+        _aiManager.OnVisionAttack += TransitionToVisionAttack;
         base.Start();
     }
     public void Update()
@@ -78,8 +73,7 @@ public class DefaultVillager : Villager
         _aiManager.OnEnergy -= TransitionEnergy;
         _aiManager.OnSentiment -= TransitionSentiment;
         _aiManager.OnEnergyLong -= TransitionToEnergyLongState; //эти подписки работают через таймер
-        _aiManager.OnVisibility -= TransitionToVisibility;
-        _aiManager.OnAttack -= TransitionToAttack;
+        _aiManager.OnVisionAttack -= TransitionToVisionAttack;
         
         base.OnDestroy();
     }
