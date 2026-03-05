@@ -5,16 +5,27 @@ public class CollectVillager : Villager
     public CollectVillagerStateMachine StateMachineCollVill => _stateMachineCollVill;
     private CollectVillagerStateMachine _stateMachineCollVill;
     
-    public ValuablesManager _valuablesManager {get; set;}
+    public InventoryCollectVillager _inventoryCollVil;
+    public AIManager _aiManager;
     
-    public AISensor _aiSensor;
-    public InventoryCollectVillager InventoryCollVil;
-    
+    //Получаем эти вещи через спавнер
     public Transform[] PointsValuablesNpc;
-    
+    public ValuablesManager _valuablesManager; 
     public CollectVillager()
     {
         _stateMachineCollVill = new CollectVillagerStateMachine();
+    }
+    public void TransitionToVisibility()
+    {
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
+    }
+    public void TransitionToAttack()
+    {
+        
+    }
+    public void TransitionToFoldItem()
+    {
+        
     }
     public override void TransitionToEnergyLongState()
     {
@@ -28,14 +39,9 @@ public class CollectVillager : Villager
     {
         _stateMachineCollVill.Init(this, _stateMachineCollVill.LootState);
     }
-
     public void DestroyEnemy(GameObject obj)
     {
         obj.SetActive(false);
-    }
-    private void EventFullInventory()
-    {
-        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
     }
     private void EventSeeEnemies() //Метод для перехода в visibility
     {
@@ -44,14 +50,20 @@ public class CollectVillager : Villager
     }
     public void Awake()
     {
-        _aiSensor = GetComponent<AISensor>();
-        InventoryCollVil = GetComponent<InventoryCollectVillager>();
+        _aiManager = GetComponent<AIManager>();
+        _inventoryCollVil = GetComponent<InventoryCollectVillager>();
     }
 
     public override void Start()
     {
-        _aiSensor.EnemyVision += EventSeeEnemies;
-        InventoryCollVil.FullInventory += EventFullInventory;
+        _aiManager.OnAttack += TransitionToAttack;
+        _aiManager.OnVisibility += TransitionToVisibility;
+        _aiManager.OnDefault += TransitionToDefState;
+        _aiManager.OnEnergyLong += TransitionToEnergyLongState;
+        _aiManager.OnFoldItem += TransitionToFoldItem;
+            
+        //_aiSensor.EnemyVision += EventSeeEnemies;
+        //InventoryCollVil.FullInventory += EventFullInventory;
         base.Start();
     }
 
@@ -62,8 +74,14 @@ public class CollectVillager : Villager
 
     public override void OnDestroy()
     {
-        _aiSensor.EnemyVision -= EventSeeEnemies;
-        InventoryCollVil.FullInventory -= EventFullInventory;
+        _aiManager.OnAttack -= TransitionToAttack;
+        _aiManager.OnVisibility -= TransitionToVisibility;
+        _aiManager.OnDefault -= TransitionToDefState;
+        _aiManager.OnEnergyLong -= TransitionToEnergyLongState;
+        _aiManager.OnFoldItem -= TransitionToFoldItem;
+        
+        //_aiSensor.EnemyVision -= EventSeeEnemies;
+        //InventoryCollVil.FullInventory -= EventFullInventory;
         base.OnDestroy();
     }
 }

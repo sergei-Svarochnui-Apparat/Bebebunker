@@ -13,6 +13,8 @@ public class AIManager : MonoBehaviour
     public event Action OnSentiment;
     public event Action OnEnergyLong;
     public event Action OnRunToCover;
+    public event Action OnFoldItem;
+    
 
     // methods
     public void Attack()
@@ -47,7 +49,10 @@ public class AIManager : MonoBehaviour
     {
         OnRunToCover?.Invoke();
     }
-
+    public void FoldItem()
+    {
+        OnFoldItem?.Invoke();
+    }
     public void Start()
     {
         Sensor = GetComponent<AISensor>();

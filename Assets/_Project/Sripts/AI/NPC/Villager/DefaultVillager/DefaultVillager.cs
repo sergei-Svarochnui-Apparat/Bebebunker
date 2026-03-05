@@ -7,7 +7,7 @@ public class DefaultVillager : Villager
     private VillagerStateMachine _stateMachine;
     public AIManager _aiManager {get; private set;}
     
-    [Header("Маршруты NPC")]
+    [Header("Маршруты NPC")]//Получаем эти вещи через спавнер
     public Transform[] DefDotNpc;
     public Transform EatDot;
     public Transform SentimentDot;
@@ -44,7 +44,6 @@ public class DefaultVillager : Villager
     {
         _stateMachine.Init(this, _stateMachine.DefaultState);
     }
-
     public void TransitionToVisibility()
     {
         _stateMachine.TransitionTo(_stateMachine.VisibilityState);
@@ -66,7 +65,6 @@ public class DefaultVillager : Villager
         _aiManager.OnEnergyLong += TransitionToEnergyLongState;
         _aiManager.OnVisibility += TransitionToVisibility;
         _aiManager.OnAttack += TransitionToAttack;
-        
         base.Start();
     }
     public void Update()
