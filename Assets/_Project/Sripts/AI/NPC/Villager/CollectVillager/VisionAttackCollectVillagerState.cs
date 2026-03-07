@@ -13,6 +13,12 @@ public class VisionAttackCollectVillagerState : IVillagerState
     }
     void VisionPos()
     {
+        Debug.Log(_collectVillagerStateMachine.currentCollectVillager._aiManager.Sensor.IsVisionObj);
+        
+        // if (_collectVillagerStateMachine.)
+        // {
+        //     
+        // }
         // if (_collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject != null && _collectVillagerStateMachine.currentCollectVillager._aiSensor.IsInSight(_collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject))
         // {
         //     _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject.transform.position);
@@ -48,12 +54,12 @@ public class VisionAttackCollectVillagerState : IVillagerState
         // {
         //     _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.VisionAttackVillagerState);
         // }
-        if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending && 
-            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
-        {
-            //_collectVillagerStateMachine.currentCollectVillager.DestroyEnemy(_collectVillagerStateMachine.currentCollectVillager._aiSensor.memoryLastObj);
-            _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
-        }
+        // if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending && 
+        //     _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
+        // {
+        //     //_collectVillagerStateMachine.currentCollectVillager.DestroyEnemy(_collectVillagerStateMachine.currentCollectVillager._aiSensor.memoryLastObj);
+        //     _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
+        // }
     }
 
     public void Exit()

@@ -13827,7 +13827,7 @@ GameObject:
   - component: {fileID: 536577460}
   - component: {fileID: 536577459}
   - component: {fileID: 536577458}
-  m_Layer: 0
+  m_Layer: 16
   m_Name: Cube (11)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13917,7 +13917,7 @@ Transform:
   m_GameObject: {fileID: 536577457}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 205.49, y: 0.216, z: -127.11}
+  m_LocalPosition: {x: 192.85, y: 0.216, z: -97.69}
   m_LocalScale: {x: 0.79, y: 0.55, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -91050,7 +91050,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   Objects: []
-  TimeForVision: 0
+  tempObject: {fileID: 0}
+  memoryLastObj: {fileID: 0}
 --- !u!114 &6457152704550292533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99604,7 +99605,8 @@ MonoBehaviour:
     m_Bits: 0
   Objects:
   - {fileID: 3955328137044258493}
-  TimeForVision: 3
+  tempObject: {fileID: 0}
+  memoryLastObj: {fileID: 0}
 --- !u!114 &8767454532118673348
 MonoBehaviour:
   m_ObjectHideFlags: 0

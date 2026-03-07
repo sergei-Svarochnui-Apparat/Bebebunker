@@ -21,12 +21,8 @@ public class AISensor : MonoBehaviour
     private float scanTimer;
     
     public Action EnemyVision;
-    public GameObject tempObject { get; private set;}
-    public GameObject memoryLastObj { get; private set;}
-    public bool isScanning {get; set;}
-    [Header("Время подтверждения цели " + "Ставь > 0 иначе мы сразу" + "\n в атаку будем переключаться")]
-    public int TimeForVision;
-
+    public GameObject tempObject; //{ get; private set;}
+    public GameObject memoryLastObj; //{ get; private set;}
     public bool IsVisionObj {get; private set; }
 
     void Start()
@@ -46,11 +42,11 @@ public class AISensor : MonoBehaviour
     private void Scan()
     {
         count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
+        Objects.Clear();
         if (count > 0)
         {
             tempObject = colliders[0].gameObject; // Первый попавшийся
             memoryLastObj = tempObject;
-            
         }
         else
         {
@@ -58,7 +54,6 @@ public class AISensor : MonoBehaviour
             IsVisionObj = false;
             return;
         }
-        
         if (tempObject != null && IsInSight(tempObject))
         {
             //EnemyVision.Invoke();
@@ -197,5 +192,24 @@ public class AISensor : MonoBehaviour
         {
             Gizmos.DrawSphere(obj.transform.position,0.2f);
         }
+    }
+
+    public int Filter(GameObject[] buffer, string layerName)
+    {
+        int layer = LayerMask.NameToLayer(layerName);
+        int count = 0;
+        foreach (var obj in Objects)
+        {
+            if(obj.layer == layer)
+            {
+                buffer[count++] = obj;
+            }
+
+            if (buffer.Length == count)
+            {
+                break;
+            }
+        }
+        return count;
     }
 }
