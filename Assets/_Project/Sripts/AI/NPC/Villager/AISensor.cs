@@ -48,25 +48,30 @@ public class AISensor : MonoBehaviour
             GameObject obj = colliders[i].gameObject;
             if (IsInSight(obj))
             {
-                IsVisionObj = true;
                 Objects.Add(obj);
+                IsVisionObj = true;
             }
             else
+            {
                 IsVisionObj = false;
+            }
         }
-        Debug.Log(IsVisionObj);
-        if (count > 0 && IsInSight(colliders[0].gameObject)) //пробую я когда заднюю давал
-        {
-            //tempObject = colliders[0].gameObject; // Первый попавшийся
-            //memoryLastObj = tempObject;
-            IsVisionObj = true;
-        }
-        else
-        {
-            //tempObject = null;
-            IsVisionObj = false;
-            //return;
-        }
+        
+        //if (Objects[0].gameObject )
+        Debug.Log($"Видимых объектов: {Objects.Count}, IsVisionObj = {IsVisionObj}");
+        //Debug.Log(IsVisionObj);
+        // if (count > 0 && Objects) //пробую я когда заднюю давал
+        // {
+        //     //tempObject = colliders[0].gameObject; // Первый попавшийся
+        //     //memoryLastObj = tempObject;
+        //     IsVisionObj = true;
+        // }
+        // else
+        // {
+        //     //tempObject = null;
+        //     IsVisionObj = false;
+        //     //return;
+        // }
         
         // if (tempObject != null && IsInSight(tempObject))
         // {

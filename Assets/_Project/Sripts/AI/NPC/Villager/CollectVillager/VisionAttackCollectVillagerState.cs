@@ -13,7 +13,7 @@ public class VisionAttackCollectVillagerState : IVillagerState
     }
     void VisionPos()
     {
-        Debug.Log(_collectVillagerStateMachine.currentCollectVillager._aiManager.Sensor.IsVisionObj);
+        //Debug.Log(_collectVillagerStateMachine.currentCollectVillager._aiManager.Sensor.IsVisionObj);
         
         // if (_collectVillagerStateMachine.)
         // {
