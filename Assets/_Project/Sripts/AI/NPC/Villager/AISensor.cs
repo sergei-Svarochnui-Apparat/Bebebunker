@@ -43,7 +43,7 @@ public class AISensor : MonoBehaviour
     {
         count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
         Objects.Clear();
-        if (count > 0)
+        if (count > 0) //пробую я когда заднюю давал
         {
             tempObject = colliders[0].gameObject; // Первый попавшийся
             memoryLastObj = tempObject;
