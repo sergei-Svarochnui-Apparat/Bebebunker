@@ -21,8 +21,8 @@ public class AISensor : MonoBehaviour
     private float scanTimer;
     
     public Action EnemyVision;
-    public GameObject tempObject; //{ get; private set;}
-    public GameObject memoryLastObj; //{ get; private set;}
+    //public GameObject tempObject; //{ get; private set;}
+    //public GameObject memoryLastObj; //{ get; private set;}
     public bool IsVisionObj {get; private set; }
 
     void Start()
@@ -43,26 +43,40 @@ public class AISensor : MonoBehaviour
     {
         count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
         Objects.Clear();
-        if (count > 0) //пробую я когда заднюю давал
+        for (int i = 0; i < count; ++i)
         {
-            tempObject = colliders[0].gameObject; // Первый попавшийся
-            memoryLastObj = tempObject;
+            GameObject obj = colliders[i].gameObject;
+            if (IsInSight(obj))
+            {
+                IsVisionObj = true;
+                Objects.Add(obj);
+            }
+            else
+                IsVisionObj = false;
         }
-        else
+        Debug.Log(IsVisionObj);
+        if (count > 0 && IsInSight(colliders[0].gameObject)) //пробую я когда заднюю давал
         {
-            tempObject = null;
-            IsVisionObj = false;
-            return;
-        }
-        if (tempObject != null && IsInSight(tempObject))
-        {
-            //EnemyVision.Invoke();
+            //tempObject = colliders[0].gameObject; // Первый попавшийся
+            //memoryLastObj = tempObject;
             IsVisionObj = true;
         }
         else
         {
+            //tempObject = null;
             IsVisionObj = false;
+            //return;
         }
+        
+        // if (tempObject != null && IsInSight(tempObject))
+        // {
+        //     //EnemyVision.Invoke();
+        //     IsVisionObj = true;
+        // }
+        // else
+        // {
+        //     IsVisionObj = false;
+        // }
     }
     public bool IsInSight(GameObject obj)
     {
