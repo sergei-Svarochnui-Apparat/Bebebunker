@@ -14,7 +14,7 @@ public class AIManager : MonoBehaviour
     public event Action OnRunToCover;
 
     // methods
-    public void Attack()
+    public void Attack()     
     {
         OnAttack?.Invoke();
     }

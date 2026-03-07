@@ -74,7 +74,7 @@ public class CollectVillagerBrain : Brain
             AddParameters(1, 1, 0);
             timer = Time.time + 1;
         }
-        print(Fear + " " + Aggression + ", " + Interest);
+//        print(Fear + " " + Aggression + ", " + Interest);
     }
 
     public override void Decay()
