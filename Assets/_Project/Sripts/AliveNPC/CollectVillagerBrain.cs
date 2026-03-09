@@ -4,6 +4,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
+[RequireComponent(typeof(NPC_Stats))]
 public class CollectVillagerBrain : Brain
 {
     protected NpcCollectBrainStateMachine stateMachine;
@@ -11,6 +12,8 @@ public class CollectVillagerBrain : Brain
     // multiples
     [ReadOnly]
     [SerializeField] private float[] multiples = new float[3] { 1f, 1f, 1f };
+    [SerializeField] private float hpFearStrength = 1.5f;
+    
     private float timer;
     
     private const int FEAR = 0;
@@ -18,7 +21,8 @@ public class CollectVillagerBrain : Brain
     private const int INTEREST = 2;
 
     private int dominantIndex;
-    
+    private NPC_Stats npc_stats;
+    private float lastHpFearModifier;
     
 
      public override void Awake()
@@ -43,9 +47,8 @@ public class CollectVillagerBrain : Brain
     private void Start()
     {
         stateMachine.Initialize(stateMachine.DefaultState);
-        
-        //AddParameters(10, 11, 10);
-
+        npc_stats = GetComponent<NPC_Stats>();
+        npc_stats.OnHpChanged += HpChanged;
     }
 
     public void AddParameters(float addFear, float addAggression, float addInterest)
@@ -74,7 +77,8 @@ public class CollectVillagerBrain : Brain
             AddParameters(1, 1, 0);
             timer = Time.time + 1;
         }
-//        print(Fear + " " + Aggression + ", " + Interest);
+        //print(Fear + " " + Aggression + ", " + Interest);
+        
     }
 
     public override void Decay()
@@ -85,5 +89,29 @@ public class CollectVillagerBrain : Brain
         
     }
 
+    private void HpChanged()
+    {
+        float hp01 = Mathf.Clamp01(npc_stats.CurrentHp / npc_stats.MaxHp);
+        float lowHp01 = 1f - hp01;
 
+
+        float newHpFearModifier = Mathf.Pow(lowHp01, 2f) * hpFearStrength;
+
+        float delta = newHpFearModifier - lastHpFearModifier;
+
+        multiples[FEAR] += delta;
+        lastHpFearModifier = newHpFearModifier;
+        print("work");
+    }
+    
+    private void InvValueChanged()
+    {
+        
+    }
+
+    private void OnDestroy()
+    {
+        npc_stats.OnHpChanged -= HpChanged;
+        npc_stats.OnInvValueChanged -= InvValueChanged;
+    }
 }

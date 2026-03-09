@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class DayNightTimer : MonoBehaviour
 {
-    public event Action<int, int> OnTimeChanged;
+    public static event Action<int, int> OnTimeChanged;
     public event Action OnNight;
     
     public int Hours { get; private set; }
@@ -33,8 +33,6 @@ public class DayNightTimer : MonoBehaviour
             {
                 OnNight?.Invoke();
             }
-            
-            
         }
     }
     
