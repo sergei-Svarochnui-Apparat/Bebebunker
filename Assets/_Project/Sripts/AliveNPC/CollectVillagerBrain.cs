@@ -13,6 +13,10 @@ public class CollectVillagerBrain : Brain
     [ReadOnly]
     [SerializeField] private float[] multiples = new float[3] { 1f, 1f, 1f };
     [SerializeField] private float hpFearStrength = 1.5f;
+    [SerializeField] private float inventoryFearStrength = 1.2f;
+    [SerializeField] private float inventoryValueScale = 100f;
+    [SerializeField] private float lootFearPivot = 2000f;
+    [SerializeField] private float lootFearExponent = 0.5f;
     
     private float timer;
     
@@ -20,9 +24,12 @@ public class CollectVillagerBrain : Brain
     private const int AGGRO = 1;
     private const int INTEREST = 2;
 
-    private int dominantIndex;
     private NPC_Stats npc_stats;
+    private int dominantIndex;
     private float lastHpFearModifier;
+    private float lastInventoryFearModifier;
+
+
     
 
      public override void Awake()
@@ -49,6 +56,7 @@ public class CollectVillagerBrain : Brain
         stateMachine.Initialize(stateMachine.DefaultState);
         npc_stats = GetComponent<NPC_Stats>();
         npc_stats.OnHpChanged += HpChanged;
+        npc_stats.OnInvValueChanged += InvValueChanged;
     }
 
     public void AddParameters(float addFear, float addAggression, float addInterest)
@@ -106,7 +114,15 @@ public class CollectVillagerBrain : Brain
     
     private void InvValueChanged()
     {
-        
+        float value = Mathf.Max(0f, npc_stats.CurrentInventoryValue);
+
+        float normalizedLoot = value / lootFearPivot;
+        float newInventoryFearModifier = inventoryFearStrength * Mathf.Pow(normalizedLoot, lootFearExponent);
+
+        float delta = newInventoryFearModifier - lastInventoryFearModifier;
+
+        multiples[FEAR] += delta;
+        lastInventoryFearModifier = newInventoryFearModifier;
     }
 
     private void OnDestroy()
