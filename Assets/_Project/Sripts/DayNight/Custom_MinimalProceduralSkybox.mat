@@ -29,51 +29,90 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AnomalyCoreRadius: 0.038
-    - _AnomalyDistort: 0.01
-    - _AnomalyIntensity: 0.19
-    - _AnomalyLineScale: 14
-    - _AnomalyLineWidth: 0.01
-    - _AnomalyPulse: 0
-    - _AnomalyRadius: 0.05
+    - _AnomalyCoreRadius: 4.05
+    - _AnomalyDistort: 0
+    - _AnomalyDistortSpeed: 3.34
+    - _AnomalyIntensity: 0.78
+    - _AnomalyLineScale: 4.5
+    - _AnomalyLineWidth: 0.072
+    - _AnomalyPulse: 1.99
+    - _AnomalyRadius: 0.654
     - _AtmosphereThickness: 1.4
     - _Banding: 0.18
-    - _CloudScale: 8
+    - _CloudScale: 18.7
     - _CloudSpeed: 0.03
-    - _CloudStrength: 0.22
+    - _CloudStrength: 1
+    - _DomeBreakAmount: 0
+    - _DomeCurveStrength: 0
+    - _DomeDayTopFade: 1
+    - _DomeIridescence: 0.092
+    - _DomeKinkStrength: 0.15
+    - _DomeLineCount: 38.2
+    - _DomeLineDrift: 0.47
+    - _DomeLineIntensity: 0.28
+    - _DomeLineWarp: 0.07
+    - _DomeLineWidth: 0.0001
+    - _DomeNightBoost: 1
+    - _DomeOvalStrength: 0.035
+    - _DomeSegmentCount: 5.7
+    - _DomeTopHole: 0.917
+    - _DomeTopHoleSoftness: 0.15
     - _Exposure: 1.1
     - _HorizonSoftness: 0.35
+    - _MoonBlobAmplitude: 0.505
+    - _MoonDistort: 0.34
     - _MoonIntensity: 1.4
+    - _MoonPulseAmount: 0.026
+    - _MoonPulseSpeed: 0.15
+    - _MoonSharpness: 4
     - _MoonSize: 0.03
-    - _MoonSoftness: 0.01
+    - _MoonSoftness: 0.005
+    - _MoonSpikeCount: 12
+    - _MoonSpinSpeed: 0.22
     - _MoonTexStrength: 1
+    - _MoonWaveFreqA: 10.1
+    - _MoonWaveFreqB: 27.5
+    - _MoonWaveSpeed: 0.05
     - _PainterlyNoiseScale: 10
     - _PainterlyNoiseStrength: 0.06
-    - _StarTwinkle: 0.35
+    - _StarTwinkle: 0
     - _StarsDensity: 260
     - _StarsHorizonFade: 0.35
     - _StarsIntensity: 0.85
     - _StarsSize: 14
     - _StarsThreshold: 0.992
-    - _SunHaloIntensity: 0.07
-    - _SunIntensity: 4.8
-    - _SunSize: 0.02
-    - _SunSoftness: 0.01
+    - _SunBlobAmplitude: 0.091
+    - _SunDistort: 0.489
+    - _SunHaloIntensity: 0
+    - _SunIntensity: 13.6
+    - _SunPulseAmount: 0.018
+    - _SunPulseSpeed: 0.8
+    - _SunSize: 0.0299
+    - _SunSoftness: 0.005
+    - _SunSpikeCount: 12
+    - _SunSpinSpeed: 0.02
+    - _SunWaveFreqA: 24
+    - _SunWaveFreqB: 24
+    - _SunWaveSpeed: 0.08
     m_Colors:
     - _AnomalyAccentColor: {r: 1, g: 1, b: 1, a: 1}
     - _AnomalyGlowColor: {r: 0, g: 0, b: 0, a: 0.50980395}
     - _AnomalyLineColor: {r: 1, g: 1, b: 1, a: 1}
     - _CloudColor: {r: 0.95, g: 0.7, b: 0.54999995, a: 1}
+    - _DomeLineColor: {r: 0.96, g: 0.97999996, b: 1, a: 1}
+    - _DomeTintA: {r: 0.72, g: 0.95, b: 1, a: 1}
+    - _DomeTintB: {r: 0.86, g: 0.7, b: 1, a: 1}
+    - _DomeTintC: {r: 0.74, g: 1, b: 0.86, a: 1}
     - _GroundColor: {r: 0.11999995, g: 0.10999996, b: 0.13999996, a: 1}
     - _HorizonColor: {r: 0.92, g: 0.78, b: 0.56, a: 1}
     - _MoonColor: {r: 0.75, g: 0.82, b: 1, a: 1}
-    - _MoonDir: {r: -0.14957869, g: -0.90829265, b: 0.39068002, a: 0}
+    - _MoonDir: {r: -0.057675097, g: 0.72111636, b: 0.6904092, a: 0}
     - _NightHorizonColor: {r: 0.13999996, g: 0.09999997, b: 0.21999997, a: 1}
     - _NightZenithColor: {r: 0.03, g: 0.04, b: 0.09999997, a: 1}
     - _SunColor: {r: 1, g: 0.92, b: 0.75, a: 1}
-    - _SunDir: {r: 0.14957869, g: 0.90829265, b: -0.39068002, a: 0}
+    - _SunDir: {r: 0.057675097, g: -0.72111636, b: -0.6904092, a: 0}
     - _SunsetColor: {r: 1, g: 0.47999996, b: 0.19999996, a: 1}
     - _TwilightColor: {r: 0.39999998, g: 0.19999996, b: 0.45, a: 1}
-    - _ZenithColor: {r: 0.17999998, g: 0.32999998, b: 0.68, a: 1}
+    - _ZenithColor: {r: 0.2206746, g: 0.4027212, b: 0.8207547, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -1,6 +1,6 @@
 Shader "Custom/MinimalProceduralSkybox"
 {
-     Properties
+    Properties
     {
         [Header(Arcane Sky Palette)]
         _ZenithColor ("Day Zenith", Color) = (0.18, 0.33, 0.68, 1)
@@ -28,14 +28,27 @@ Shader "Custom/MinimalProceduralSkybox"
         _SunSoftness ("Sun Softness", Range(0.0001, 0.1)) = 0.01
         _SunIntensity ("Sun Intensity", Range(0.0, 20.0)) = 4.8
         _SunHaloIntensity ("Sun Halo Intensity", Range(0.0, 5.0)) = 1.0
+        _SunBlobAmplitude ("Sun Blob Amplitude", Range(0.0, 0.8)) = 0.14
+        _SunWaveSpeed ("Sun Wave Speed", Range(0.0, 4.0)) = 0.9
+        _SunWaveFreqA ("Sun Wave Freq A", Range(2.0, 24.0)) = 8.0
+        _SunWaveFreqB ("Sun Wave Freq B", Range(2.0, 24.0)) = 13.0
+        _SunPulseAmount ("Sun Pulse Amount", Range(0.0, 0.4)) = 0.07
+        _SunPulseSpeed ("Sun Pulse Speed", Range(0.0, 6.0)) = 1.3
 
         [Header(Moon)]
         _MoonTex ("Moon Texture", 2D) = "white" {}
         _MoonColor ("Moon Color", Color) = (0.75, 0.82, 1.0, 1)
         _MoonSize ("Moon Size", Range(0.0005, 0.12)) = 0.03
-        _MoonSoftness ("Moon Softness", Range(0.0001, 0.1)) = 0.01
+        _MoonSoftness ("Moon Softness", Range(0.0001, 0.1)) = 0.008
         _MoonIntensity ("Moon Intensity", Range(0.0, 10.0)) = 1.4
         _MoonTexStrength ("Moon Texture Strength", Range(0.0, 1.0)) = 1.0
+        _MoonBlobAmplitude ("Moon Blob Amplitude", Range(0.0, 0.8)) = 0.16
+        _MoonWaveSpeed ("Moon Wave Speed", Range(0.0, 4.0)) = 0.45
+        _MoonWaveFreqA ("Moon Wave Freq A", Range(2.0, 32.0)) = 11.0
+        _MoonWaveFreqB ("Moon Wave Freq B", Range(2.0, 32.0)) = 18.0
+        _MoonSharpness ("Moon Sharpness", Range(0.5, 4.0)) = 2.2
+        _MoonPulseAmount ("Moon Pulse Amount", Range(0.0, 0.3)) = 0.03
+        _MoonPulseSpeed ("Moon Pulse Speed", Range(0.0, 6.0)) = 0.75
 
         [Header(Stars)]
         _StarsIntensity ("Stars Intensity", Range(0.0, 5.0)) = 0.85
@@ -50,18 +63,6 @@ Shader "Custom/MinimalProceduralSkybox"
         _CloudStrength ("Cloud Haze Strength", Range(0.0, 1.0)) = 0.22
         _CloudScale ("Cloud Scale", Range(1.0, 30.0)) = 8.0
         _CloudSpeed ("Cloud Speed", Range(0.0, 1.0)) = 0.03
-
-        [Header(Anomaly)]
-        _AnomalyLineColor ("Anomaly Line Color", Color) = (0.96, 0.98, 1.0, 1)
-        _AnomalyGlowColor ("Anomaly Glow Color", Color) = (0.62, 0.74, 1.0, 1)
-        _AnomalyAccentColor ("Anomaly Accent Color", Color) = (1.0, 0.78, 0.38, 1)
-        _AnomalyRadius ("Anomaly Radius", Range(0.05, 1.2)) = 0.52
-        _AnomalyCoreRadius ("Anomaly Core Radius", Range(0.01, 0.8)) = 0.18
-        _AnomalyLineScale ("Anomaly Line Scale", Range(4.0, 40.0)) = 14.0
-        _AnomalyLineWidth ("Anomaly Line Width", Range(0.01, 0.45)) = 0.11
-        _AnomalyDistort ("Anomaly Distort", Range(0.0, 3.0)) = 0.85
-        _AnomalyIntensity ("Anomaly Intensity", Range(0.0, 5.0)) = 1.15
-        _AnomalyPulse ("Anomaly Pulse", Range(0.0, 2.0)) = 0.35
 
         [HideInInspector] _SunDir ("Sun Direction", Vector) = (0, 1, 0, 0)
         [HideInInspector] _MoonDir ("Moon Direction", Vector) = (0, -1, 0, 0)
@@ -108,6 +109,12 @@ Shader "Custom/MinimalProceduralSkybox"
             float _SunSoftness;
             float _SunIntensity;
             float _SunHaloIntensity;
+            float _SunBlobAmplitude;
+            float _SunWaveSpeed;
+            float _SunWaveFreqA;
+            float _SunWaveFreqB;
+            float _SunPulseAmount;
+            float _SunPulseSpeed;
 
             sampler2D _MoonTex;
             fixed4 _MoonColor;
@@ -115,6 +122,13 @@ Shader "Custom/MinimalProceduralSkybox"
             float _MoonSoftness;
             float _MoonIntensity;
             float _MoonTexStrength;
+            float _MoonBlobAmplitude;
+            float _MoonWaveSpeed;
+            float _MoonWaveFreqA;
+            float _MoonWaveFreqB;
+            float _MoonSharpness;
+            float _MoonPulseAmount;
+            float _MoonPulseSpeed;
 
             float _StarsIntensity;
             float _StarsDensity;
@@ -127,17 +141,6 @@ Shader "Custom/MinimalProceduralSkybox"
             float _CloudStrength;
             float _CloudScale;
             float _CloudSpeed;
-
-            fixed4 _AnomalyLineColor;
-            fixed4 _AnomalyGlowColor;
-            fixed4 _AnomalyAccentColor;
-            float _AnomalyRadius;
-            float _AnomalyCoreRadius;
-            float _AnomalyLineScale;
-            float _AnomalyLineWidth;
-            float _AnomalyDistort;
-            float _AnomalyIntensity;
-            float _AnomalyPulse;
 
             float4 _SunDir;
             float4 _MoonDir;
@@ -164,13 +167,6 @@ Shader "Custom/MinimalProceduralSkybox"
             float Hash11(float n)
             {
                 return frac(sin(n) * 43758.5453123);
-            }
-
-            float Hash21(float2 p)
-            {
-                p = frac(p * float2(123.34, 345.45));
-                p += dot(p, p + 34.345);
-                return frac(p.x * p.y);
             }
 
             float Hash13(float3 p)
@@ -255,10 +251,9 @@ Shader "Custom/MinimalProceduralSkybox"
                 return float2(dot(dir, right), dot(dir, up));
             }
 
-            float2 BuildMoonUV(float3 dir, float3 moonDir, float moonSize)
+            float2 BuildMoonUV(float2 local, float radius)
             {
-                float2 local = GetLocalUV(dir, moonDir);
-                return local / moonSize * 0.5 + 0.5;
+                return local / max(radius, 0.0001) * 0.5 + 0.5;
             }
 
             float StylizeBand(float value, float amount)
@@ -267,10 +262,95 @@ Shader "Custom/MinimalProceduralSkybox"
                 return floor(value * steps) / steps;
             }
 
-            float IsoLine(float field, float width)
+            float SignedPow(float v, float p)
             {
-                float aa = max(fwidth(field), 0.001);
-                return 1.0 - smoothstep(width, width + aa, abs(frac(field) - 0.5));
+                return sign(v) * pow(abs(v), max(p, 0.001));
+            }
+
+            float SunIrregularRadius(float2 uv, float baseSize, float t, float ampScale)
+            {
+                float angle = atan2(uv.y, uv.x);
+
+                float pulse =
+                    1.0 +
+                    sin(t * _SunPulseSpeed) * _SunPulseAmount +
+                    sin(t * (_SunPulseSpeed * 1.73) + 1.9) * (_SunPulseAmount * 0.45);
+
+                float rot = angle - t * _SunWaveSpeed;
+
+                float sectorNoise = FBM(float3(
+                    cos(angle) * 2.1 + 3.7,
+                    sin(angle) * 2.1 - 5.2,
+                    t * 0.18
+                ));
+
+                float sectorMask = lerp(0.45, 1.0, smoothstep(0.25, 0.85, sectorNoise));
+
+                float waveA = sin(rot * _SunWaveFreqA + t * 0.55);
+                float waveB = sin(rot * _SunWaveFreqB - t * 0.31 + 1.7);
+                float waveC = sin(rot * (_SunWaveFreqA + _SunWaveFreqB) * 0.35 + t * 0.22 - 0.8);
+
+                float edgeWave = (waveA * 0.55 + waveB * 0.30 + waveC * 0.15) * sectorMask;
+
+                float radialNoise = FBM(float3(
+                    uv * (_SunWaveFreqA * 0.85) + float2(4.2, -7.1),
+                    t * 0.28
+                )) - 0.5;
+
+                float radius =
+                    baseSize *
+                    pulse *
+                    (1.0 + _SunBlobAmplitude * ampScale * (edgeWave + radialNoise * 0.55));
+
+                return max(radius, baseSize * 0.50);
+            }
+
+            float SunBlobMask(float3 dir, float3 sunDir, float baseSize, float softness, float t, float ampScale)
+            {
+                float2 uv = GetLocalUV(dir, sunDir);
+                float r = length(uv);
+                float radius = SunIrregularRadius(uv, baseSize, t, ampScale);
+                return 1.0 - smoothstep(radius, radius + softness, r);
+            }
+
+            float MoonIrregularRadius(float2 uv, float baseSize, float t, float ampScale)
+            {
+                float angle = atan2(uv.y, uv.x);
+
+                float pulse =
+                    1.0 +
+                    sin(t * _MoonPulseSpeed + 0.5) * _MoonPulseAmount +
+                    sin(t * (_MoonPulseSpeed * 1.61) - 0.9) * (_MoonPulseAmount * 0.35);
+
+                float rot = angle + t * _MoonWaveSpeed;
+
+                float sectorNoise = FBM(float3(
+                    cos(angle) * 3.1 - 1.4,
+                    sin(angle) * 3.1 + 2.9,
+                    t * 0.15
+                ));
+
+                float sectorMask = lerp(0.55, 1.15, smoothstep(0.2, 0.85, sectorNoise));
+
+                float waveA = SignedPow(sin(rot * _MoonWaveFreqA + t * 0.23), _MoonSharpness);
+                float waveB = SignedPow(sin(rot * _MoonWaveFreqB - t * 0.17 + 0.8), _MoonSharpness * 1.10);
+                float waveC = SignedPow(sin(rot * (_MoonWaveFreqA + _MoonWaveFreqB) * 0.43 + t * 0.11 - 1.2), max(1.0, _MoonSharpness * 0.9));
+
+                float edgeWave = (waveA * 0.50 + waveB * 0.35 + waveC * 0.15) * sectorMask;
+
+                float radialNoise = (FBM(float3(
+                    uv * (_MoonWaveFreqA * 1.15) + float2(-3.4, 5.6),
+                    t * 0.20
+                )) - 0.5) * 2.0;
+
+                radialNoise = SignedPow(radialNoise, max(1.0, _MoonSharpness * 0.8)) * 0.35;
+
+                float radius =
+                    baseSize *
+                    pulse *
+                    (1.0 + _MoonBlobAmplitude * ampScale * (edgeWave + radialNoise));
+
+                return max(radius, baseSize * 0.38);
             }
 
             fixed4 frag(v2f i) : SV_Target
@@ -280,7 +360,6 @@ Shader "Custom/MinimalProceduralSkybox"
 
                 float3 sunDir = normalize(_SunDir.xyz);
                 float3 moonDir = normalize(_MoonDir.xyz);
-                float3 anomalyDir = float3(0.0, 1.0, 0.0);
 
                 float sunHeight = sunDir.y;
                 float moonHeight = moonDir.y;
@@ -303,7 +382,6 @@ Shader "Custom/MinimalProceduralSkybox"
 
                 float3 daySky = lerp(_HorizonColor.rgb, _ZenithColor.rgb, skyT);
                 float3 nightSky = lerp(_NightHorizonColor.rgb, _NightZenithColor.rgb, skyT);
-
                 float3 twilightSky = lerp(nightSky, _TwilightColor.rgb, (1.0 - skyT) * twilight);
                 float3 skyColor = lerp(twilightSky, daySky, dayFactor);
 
@@ -334,83 +412,49 @@ Shader "Custom/MinimalProceduralSkybox"
                 float horizonBlend = smoothstep(-_HorizonSoftness, _HorizonSoftness, y);
                 float3 baseColor = lerp(_GroundColor.rgb, skyColor, horizonBlend);
 
-                // =========================================================
-                // ANOMALY: 4D overlay / white contour-circuit lines in zenith
-                // =========================================================
-                float2 anomalyUV = GetLocalUV(dir, anomalyDir);
-                float anomalyR = length(anomalyUV);
-
-                float anomalyMask = 1.0 - smoothstep(_AnomalyCoreRadius, _AnomalyRadius, anomalyR);
-                float anomalyOuter = 1.0 - smoothstep(_AnomalyRadius * 0.72, _AnomalyRadius, anomalyR);
-                float anomalyCore = 1.0 - smoothstep(_AnomalyCoreRadius * 0.65, _AnomalyCoreRadius, anomalyR);
-
-                float t = _Time.y * 0.16;
-
-                float2 aBase = anomalyUV * _AnomalyLineScale;
-
-                float2 aWarp = float2(
-                    FBM(float3(aBase * 0.22 + float2(12.1, -4.3), t * 0.70)),
-                    FBM(float3(aBase.yx * 0.25 + float2(-7.8, 18.6), t * 0.63))
-                ) - 0.5;
-
-                float2 a = aBase + aWarp * (_AnomalyDistort * 4.0);
-
-                float fieldA = a.y + FBM(float3(a * 0.35 + 5.0, t)) * 1.8 + anomalyR * 8.0;
-                float fieldB = a.x * 0.65 - a.y * 0.35 + FBM(float3(a * 0.28 - 9.0, t * 0.8)) * 1.6;
-
-                float lineA = IsoLine(fieldA, _AnomalyLineWidth);
-                float lineB = IsoLine(fieldB, _AnomalyLineWidth * 0.78);
-
-                float circuitLines = max(lineA, lineB * 0.75);
-
-                float2 nodeGridUV = a * 0.35;
-                float2 nodeCell = floor(nodeGridUV);
-                float2 nodeLocal = frac(nodeGridUV) - 0.5;
-                float nodeRnd = Hash21(nodeCell + 17.4);
-                float nodeMask = step(0.72, nodeRnd);
-                float node = (1.0 - smoothstep(0.05, 0.12, length(nodeLocal))) * nodeMask;
-
-                float pulse = 1.0 + sin(_Time.y * (1.3 + _AnomalyPulse) + anomalyR * 18.0) * (_AnomalyPulse * 0.18);
-
-                // слегка затемняем центр, чтобы аномалия читалась
-                baseColor = lerp(baseColor, baseColor * 0.76 + _TwilightColor.rgb * 0.06, anomalyMask * 0.28);
-
-                float3 anomalyGlow =
-                    _AnomalyGlowColor.rgb *
-                    (anomalyOuter * (0.35 + anomalyCore * 0.55)) *
-                    (0.55 + twilight * 0.25) *
-                    _AnomalyIntensity;
-
-                float3 anomalyLines =
-                    _AnomalyLineColor.rgb *
-                    circuitLines *
-                    anomalyMask *
-                    pulse *
-                    _AnomalyIntensity;
-
-                float3 anomalyNodes =
-                    _AnomalyAccentColor.rgb *
-                    node *
-                    anomalyMask *
-                    0.65 *
-                    _AnomalyIntensity;
-
-                float3 anomalyColor = anomalyGlow + anomalyLines + anomalyNodes;
-
                 // Sun
-                float sunMask = SoftDisc(dir, sunDir, _SunSize, _SunSoftness);
-                float sunHalo = SoftDisc(dir, sunDir, _SunSize * 8.0, _SunSoftness * 12.0);
-                float sunOuterHalo = SoftDisc(dir, sunDir, _SunSize * 16.0, _SunSoftness * 26.0);
+                float sunTime = _Time.y;
+
+                float sunMask = SunBlobMask(
+                    dir,
+                    sunDir,
+                    _SunSize,
+                    _SunSoftness,
+                    sunTime,
+                    1.0
+                );
+
+                float sunHalo = SunBlobMask(
+                    dir,
+                    sunDir,
+                    _SunSize * 4.8,
+                    _SunSoftness * 10.0,
+                    sunTime * 0.6,
+                    0.28
+                );
+
+                float sunOuterHalo = SunBlobMask(
+                    dir,
+                    sunDir,
+                    _SunSize * 9.5,
+                    _SunSoftness * 22.0,
+                    sunTime * 0.4,
+                    0.16
+                );
 
                 float sunVisible = smoothstep(-0.02, 0.02, sunHeight);
 
                 float3 sun = _SunColor.rgb * sunMask * _SunIntensity * sunVisible;
                 float3 halo = _SunColor.rgb * sunHalo * _SunHaloIntensity * twilight * sunVisible;
-                float3 warmGlow = _SunsetColor.rgb * sunOuterHalo * 0.55 * sunsetFactor;
+                float3 warmGlow = _SunsetColor.rgb * sunOuterHalo * 0.45 * sunsetFactor;
 
                 // Moon
-                float moonMask = SoftDisc(dir, moonDir, _MoonSize, _MoonSoftness);
-                float2 moonUV = BuildMoonUV(dir, moonDir, _MoonSize);
+                float moonTime = _Time.y;
+                float2 moonLocal = GetLocalUV(dir, moonDir);
+                float moonRadius = MoonIrregularRadius(moonLocal, _MoonSize, moonTime, 1.0);
+                float moonMask = 1.0 - smoothstep(moonRadius, moonRadius + _MoonSoftness, length(moonLocal));
+
+                float2 moonUV = BuildMoonUV(moonLocal, moonRadius);
                 fixed4 moonSample = tex2D(_MoonTex, moonUV);
 
                 float3 moonTexColor = lerp(float3(1,1,1), moonSample.rgb, _MoonTexStrength);
@@ -419,19 +463,31 @@ Shader "Custom/MinimalProceduralSkybox"
                 float moonVisible = smoothstep(-0.02, 0.02, moonHeight);
                 float moonRiseFactor = smoothstep(-0.03, 0.18, moonHeight);
 
-                float3 moon = _MoonColor.rgb * moonTexColor * moonMask * moonAlpha * _MoonIntensity * nightFactor * moonVisible * moonRiseFactor;
+                float3 moon =
+                    _MoonColor.rgb *
+                    moonTexColor *
+                    moonMask *
+                    moonAlpha *
+                    _MoonIntensity *
+                    nightFactor *
+                    moonVisible *
+                    moonRiseFactor;
+
+                float3 moonGlow =
+                    _MoonColor.rgb *
+                    0.10 *
+                    nightFactor *
+                    moonVisible *
+                    moonRiseFactor;
 
                 // Stars
                 float stars = StarField(dir, _StarsDensity, _StarsThreshold, _StarsSize, _StarTwinkle);
                 float starsHorizon = saturate((y + _StarsHorizonFade) / max(_StarsHorizonFade, 0.0001));
                 stars *= starsHorizon * nightFactor;
 
-                // внутри аномалии звёзды приглушаем
-                stars *= (1.0 - anomalyMask * 0.65);
-
                 float3 starsColor = float3(0.85, 0.90, 1.0) * stars * _StarsIntensity;
 
-                float3 col = baseColor + anomalyColor + sun + halo + warmGlow + moon + starsColor;
+                float3 col = baseColor + sun + halo + warmGlow + moon + starsColor;
 
                 float dither = (Hash13(dir * 173.137) - 0.5) / 255.0;
                 col += dither;
