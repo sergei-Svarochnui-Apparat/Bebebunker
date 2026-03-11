@@ -8,7 +8,9 @@
       <change beforePath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.bebebunker/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Scenes/Serega.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/AISensor.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/AISensor.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/CollectVillager/VisionAttackCollectVillagerState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/CollectVillager/VisionAttackCollectVillagerState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/AiSensoryMemory.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/AiSensoryMemory.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/CollectVillager/CollectVillagerStateMachine.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/CollectVillager/CollectVillagerStateMachine.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/TagManager.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/TagManager.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -19,7 +21,11 @@
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/ce25f60185214755aecd20f4c928c90e1eae00/7a/b416e6e7/Component.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/ce25f60185214755aecd20f4c928c90e1eae00/eb/1892a6f2/LayerMask.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/AiTargetingSystem.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/CollectVillager/BrainCollectVillager.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/AI/NPC/Villager/CollectVillager/CollectVillager.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/HintCulling/AbstractHintCullingObj.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/HintCulling/PrikoluhaHintCulling.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Project/Sripts/Player/InteractionSystem/ChestInteractor.cs" root0="FORCE_HIGHLIGHTING" />
@@ -68,19 +74,19 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "feature/448",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/448&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Attach to Unity Editor.Attach to Unity Editor">
     <configuration name="Standalone Player" type="RunUnityExe" factoryName="Unity Executable">
       <option name="EXE_PATH" value="$PROJECT_DIR$/../0_2\bebebunker.exe" />
@@ -233,7 +239,14 @@
       <workItem from="1772810488338" duration="6046000" />
       <workItem from="1772872326573" duration="6247000" />
       <workItem from="1772894705042" duration="98000" />
-      <workItem from="1772894818099" duration="7482000" />
+      <workItem from="1772894818099" duration="7600000" />
+      <workItem from="1772911007207" duration="2016000" />
+      <workItem from="1772913072266" duration="253000" />
+      <workItem from="1773041742781" duration="6087000" />
+      <workItem from="1773065176665" duration="1214000" />
+      <workItem from="1773200393857" duration="4898000" />
+      <workItem from="1773205926144" duration="87000" />
+      <workItem from="1773234078381" duration="10687000" />
     </task>
     <servers />
   </component>

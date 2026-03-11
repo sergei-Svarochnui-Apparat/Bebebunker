@@ -15,6 +15,7 @@ public class CollectVillagerStateMachine
     private IVillagerState _energyLongCollVillagerState;
     private IVillagerState _visionAttackVillagerState;
     
+    
     public CollectVillagerStateMachine()
     {
         _lootVillagerState = new LootCollectVillagerState(this);

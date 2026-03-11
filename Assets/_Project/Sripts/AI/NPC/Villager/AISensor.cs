@@ -1,7 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System;
-using System.Collections;
 
 public class AISensor : MonoBehaviour
 {
@@ -20,7 +18,7 @@ public class AISensor : MonoBehaviour
     private float scanInterval;
     private float scanTimer;
     
-    public Action EnemyVision;
+    //public Action EnemyVision;
     //public GameObject tempObject; //{ get; private set;}
     //public GameObject memoryLastObj; //{ get; private set;}
     public bool IsVisionObj {get; private set; }
@@ -43,22 +41,22 @@ public class AISensor : MonoBehaviour
     {
         count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
         Objects.Clear();
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < count; ++i) //проблема это работает с одним обьектом который в зоне видимости как только появится 2-ой обьект вне зоны видимости IsVisionObj будет фальш
         {
             GameObject obj = colliders[i].gameObject;
             if (IsInSight(obj))
             {
                 Objects.Add(obj);
-                IsVisionObj = true;
+                //IsVisionObj = true;
             }
             else
             {
-                IsVisionObj = false;
+                //IsVisionObj = false;
             }
         }
         
         //if (Objects[0].gameObject )
-        Debug.Log($"Видимых объектов: {Objects.Count}, IsVisionObj = {IsVisionObj}");
+        //Debug.Log($"Видимых объектов: {Objects.Count}, IsVisionObj = {IsVisionObj}");
         //Debug.Log(IsVisionObj);
         // if (count > 0 && Objects) //пробую я когда заднюю давал
         // {
@@ -85,6 +83,10 @@ public class AISensor : MonoBehaviour
     }
     public bool IsInSight(GameObject obj)
     {
+        if (obj.gameObject == this.gameObject)
+        {
+            return false;
+        }
         Vector3 origin = transform.position;
         Vector3 dest = obj.transform.position;
         Vector3 direction = dest - origin;
@@ -105,7 +107,6 @@ public class AISensor : MonoBehaviour
         
         if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers)) //occlusionLayers(маска слоев) - Какие объекты считать препятствиями?
         {
-            
             return false;
         }
         
@@ -213,7 +214,7 @@ public class AISensor : MonoBehaviour
         }
     }
 
-    public int Filter(GameObject[] buffer, string layerName)
+    public int Filter(GameObject[] buffer, string layerName) //фильтрация объектов
     {
         int layer = LayerMask.NameToLayer(layerName);
         int count = 0;

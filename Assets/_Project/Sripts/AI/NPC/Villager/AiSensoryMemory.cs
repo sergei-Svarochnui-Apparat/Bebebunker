@@ -3,6 +3,13 @@ using System.Collections.Generic;
 
 public class AiMemory
 {
+    public float Age
+    {
+        get
+        {
+            return Time.time - lastSeen;
+        }
+    }
     public GameObject gameObject;
     public Vector3 position;
     public Vector3 direction;
@@ -11,6 +18,7 @@ public class AiMemory
     public float lastSeen;
     public float score;
 }
+
 public class AiSensoryMemory
 {
     public List<AiMemory> memories = new List<AiMemory>();
@@ -23,7 +31,12 @@ public class AiSensoryMemory
 
     public void UpdateSenses(AISensor sensor)
     {
-        //int targets = sensor.
+        int targets = sensor.Filter(characters,"Character");
+        for (int i = 0; i < targets; i++)
+        {
+            GameObject target = characters[i];
+            RefreshMemory(sensor.gameObject, target);
+        }
     }
     
     public void RefreshMemory(GameObject agent, GameObject target)
@@ -45,5 +58,12 @@ public class AiSensoryMemory
             memories.Add(memory);
         } 
         return memory;
-    }   
+    }
+
+    public void ForgetMemories(float olderThan)
+    {
+        memories.RemoveAll(m => m.Age > olderThan);
+        memories.RemoveAll(m => !m.gameObject);
+        //memories.RemoveAll(m => m.gameObject.GetComponent<Health>().IsDead());
+    }
 }
