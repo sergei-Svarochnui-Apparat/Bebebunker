@@ -64,6 +64,32 @@ Shader "Custom/MinimalProceduralSkybox"
         _CloudScale ("Cloud Scale", Range(1.0, 30.0)) = 8.0
         _CloudSpeed ("Cloud Speed", Range(0.0, 1.0)) = 0.03
 
+        [Header(Meridians)]
+        _MeridianCount ("Meridian Count", Range(2, 64)) = 14
+        _MeridianWidth ("Meridian Width", Range(0.001, 0.1)) = 0.010
+        _MeridianSoftness ("Meridian Softness", Range(0.001, 0.08)) = 0.006
+        _MeridianOpacity ("Meridian Opacity", Range(0.0, 1.0)) = 0.90
+        _MeridianCoreStrength ("Meridian Core Strength", Range(0.0, 2.0)) = 1.15
+        _MeridianGlowStrength ("Meridian Glow Strength", Range(0.0, 2.0)) = 0.35
+        _MeridianCornerBlend ("Meridian Corner Blend", Range(0.01, 0.45)) = 0.08
+        _MeridianCornerThicknessBoost ("Meridian Corner Thickness Boost", Range(0.0, 1.5)) = 0.30
+
+        _MeridianTopFadeStart ("Meridian Top Fade Start", Range(-1.0, 1.0)) = 0.55
+        _MeridianTopFadeEnd ("Meridian Top Fade End", Range(-1.0, 1.0)) = 0.92
+        _MeridianBottomFadeStart ("Meridian Bottom Fade Start", Range(-1.0, 1.0)) = -0.02
+        _MeridianBottomFadeEnd ("Meridian Bottom Fade End", Range(-1.0, 1.0)) = 0.08
+
+        _MeridianSegmentCount ("Meridian Segment Count", Range(4, 40)) = 18
+        _MeridianAngularity ("Meridian Angularity", Range(0.0, 0.25)) = 0.055
+        _MeridianMotion ("Meridian Motion", Range(0.0, 0.08)) = 0.010
+        _MeridianMotionSpeed ("Meridian Motion Speed", Range(0.0, 3.0)) = 0.35
+
+        _MeridianColorA ("Meridian Color A", Color) = (0.60, 1.00, 0.95, 1.0)
+        _MeridianColorB ("Meridian Color B", Color) = (0.80, 0.65, 1.00, 1.0)
+        _MeridianColorC ("Meridian Color C", Color) = (0.55, 0.95, 0.78, 1.0)
+        _MeridianColorFlowScale ("Meridian Color Flow Scale", Range(1.0, 20.0)) = 9.0
+        _MeridianColorFlowSpeed ("Meridian Color Flow Speed", Range(0.0, 3.0)) = 0.45
+
         [HideInInspector] _SunDir ("Sun Direction", Vector) = (0, 1, 0, 0)
         [HideInInspector] _MoonDir ("Moon Direction", Vector) = (0, -1, 0, 0)
     }
@@ -87,6 +113,8 @@ Shader "Custom/MinimalProceduralSkybox"
             #pragma fragment frag
 
             #include "UnityCG.cginc"
+
+            #define SKY_PI 3.14159265359
 
             fixed4 _ZenithColor;
             fixed4 _HorizonColor;
@@ -141,6 +169,31 @@ Shader "Custom/MinimalProceduralSkybox"
             float _CloudStrength;
             float _CloudScale;
             float _CloudSpeed;
+
+            float _MeridianCount;
+            float _MeridianWidth;
+            float _MeridianSoftness;
+            float _MeridianOpacity;
+            float _MeridianCoreStrength;
+            float _MeridianGlowStrength;
+            float _MeridianCornerBlend;
+            float _MeridianCornerThicknessBoost;
+
+            float _MeridianTopFadeStart;
+            float _MeridianTopFadeEnd;
+            float _MeridianBottomFadeStart;
+            float _MeridianBottomFadeEnd;
+
+            float _MeridianSegmentCount;
+            float _MeridianAngularity;
+            float _MeridianMotion;
+            float _MeridianMotionSpeed;
+
+            fixed4 _MeridianColorA;
+            fixed4 _MeridianColorB;
+            fixed4 _MeridianColorC;
+            float _MeridianColorFlowScale;
+            float _MeridianColorFlowSpeed;
 
             float4 _SunDir;
             float4 _MoonDir;
@@ -206,6 +259,7 @@ Shader "Custom/MinimalProceduralSkybox"
                 float v = 0.0;
                 float a = 0.5;
 
+                [unroll]
                 for (int i = 0; i < 4; i++)
                 {
                     v += Noise3D(p) * a;
@@ -214,27 +268,6 @@ Shader "Custom/MinimalProceduralSkybox"
                 }
 
                 return v;
-            }
-
-            float SoftDisc(float3 dir, float3 discDir, float size, float softness)
-            {
-                float d = distance(dir, discDir);
-                return 1.0 - smoothstep(size, size + softness, d);
-            }
-
-            float StarField(float3 dir, float density, float threshold, float starSize, float twinkle)
-            {
-                float3 p = dir * density;
-                float3 cell = floor(p);
-                float3 local = frac(p) - 0.5;
-
-                float rnd = Hash13(cell);
-                float star = step(threshold, rnd);
-
-                float flicker = 1.0 + sin(_Time.y * (2.0 + frac(rnd * 17.0) * 8.0) + rnd * 20.0) * twinkle;
-                float flare = pow(saturate(1.0 - length(local) * 2.0), starSize);
-
-                return star * flare * flicker;
             }
 
             void BuildBasis(float3 forward, out float3 right, out float3 up)
@@ -353,6 +386,149 @@ Shader "Custom/MinimalProceduralSkybox"
                 return max(radius, baseSize * 0.38);
             }
 
+            float StarField(float3 dir, float density, float threshold, float starSize, float twinkle)
+            {
+                float3 p = dir * density;
+                float3 cell = floor(p);
+                float3 local = frac(p) - 0.5;
+
+                float rnd = Hash13(cell);
+                float star = step(threshold, rnd);
+
+                float flicker = 1.0 + sin(_Time.y * (2.0 + frac(rnd * 17.0) * 8.0) + rnd * 20.0) * twinkle;
+                float flare = pow(saturate(1.0 - length(local) * 2.0), starSize);
+
+                return star * flare * flicker;
+            }
+
+            float ComputeCloudLayerMask(float3 dir, float skyT)
+            {
+                float3 cloudDir = normalize(float3(
+                    dir.x * 1.07 + 0.17,
+                    dir.y * 0.58 + 0.31,
+                    dir.z * 1.11 - 0.23
+                ));
+
+                float3 cloudSample = cloudDir * _CloudScale + float3(
+                    _Time.y * _CloudSpeed,
+                    3.71,
+                    _Time.y * _CloudSpeed * 0.73
+                );
+
+                float cloudNoise = FBM(cloudSample);
+                float cloudMask = smoothstep(0.56, 0.78, cloudNoise) * (1.0 - skyT) * saturate(dir.y + 0.15);
+
+                return cloudMask;
+            }
+
+            float MeridianNodeOffset(float lineId, float nodeId, float t)
+            {
+                float baseRnd = Hash13(float3(lineId * 0.173, nodeId * 0.347, 4.123));
+                float baseOffset = (baseRnd - 0.5) * 2.0 * _MeridianAngularity;
+
+                float motionRnd = Hash13(float3(lineId * 0.271, nodeId * 0.619, 8.713));
+                float motion = sin(t * _MeridianMotionSpeed + motionRnd * 6.2831853) * _MeridianMotion;
+
+                return baseOffset + motion;
+            }
+
+            float MeridianWidthMul(float lineId, float nodeId)
+            {
+                float rnd = Hash13(float3(lineId * 0.151, nodeId * 0.731, 2.37));
+                return lerp(0.75, 1.35, rnd);
+            }
+
+            void ComputeMeridianData(float3 dir, float t, out float coreMask, out float glowMask, out float3 lineColor)
+            {
+                dir = normalize(dir);
+
+                float longitude = atan2(dir.x, dir.z);
+                float lon01 = longitude / (2.0 * SKY_PI) + 0.5;
+                float y01 = saturate(dir.y * 0.5 + 0.5);
+
+                float grid = lon01 * _MeridianCount;
+                float lineId = floor(grid);
+                float cellCenter = lineId + 0.5;
+
+                float timePhase = t * _MeridianMotionSpeed;
+
+                // Линия строится как непрерывная вертикаль + накопительные боковые сдвиги
+                float centerOffset = 0.0;
+                float cornerMask = 0.0;
+
+                // Небольшой базовый сдвиг на линию, чтобы они не были слишком одинаковыми
+                float baseShift = (Hash13(float3(lineId * 0.173, 5.31, 2.17)) - 0.5) * _MeridianAngularity * 0.35;
+                centerOffset += baseShift;
+
+                // Узкая зона перехода: почти "90 градусов", но без рваных прямоугольников
+                float cornerWidth = 0.020;
+
+                // Несколько редких изломов по высоте
+                [unroll]
+                for (int k = 0; k < 6; k++)
+                {
+                    float fk = (float)k;
+
+                    // Где расположен излом по высоте
+                    float bendSeed = Hash13(float3(lineId * 0.371 + 1.7, fk * 1.913 + 2.4, 7.2));
+                    float bendY = lerp(0.10, 0.92, bendSeed);
+
+                    // Не каждый потенциальный излом активен
+                    float bendActive = step(0.42, Hash13(float3(lineId * 0.611 + 3.8, fk * 0.771 + 0.9, 5.6)));
+
+                    // Направление сдвига
+                    float bendDirRnd = Hash13(float3(lineId * 0.291 + 7.1, fk * 1.137 + 4.2, 8.6));
+                    float bendDir = bendDirRnd < 0.5 ? -1.0 : 1.0;
+
+                    // Сила сдвига
+                    float bendAmpRnd = lerp(0.70, 1.30, Hash13(float3(lineId * 0.481 + 2.1, fk * 0.533 + 6.2, 1.9)));
+                    float bendAmount = bendDir * _MeridianAngularity * 1.05 * bendAmpRnd;
+
+                    // Очень лёгкое шевеление точки излома
+                    float bendMotion = sin(timePhase * 0.45 + fk * 1.73 + lineId * 0.37) * _MeridianMotion * 0.25;
+                    float bendPos = bendY + bendMotion;
+
+                    // После излома линия уже смещена — это и даёт цельный "ствол"
+                    float bendStep = smoothstep(bendPos - cornerWidth, bendPos + cornerWidth, y01);
+                    centerOffset += bendActive * bendAmount * bendStep;
+
+                    // Маска угла — слегка утолщаем/подсвечиваем место поворота
+                    float localCorner = 1.0 - smoothstep(cornerWidth * 0.75, cornerWidth * 2.2, abs(y01 - bendPos));
+                    cornerMask = max(cornerMask, bendActive * localCorner);
+                }
+
+                // Очень слабое живое дыхание, чтобы линия не была мёртвой
+                centerOffset += sin(y01 * 2.7 + lineId * 0.61 + timePhase * 0.25) * _MeridianMotion * 0.08;
+
+                // Ширина почти постоянная, без "квадратных" скачков
+                float widthRnd = lerp(0.94, 1.08, Hash13(float3(lineId * 0.151, 2.37, 0.0)));
+                float lineWidth = _MeridianWidth * widthRnd * (1.0 + cornerMask * 0.10);
+
+                float delta = abs(grid - (cellCenter + centerOffset));
+
+                coreMask = 1.0 - smoothstep(lineWidth, lineWidth + _MeridianSoftness, delta);
+                glowMask = 1.0 - smoothstep(lineWidth * 2.15, lineWidth * 2.15 + _MeridianSoftness * 2.3, delta);
+
+                // Перелив цвета вдоль линии
+                float phase1 = y01 * _MeridianColorFlowScale - t * _MeridianColorFlowSpeed + lineId * 0.41;
+                float phase2 = y01 * (_MeridianColorFlowScale * 0.63) + t * (_MeridianColorFlowSpeed * 0.73) + lineId * 0.89 + 1.7;
+                float phase3 = y01 * (_MeridianColorFlowScale * 1.21) - t * (_MeridianColorFlowSpeed * 0.51) + lineId * 0.23 + 4.2;
+
+                float w1 = 0.5 + 0.5 * sin(phase1);
+                float w2 = 0.5 + 0.5 * sin(phase2);
+                float w3 = 0.5 + 0.5 * sin(phase3);
+
+                float3 aurora =
+                    _MeridianColorA.rgb * w1 +
+                    _MeridianColorB.rgb * w2 +
+                    _MeridianColorC.rgb * w3;
+
+                aurora /= max(w1 + w2 + w3, 0.0001);
+
+                float shimmer = 0.84 + 0.16 * sin(phase1 * 1.55 + phase2 * 0.95);
+                lineColor = saturate(aurora * shimmer);
+            }
+
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 dir = normalize(i.viewDir);
@@ -391,28 +567,13 @@ Shader "Custom/MinimalProceduralSkybox"
 
                 skyColor = lerp(skyColor, _SunsetColor.rgb, sunsetFactor * 0.75);
 
-                float3 cloudDir = normalize(float3(
-                    dir.x * 1.07 + 0.17,
-                    dir.y * 0.58 + 0.31,
-                    dir.z * 1.11 - 0.23
-                ));
-
-                float3 cloudSample = cloudDir * _CloudScale + float3(
-                    _Time.y * _CloudSpeed,
-                    3.71,
-                    _Time.y * _CloudSpeed * 0.73
-                );
-
-                float cloudNoise = FBM(cloudSample);
-                float cloudMask = smoothstep(0.56, 0.78, cloudNoise) * (1.0 - skyT) * saturate(y + 0.15);
-
+                float cloudMask = ComputeCloudLayerMask(dir, skyT);
                 float3 cloudCol = lerp(_TwilightColor.rgb, _CloudColor.rgb, dayFactor);
                 skyColor = lerp(skyColor, cloudCol, cloudMask * _CloudStrength);
 
                 float horizonBlend = smoothstep(-_HorizonSoftness, _HorizonSoftness, y);
                 float3 baseColor = lerp(_GroundColor.rgb, skyColor, horizonBlend);
 
-                // Sun
                 float sunTime = _Time.y;
 
                 float sunMask = SunBlobMask(
@@ -448,7 +609,6 @@ Shader "Custom/MinimalProceduralSkybox"
                 float3 halo = _SunColor.rgb * sunHalo * _SunHaloIntensity * twilight * sunVisible;
                 float3 warmGlow = _SunsetColor.rgb * sunOuterHalo * 0.45 * sunsetFactor;
 
-                // Moon
                 float moonTime = _Time.y;
                 float2 moonLocal = GetLocalUV(dir, moonDir);
                 float moonRadius = MoonIrregularRadius(moonLocal, _MoonSize, moonTime, 1.0);
@@ -473,14 +633,6 @@ Shader "Custom/MinimalProceduralSkybox"
                     moonVisible *
                     moonRiseFactor;
 
-                float3 moonGlow =
-                    _MoonColor.rgb *
-                    0.10 *
-                    nightFactor *
-                    moonVisible *
-                    moonRiseFactor;
-
-                // Stars
                 float stars = StarField(dir, _StarsDensity, _StarsThreshold, _StarsSize, _StarTwinkle);
                 float starsHorizon = saturate((y + _StarsHorizonFade) / max(_StarsHorizonFade, 0.0001));
                 stars *= starsHorizon * nightFactor;
@@ -488,6 +640,23 @@ Shader "Custom/MinimalProceduralSkybox"
                 float3 starsColor = float3(0.85, 0.90, 1.0) * stars * _StarsIntensity;
 
                 float3 col = baseColor + sun + halo + warmGlow + moon + starsColor;
+
+                float meridianCore;
+                float meridianGlow;
+                float3 meridianColor;
+                ComputeMeridianData(dir, _Time.y, meridianCore, meridianGlow, meridianColor);
+
+                float meridianBottomFade = smoothstep(_MeridianBottomFadeStart, _MeridianBottomFadeEnd, dir.y);
+                float meridianTopFade = 1.0 - smoothstep(_MeridianTopFadeStart, _MeridianTopFadeEnd, dir.y);
+                float meridianFade = saturate(meridianBottomFade * meridianTopFade);
+
+                float meridianOverlay = saturate(
+                    meridianCore * _MeridianCoreStrength +
+                    meridianGlow * _MeridianGlowStrength
+                ) * meridianFade * _MeridianOpacity;
+
+                float3 meridianFinalColor = lerp(meridianColor, float3(1.0, 1.0, 1.0), meridianCore * 0.35);
+                col = lerp(col, meridianFinalColor, meridianOverlay);
 
                 float dither = (Hash13(dir * 173.137) - 0.5) / 255.0;
                 col += dither;
