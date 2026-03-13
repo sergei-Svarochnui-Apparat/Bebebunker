@@ -61,25 +61,32 @@ Material:
     - _HorizonSoftness: 0.35
     - _MedianScaleX: 0.3
     - _MedianStrength: 0.2
-    - _MeridianAngularity: 0.057
-    - _MeridianBottomFadeEnd: 0.06
-    - _MeridianBottomFadeStart: -0.09
+    - _MeridianAngularity: 0.107
+    - _MeridianBendStrength: 1.4
+    - _MeridianBottomFadeEnd: 0.03
+    - _MeridianBottomFadeStart: -0.44
     - _MeridianColorFlowScale: 9
-    - _MeridianColorFlowSpeed: 0.45
+    - _MeridianColorFlowSpeed: 0.09
     - _MeridianCoreStrength: 0.33
     - _MeridianCornerBlend: 0.029
-    - _MeridianCornerThicknessBoost: 0.06
-    - _MeridianCount: 9.3
+    - _MeridianCornerSharpness: 0.0068
+    - _MeridianCornerThicknessBoost: 1.5
+    - _MeridianCount: 26.6
     - _MeridianGap: 0.3
     - _MeridianGlowStrength: 0.08
-    - _MeridianMotion: 0.0278
-    - _MeridianMotionSpeed: 0.7
+    - _MeridianMotion: 0.0301
+    - _MeridianMotionSpeed: 0.51
     - _MeridianOpacity: 0.248
-    - _MeridianSegmentCount: 26.8
+    - _MeridianSegmentCount: 8.1
     - _MeridianSoftness: 0.0088
-    - _MeridianTopFadeEnd: 0.82
-    - _MeridianTopFadeStart: -0.59
+    - _MeridianSpacingJitter: 0.358
+    - _MeridianTopFadeEnd: 0.75
+    - _MeridianTopFadeStart: 0.35
     - _MeridianWidth: 0.0017
+    - _MeridianWidthBlobSize: 0.112
+    - _MeridianWidthTaper: 0.45
+    - _MeridianWidthTransition: 0.06
+    - _MeridianWidthVariation: 0.9
     - _MeridianWobble: 0.3
     - _MeridianWobbleScale: 20
     - _MoonBlobAmplitude: 0.505
@@ -133,11 +140,11 @@ Material:
     - _MeridianColorB: {r: 0.8, g: 0.65, b: 1, a: 1}
     - _MeridianColorC: {r: 0.54999995, g: 0.95, b: 0.78, a: 1}
     - _MoonColor: {r: 0.75, g: 0.82, b: 1, a: 1}
-    - _MoonDir: {r: 0.14534903, g: -0.25909355, b: -0.9548533, a: 0}
+    - _MoonDir: {r: 0.18074921, g: 0.7330017, b: -0.6557732, a: 0}
     - _NightHorizonColor: {r: 0.13999996, g: 0.09999997, b: 0.21999997, a: 1}
     - _NightZenithColor: {r: 0.03, g: 0.04, b: 0.09999997, a: 1}
     - _SunColor: {r: 1, g: 0.92, b: 0.75, a: 1}
-    - _SunDir: {r: -0.14534903, g: 0.25909355, b: 0.9548533, a: 0}
+    - _SunDir: {r: -0.18074921, g: -0.7330017, b: 0.6557732, a: 0}
     - _SunsetColor: {r: 1, g: 0.47999996, b: 0.19999996, a: 1}
     - _TwilightColor: {r: 0.39999998, g: 0.19999996, b: 0.45, a: 1}
     - _ZenithColor: {r: 0.2206746, g: 0.4027212, b: 0.8207547, a: 1}

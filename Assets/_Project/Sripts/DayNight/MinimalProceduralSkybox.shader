@@ -89,6 +89,13 @@ Shader "Custom/MinimalProceduralSkybox"
         _MeridianColorC ("Meridian Color C", Color) = (0.55, 0.95, 0.78, 1.0)
         _MeridianColorFlowScale ("Meridian Color Flow Scale", Range(1.0, 20.0)) = 9.0
         _MeridianColorFlowSpeed ("Meridian Color Flow Speed", Range(0.0, 3.0)) = 0.45
+        _MeridianSpacingJitter ("Meridian Spacing Jitter", Range(0.0, 0.48)) = 0.26
+        _MeridianCornerSharpness ("Meridian Corner Sharpness", Range(0.001, 0.04)) = 0.008
+        _MeridianBendStrength ("Meridian Bend Strength", Range(0.0, 2.5)) = 1.75
+        _MeridianWidthVariation ("Meridian Width Variation", Range(0.0, 2.5)) = 1.10
+        _MeridianWidthBlobSize ("Meridian Width Blob Size", Range(0.02, 0.22)) = 0.075
+        _MeridianWidthTaper ("Meridian Width Taper", Range(0.0, 1.5)) = 0.45
+        _MeridianWidthTransition ("Meridian Width Transition", Range(0.001, 0.06)) = 0.014
 
         [HideInInspector] _SunDir ("Sun Direction", Vector) = (0, 1, 0, 0)
         [HideInInspector] _MoonDir ("Moon Direction", Vector) = (0, -1, 0, 0)
@@ -157,6 +164,9 @@ Shader "Custom/MinimalProceduralSkybox"
             float _MoonSharpness;
             float _MoonPulseAmount;
             float _MoonPulseSpeed;
+            float _MeridianSpacingJitter;
+            float _MeridianCornerSharpness;
+            float _MeridianBendStrength;
 
             float _StarsIntensity;
             float _StarsDensity;
@@ -194,6 +204,10 @@ Shader "Custom/MinimalProceduralSkybox"
             fixed4 _MeridianColorC;
             float _MeridianColorFlowScale;
             float _MeridianColorFlowSpeed;
+            float _MeridianWidthVariation;
+            float _MeridianWidthTransition;
+            float _MeridianWidthBlobSize;
+            float _MeridianWidthTaper;
 
             float4 _SunDir;
             float4 _MoonDir;
@@ -438,96 +452,211 @@ Shader "Custom/MinimalProceduralSkybox"
                 return lerp(0.75, 1.35, rnd);
             }
 
-            void ComputeMeridianData(float3 dir, float t, out float coreMask, out float glowMask, out float3 lineColor)
-            {
-                dir = normalize(dir);
+void GetMeridianLineShape(float stableLineId, float y01, float t, out float centerOffset, out float cornerMask, out float widthMul)
+{
+    centerOffset = 0.0;
+    cornerMask = 0.0;
 
-                float longitude = atan2(dir.x, dir.z);
-                float lon01 = longitude / (2.0 * SKY_PI) + 0.5;
-                float y01 = saturate(dir.y * 0.5 + 0.5);
+    float segCount = max(4.0, _MeridianSegmentCount);
+    float sharpWidth = max(0.0015, _MeridianCornerSharpness);
+    float timePhase = t * _MeridianMotionSpeed;
 
-                float grid = lon01 * _MeridianCount;
-                float lineId = floor(grid);
-                float cellCenter = lineId + 0.5;
+    // -----------------------------
+    // ФОРМА ЛИНИИ
+    // -----------------------------
+    centerOffset += (Hash13(float3(stableLineId * 0.137, 1.71, 6.21)) - 0.5) * _MeridianAngularity * 0.30;
 
-                float timePhase = t * _MeridianMotionSpeed;
+    [loop]
+    for (int s = 1; s < 40; s++)
+    {
+        if (s >= (int)segCount)
+            break;
 
-                // Линия строится как непрерывная вертикаль + накопительные боковые сдвиги
-                float centerOffset = 0.0;
-                float cornerMask = 0.0;
+        float sf = (float)s / segCount;
 
-                // Небольшой базовый сдвиг на линию, чтобы они не были слишком одинаковыми
-                float baseShift = (Hash13(float3(lineId * 0.173, 5.31, 2.17)) - 0.5) * _MeridianAngularity * 0.35;
-                centerOffset += baseShift;
+        float posRnd = Hash13(float3(stableLineId * 0.41 + 3.1, sf * 8.13, 7.7));
+        float posJitter = (posRnd - 0.5) * (1.0 / segCount) * 1.25;
 
-                // Узкая зона перехода: почти "90 градусов", но без рваных прямоугольников
-                float cornerWidth = 0.020;
+        float bendPos = saturate(
+            sf +
+            posJitter +
+            sin(timePhase * 0.45 + stableLineId * 0.29 + sf * 12.0) * _MeridianMotion * 0.18
+        );
 
-                // Несколько редких изломов по высоте
-                [unroll]
-                for (int k = 0; k < 6; k++)
-                {
-                    float fk = (float)k;
+        float activeRnd = Hash13(float3(stableLineId * 0.83 + 1.1, s * 1.37, 2.17));
+        float active = step(0.22, activeRnd);
 
-                    // Где расположен излом по высоте
-                    float bendSeed = Hash13(float3(lineId * 0.371 + 1.7, fk * 1.913 + 2.4, 7.2));
-                    float bendY = lerp(0.10, 0.92, bendSeed);
+        float dirRnd = Hash13(float3(stableLineId * 0.29 + 9.1, s * 1.91, 4.7));
+        float bendDir = dirRnd < 0.5 ? -1.0 : 1.0;
 
-                    // Не каждый потенциальный излом активен
-                    float bendActive = step(0.42, Hash13(float3(lineId * 0.611 + 3.8, fk * 0.771 + 0.9, 5.6)));
+        float ampRnd = pow(Hash13(float3(stableLineId * 0.53 + 6.4, s * 0.71, 8.8)), 0.65);
+        float bendAmp = lerp(0.70, 1.90, ampRnd) * _MeridianAngularity * _MeridianBendStrength;
 
-                    // Направление сдвига
-                    float bendDirRnd = Hash13(float3(lineId * 0.291 + 7.1, fk * 1.137 + 4.2, 8.6));
-                    float bendDir = bendDirRnd < 0.5 ? -1.0 : 1.0;
+        float stepMask = smoothstep(bendPos - sharpWidth, bendPos + sharpWidth, y01);
+        centerOffset += active * bendDir * bendAmp * stepMask;
 
-                    // Сила сдвига
-                    float bendAmpRnd = lerp(0.70, 1.30, Hash13(float3(lineId * 0.481 + 2.1, fk * 0.533 + 6.2, 1.9)));
-                    float bendAmount = bendDir * _MeridianAngularity * 1.05 * bendAmpRnd;
+        float localCorner = 1.0 - smoothstep(sharpWidth * 0.8, sharpWidth * 4.0, abs(y01 - bendPos));
+        cornerMask = max(cornerMask, active * localCorner);
+    }
 
-                    // Очень лёгкое шевеление точки излома
-                    float bendMotion = sin(timePhase * 0.45 + fk * 1.73 + lineId * 0.37) * _MeridianMotion * 0.25;
-                    float bendPos = bendY + bendMotion;
+    float plateau = floor(y01 * segCount) / segCount;
+    centerOffset += sin(plateau * 17.0 + stableLineId * 0.77 + timePhase * 0.4) * _MeridianMotion * 0.05;
 
-                    // После излома линия уже смещена — это и даёт цельный "ствол"
-                    float bendStep = smoothstep(bendPos - cornerWidth, bendPos + cornerWidth, y01);
-                    centerOffset += bendActive * bendAmount * bendStep;
+    // -----------------------------
+    // ТОЛЩИНА ЛИНИИ
+    // -----------------------------
 
-                    // Маска угла — слегка утолщаем/подсвечиваем место поворота
-                    float localCorner = 1.0 - smoothstep(cornerWidth * 0.75, cornerWidth * 2.2, abs(y01 - bendPos));
-                    cornerMask = max(cornerMask, bendActive * localCorner);
-                }
+    // базовая толщина конкретной линии
+    float baseWidth = lerp(0.42, 0.95, Hash13(float3(stableLineId * 0.151, 2.37, 0.0)));
 
-                // Очень слабое живое дыхание, чтобы линия не была мёртвой
-                centerOffset += sin(y01 * 2.7 + lineId * 0.61 + timePhase * 0.25) * _MeridianMotion * 0.08;
+    // общий taper по высоте:
+    // снизу чуть жирнее, кверху уже
+    float topBottomTaper = lerp(
+        1.0 + _MeridianWidthTaper,
+        1.0 - _MeridianWidthTaper * 0.55,
+        smoothstep(0.0, 1.0, y01)
+    );
 
-                // Ширина почти постоянная, без "квадратных" скачков
-                float widthRnd = lerp(0.94, 1.08, Hash13(float3(lineId * 0.151, 2.37, 0.0)));
-                float lineWidth = _MeridianWidth * widthRnd * (1.0 + cornerMask * 0.10);
+    // локальные "раздутия" по длине линии — это главное отличие от прошлой версии
+    float blobWidth = 0.0;
 
-                float delta = abs(grid - (cellCenter + centerOffset));
+    [unroll]
+    for (int b = 0; b < 5; b++)
+    {
+        float fb = (float)b;
 
-                coreMask = 1.0 - smoothstep(lineWidth, lineWidth + _MeridianSoftness, delta);
-                glowMask = 1.0 - smoothstep(lineWidth * 2.15, lineWidth * 2.15 + _MeridianSoftness * 2.3, delta);
+        float blobPos = lerp(
+            0.08, 0.94,
+            Hash13(float3(stableLineId * 0.91 + 2.7, fb * 1.73, 5.9))
+        );
 
-                // Перелив цвета вдоль линии
-                float phase1 = y01 * _MeridianColorFlowScale - t * _MeridianColorFlowSpeed + lineId * 0.41;
-                float phase2 = y01 * (_MeridianColorFlowScale * 0.63) + t * (_MeridianColorFlowSpeed * 0.73) + lineId * 0.89 + 1.7;
-                float phase3 = y01 * (_MeridianColorFlowScale * 1.21) - t * (_MeridianColorFlowSpeed * 0.51) + lineId * 0.23 + 4.2;
+        float blobRadius = lerp(
+            _MeridianWidthBlobSize * 0.55,
+            _MeridianWidthBlobSize * 1.55,
+            Hash13(float3(stableLineId * 0.37 + 8.2, fb * 0.93, 1.4))
+        );
 
-                float w1 = 0.5 + 0.5 * sin(phase1);
-                float w2 = 0.5 + 0.5 * sin(phase2);
-                float w3 = 0.5 + 0.5 * sin(phase3);
+        float blobStrength = lerp(
+            0.35, 1.55,
+            Hash13(float3(stableLineId * 0.63 + 4.1, fb * 1.31, 7.2))
+        );
 
-                float3 aurora =
-                    _MeridianColorA.rgb * w1 +
-                    _MeridianColorB.rgb * w2 +
-                    _MeridianColorC.rgb * w3;
+        float blobMask = 1.0 - smoothstep(
+            blobRadius,
+            blobRadius * 1.75,
+            abs(y01 - blobPos)
+        );
 
-                aurora /= max(w1 + w2 + w3, 0.0001);
+        blobWidth += blobMask * blobStrength;
+    }
 
-                float shimmer = 0.84 + 0.16 * sin(phase1 * 1.55 + phase2 * 0.95);
-                lineColor = saturate(aurora * shimmer);
-            }
+    // лёгкая ступенчатая модуляция, чтобы между blob-ами линия не была мёртвой
+    float bandPhase = y01 * (segCount * 1.35) + stableLineId * 1.17;
+    float bandMask = 0.5 + 0.5 * sin(bandPhase);
+    bandMask = lerp(0.80, 1.18, pow(bandMask, 1.15));
+
+    // чуть-чуть живого шума вдоль линии
+    float microWidth =
+        (FBM(float3(stableLineId * 0.53 + 1.7, y01 * 5.5, t * 0.06)) - 0.5) *
+        0.18;
+
+    widthMul =
+        baseWidth * topBottomTaper * bandMask +
+        blobWidth * _MeridianWidthVariation +
+        microWidth;
+
+    widthMul = max(0.18, widthMul);
+
+    // углы можно дополнительно утолщать
+    widthMul *= 1.0 + cornerMask * _MeridianCornerThicknessBoost * 0.22;
+}
+
+void ComputeMeridianData(float3 dir, float t, out float coreMask, out float glowMask, out float3 lineColor)
+{
+    dir = normalize(dir);
+
+    float longitude = atan2(dir.x, dir.z);
+    float lon01 = longitude / (2.0 * SKY_PI) + 0.5;
+    float y01 = saturate(dir.y * 0.5 + 0.5);
+
+    float grid = lon01 * _MeridianCount;
+    float baseId = floor(grid);
+
+    float bestDelta = 9999.0;
+    float bestLineId = 0.0;
+    float bestCornerMask = 0.0;
+    float bestWidthMul = 1.0;
+
+    // проверяем соседние линии, потому что расстояние между ними теперь неравномерное
+    [unroll]
+    for (int n = -2; n <= 2; n++)
+    {
+        float rawLineId = baseId + n;
+
+        float stableLineId = rawLineId;
+        if (stableLineId < 0.0) stableLineId += _MeridianCount;
+        if (stableLineId >= _MeridianCount) stableLineId -= _MeridianCount;
+
+        // нерегулярная дистанция между линиями
+        float spacingRndA = Hash13(float3(stableLineId * 0.197, 7.13, 1.93));
+        float spacingRndB = Hash13(float3(stableLineId * 0.611, 5.11, 9.30));
+        float clusterRnd  = Hash13(float3(stableLineId * 0.411, 2.17, 6.83));
+
+        float spacingShift = (spacingRndA - 0.5) * 2.0 * _MeridianSpacingJitter;
+
+        // иногда соседние линии подтягиваются ближе друг к другу
+        float clusterDir = spacingRndB < 0.5 ? -1.0 : 1.0;
+        float clusterAmt = step(0.72, clusterRnd) * lerp(0.10, 0.32, clusterRnd) * _MeridianSpacingJitter;
+        spacingShift += clusterDir * clusterAmt;
+
+        spacingShift = clamp(spacingShift, -0.46, 0.46);
+
+        float centerOffset;
+        float cornerMask;
+        float widthMul;
+        GetMeridianLineShape(stableLineId, y01, t, centerOffset, cornerMask, widthMul);
+
+        float candidateCenter = rawLineId + 0.5 + spacingShift + centerOffset;
+        float delta = abs(grid - candidateCenter);
+
+        if (delta < bestDelta)
+        {
+            bestDelta = delta;
+            bestLineId = stableLineId;
+            bestCornerMask = cornerMask;
+            bestWidthMul = widthMul;
+        }
+    }
+
+    float lineWidth =
+        _MeridianWidth *
+        bestWidthMul *
+        (1.0 + bestCornerMask * _MeridianCornerThicknessBoost);
+
+    float coreSoftness = max(_MeridianSoftness * 0.45, lineWidth * 0.12);
+    float glowSoftness = max(_MeridianSoftness * 1.15, lineWidth * 0.34);
+
+    coreMask = 1.0 - smoothstep(lineWidth, lineWidth + coreSoftness, bestDelta);
+    glowMask = 1.0 - smoothstep(lineWidth * 1.85, lineWidth * 1.85 + glowSoftness, bestDelta);
+
+    float phase1 = y01 * _MeridianColorFlowScale - t * _MeridianColorFlowSpeed + bestLineId * 0.41;
+    float phase2 = y01 * (_MeridianColorFlowScale * 0.63) + t * (_MeridianColorFlowSpeed * 0.73) + bestLineId * 0.89 + 1.7;
+    float phase3 = y01 * (_MeridianColorFlowScale * 1.21) - t * (_MeridianColorFlowSpeed * 0.51) + bestLineId * 0.23 + 4.2;
+
+    float w1 = 0.5 + 0.5 * sin(phase1);
+    float w2 = 0.5 + 0.5 * sin(phase2);
+    float w3 = 0.5 + 0.5 * sin(phase3);
+
+    float3 aurora =
+        _MeridianColorA.rgb * w1 +
+        _MeridianColorB.rgb * w2 +
+        _MeridianColorC.rgb * w3;
+
+    aurora /= max(w1 + w2 + w3, 0.0001);
+
+    float shimmer = 0.84 + 0.16 * sin(phase1 * 1.55 + phase2 * 0.95);
+    lineColor = saturate(aurora * shimmer);
+}
 
             fixed4 frag(v2f i) : SV_Target
             {
