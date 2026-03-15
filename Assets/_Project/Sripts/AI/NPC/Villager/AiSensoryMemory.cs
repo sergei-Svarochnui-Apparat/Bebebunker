@@ -7,7 +7,7 @@ public class AiMemory
     {
         get
         {
-            return Time.time - lastSeen;
+            return Time.time - lastSeen;//15 - 12 = 3 секунды, а значит 
         }
     }
     public GameObject gameObject;
@@ -31,7 +31,8 @@ public class AiSensoryMemory
 
     public void UpdateSenses(AISensor sensor)
     {
-        int targets = sensor.Filter(characters,"Character");
+        int targets = sensor.Filter(characters, sensor.layers);
+        
         for (int i = 0; i < targets; i++)
         {
             GameObject target = characters[i];
@@ -47,7 +48,7 @@ public class AiSensoryMemory
         memory.direction = target.transform.position - agent.transform.position;
         memory.distance = memory.direction.magnitude;
         memory.angle = Vector3.Angle(agent.transform.forward, memory.direction);
-        memory.lastSeen = Time.time;
+        memory.lastSeen = Time.time; //1-ый элемент записан на 3 секунде, 2-ой элемент записан на 5 секунде
     }
     public AiMemory FetchMemory(GameObject gameObject)
     {
@@ -56,14 +57,15 @@ public class AiSensoryMemory
         {
             memory = new AiMemory();
             memories.Add(memory);
-        } 
+        }
         return memory;
     }
 
-    public void ForgetMemories(float olderThan)
+    public void ForgetMemories(float olderThan) //очищаем память точнее список с AiMemory //TODO:Проблема с Destroy НПС
     {
         memories.RemoveAll(m => m.Age > olderThan);
         memories.RemoveAll(m => !m.gameObject);
+        //memories.RemoveAll(m => m.gameObject == null);
         //memories.RemoveAll(m => m.gameObject.GetComponent<Health>().IsDead());
     }
 }

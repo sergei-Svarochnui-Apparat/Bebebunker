@@ -3,69 +3,68 @@ using UnityEngine;
 public class VisionAttackCollectVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _collectVillagerStateMachine;
-    //Для интервала
-    private float _timerFor = 0f;
-    //Для таймера
-    private float timeForAttack;//Сколько секунд для перехода в атаку наблюдение
+    
+    private Vector3 _lastPos;
+    
     public VisionAttackCollectVillagerState(CollectVillagerStateMachine collectVillagerStateMachine)
     {
         _collectVillagerStateMachine = collectVillagerStateMachine;
     }
-    void VisionPos()
+    void EnterTargeting()
     {
-        //Debug.Log(_collectVillagerStateMachine.currentCollectVillager._aiManager.Sensor.IsVisionObj);
-        
-        // if (_collectVillagerStateMachine.)
-        // {
-        //     
-        // }
-        // if (_collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject != null && _collectVillagerStateMachine.currentCollectVillager._aiSensor.IsInSight(_collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject))
-        // {
-        //     _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_collectVillagerStateMachine.currentCollectVillager._aiSensor.tempObject.transform.position);
-        // }
-        // else
-        // {
-        //     _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.ResetPath();
-        //     _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
-        //     _collectVillagerStateMachine.currentCollectVillager._aiSensor.isScanning = true;
-        // }
+        if (_collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.TargetInSight)
+        {
+            Vector3 targetPos = _collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.TargetPosition;
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(targetPos);
+            _lastPos = targetPos;
+        }
+        else
+        {
+            _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
+        }
     }
+
+    void ExecuteTargeting()
+    {
+        if (_collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.TargetInSight)
+        {
+            Vector3 targetPos = _collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.TargetPosition;
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(targetPos);
+            _lastPos = targetPos;
+        }
+        else
+        {
+            _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(_lastPos); //?
+        }
+    }
+
+    // void TargetPosCheck()
+    // {
+    //     Vector3 targetPos = _collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.TargetPosition;
+    //     _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.SetDestination(targetPos);
+    //     _lastPos = targetPos;
+    // }
+    void Attack()
+    {
+        _collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.Target.TryGetComponent<Health>(out Health health);
+        health.TakeDamage(25);
+    }
+    
     public void Enter()
     {
-        //if ()
-        {
-            
-        }
-        //else
-        {
-            
-        }
+        EnterTargeting();
     }
     public void Execute()
     {
-        // _timerFor -= Time.deltaTime;
-        // if (_timerFor < 0)
-        // {
-        //     _timerFor += 0.25f;
-        //     VisionPos();
-        // }
-        // timeForAttack -= Time.deltaTime;
-        // if (timeForAttack < 0)
-        // {
-        //     _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.VisionAttackVillagerState);
-        // }
-        // if (!_collectVillagerStateMachine.currentCollectVillager.navMeshAgent.pathPending && 
-        //     _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.remainingDistance <= _collectVillagerStateMachine.currentCollectVillager.navMeshAgent.stoppingDistance)
-        // {
-        //     //_collectVillagerStateMachine.currentCollectVillager.DestroyEnemy(_collectVillagerStateMachine.currentCollectVillager._aiSensor.memoryLastObj);
-        //     _collectVillagerStateMachine.TransitionTo(_collectVillagerStateMachine.LootState);
-        // }
+        ExecuteTargeting();
+        if (Input.GetMouseButtonDown(0) && _collectVillagerStateMachine.currentCollectVillager._aiManager.TargetingSystem.TargetInSight)
+        {
+            Attack();
+        }
     }
 
     public void Exit()
     {
-        // _timerFor = 0f;
-        // timeForAttack = 0f;
-        //_collectVillagerStateMachine.currentCollectVillager._aiSensor.isScanning = true;
+
     }
 }

@@ -16,9 +16,10 @@ GameObject:
   - component: {fileID: 9138578172071818889}
   - component: {fileID: 4477015281401889662}
   - component: {fileID: 6512957856659009117}
+  - component: {fileID: 1132143420948712272}
   - component: {fileID: 8257471894826343960}
   - component: {fileID: 68738784670110490}
-  m_Layer: 0
+  m_Layer: 18
   m_Name: npcTested3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -169,18 +170,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   distance: 10
-  angle: 30
+  angle: 62.5
   height: 1
-  meshColor: {r: 1, g: 0, b: 0, a: 1}
+  meshColor: {r: 1, g: 1, b: 1, a: 0.12941177}
   layers:
     serializedVersion: 2
-    m_Bits: 65536
+    m_Bits: 262144
   occlusionLayers:
     serializedVersion: 2
     m_Bits: 0
   Objects: []
-  tempObject: {fileID: 0}
-  memoryLastObj: {fileID: 0}
+--- !u!114 &1132143420948712272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955328137314080174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd6b58de7d76ac145b8218c24bbe8352, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  memorySpan: 3
+  distanceWeight: 1
+  angleWeight: 1
+  ageWeight: 1
 --- !u!114 &8257471894826343960
 MonoBehaviour:
   m_ObjectHideFlags: 0

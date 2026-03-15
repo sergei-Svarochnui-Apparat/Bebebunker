@@ -20,6 +20,7 @@ public class VisionAttackVillagerState : IVillagerState
         //     _stateMachine.currentVillager.navMeshAgent.ResetPath();
         //     _stateMachine.TransitionTo(_stateMachine.DefaultState);
         // }
+        
     }
     public void Enter()
     {
@@ -27,10 +28,10 @@ public class VisionAttackVillagerState : IVillagerState
     }
     public void Execute()
     {
-        
+
     }
     public void Exit()
     {
-        
+
     }
 }

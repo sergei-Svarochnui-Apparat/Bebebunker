@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.AI;
 
 public class AISensor : MonoBehaviour
 {
@@ -26,60 +27,42 @@ public class AISensor : MonoBehaviour
     void Start()
     {
         scanInterval = 0.33f; // пока интервал в секунду
+	
     }
-
     void FixedUpdate() //раз в 1 сек проверка на сканирование
-    {        
+    {       
         scanTimer -= Time.deltaTime;
         if (scanTimer < 0)
         {
             scanTimer += scanInterval;
             Scan();
         }
+        if (Objects.Count > 0)
+        {
+            IsVisionObj = true;
+        }
+        else
+            IsVisionObj = false;
+        
+        // print(layers);
+        // print(layers.value);
     }
     private void Scan()
     {
-        count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
+        count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide); 
         Objects.Clear();
         for (int i = 0; i < count; ++i) //проблема это работает с одним обьектом который в зоне видимости как только появится 2-ой обьект вне зоны видимости IsVisionObj будет фальш
         {
             GameObject obj = colliders[i].gameObject;
             if (IsInSight(obj))
             {
+                // if (TryGetComponent<Collider>(out Collider collider))
+                // {
+                //     
+                // }
                 Objects.Add(obj);
-                //IsVisionObj = true;
-            }
-            else
-            {
-                //IsVisionObj = false;
             }
         }
-        
-        //if (Objects[0].gameObject )
-        //Debug.Log($"Видимых объектов: {Objects.Count}, IsVisionObj = {IsVisionObj}");
-        //Debug.Log(IsVisionObj);
-        // if (count > 0 && Objects) //пробую я когда заднюю давал
-        // {
-        //     //tempObject = colliders[0].gameObject; // Первый попавшийся
-        //     //memoryLastObj = tempObject;
-        //     IsVisionObj = true;
-        // }
-        // else
-        // {
-        //     //tempObject = null;
-        //     IsVisionObj = false;
-        //     //return;
-        // }
-        
-        // if (tempObject != null && IsInSight(tempObject))
-        // {
-        //     //EnemyVision.Invoke();
-        //     IsVisionObj = true;
-        // }
-        // else
-        // {
-        //     IsVisionObj = false;
-        // }
     }
     public bool IsInSight(GameObject obj)
     {
@@ -214,22 +197,40 @@ public class AISensor : MonoBehaviour
         }
     }
 
-    public int Filter(GameObject[] buffer, string layerName) //фильтрация объектов
+    // public int Filter(GameObject[] buffer, string layerName) //фильтрация объектов
+    // {
+    //     
+    //     int layer = layers.value;
+    //     int count = 0;
+    //     foreach (var obj in Objects)
+    //     {
+    //         if(obj.layer == layer)
+    //         {
+    //             buffer[count++] = obj;
+    //         }
+    //
+    //         if (buffer.Length == count)
+    //         {
+    //             break;
+    //         }
+    //     }
+    //     return count;
+    // }
+    public int Filter(GameObject[] buffer, LayerMask layers)
     {
-        int layer = LayerMask.NameToLayer(layerName);
         int count = 0;
+
         foreach (var obj in Objects)
         {
-            if(obj.layer == layer)
+            if (((1 << obj.layer) & layers.value) != 0)
             {
+                if (count >= buffer.Length)
+                    break;
+
                 buffer[count++] = obj;
             }
-
-            if (buffer.Length == count)
-            {
-                break;
-            }
         }
+
         return count;
     }
 }

@@ -4,7 +4,8 @@ using UnityEngine;
 public class AIManager : MonoBehaviour
 {
     public AISensor Sensor { get; private set; }
-
+    public AiTargetingSystem  TargetingSystem { get; private set; }
+    
     public event Action OnVisionAttack;
     public event Action OnDefault;
     public event Action OnEat;
@@ -50,6 +51,7 @@ public class AIManager : MonoBehaviour
     public void Start()
     {
         Sensor = GetComponent<AISensor>();
+        TargetingSystem = GetComponent<AiTargetingSystem>();
     }
     private void Update()
     {
