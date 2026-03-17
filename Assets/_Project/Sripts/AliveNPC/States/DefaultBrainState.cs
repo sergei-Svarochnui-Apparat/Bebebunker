@@ -11,20 +11,31 @@ public class DefaultBrainState : IBrainState
     
     public void Enter()
     {
-        
+        Debug.LogWarning("Default");
     }
     
     public void Execute()
     {
         _stateMachine.brain.Decay();
         
-        //Debug.Log(_stateMachine.brain.Fear + ", " + _stateMachine.brain.Aggression + ", " + _stateMachine.brain.Interest);
-        //Debug.Log(_stateMachine.brain.Aggression);
-        if (_stateMachine.brain.Aggression >= _stateMachine.brain.AggressionThreshold)
+        float fear = _stateMachine.brain.Fear;
+        float aggro = _stateMachine.brain.Aggression;
+        float interest = _stateMachine.brain.Interest;
+        
+        if (fear >= _stateMachine.brain.FearThreshold && fear > aggro && fear > interest)
+        {
+            _stateMachine.TransitionTo(_stateMachine.RunState);
+        }
+        
+        if (aggro >= _stateMachine.brain.AggressionThreshold && aggro > fear && aggro > interest)
         {
             _stateMachine.TransitionTo(_stateMachine.Attack);
         }
-
+        
+        if (interest >= _stateMachine.brain.InterestThreshold && interest > fear && interest > aggro)
+        {
+            _stateMachine.TransitionTo(_stateMachine.GoToTakeLoot);
+        }
     }
 
     public void Exit()

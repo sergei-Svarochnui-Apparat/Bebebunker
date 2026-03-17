@@ -74,6 +74,6 @@ public class DayNightTimer : MonoBehaviour
 
     public void PrintTime(int hours, int minutes)
     {
-        print($"{hours:00}:{minutes:00}");
+        //print($"{hours:00}:{minutes:00}");
     }
 }

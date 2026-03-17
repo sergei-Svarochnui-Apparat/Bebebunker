@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using Random = UnityEngine.Random;
 
 public class NPC_Stats : MonoBehaviour
 {
@@ -33,6 +34,6 @@ public class NPC_Stats : MonoBehaviour
         CurrentInventoryValue = value;
         OnInvValueChanged?.Invoke();
     }
-    
-    
+
+
 }

@@ -9,6 +9,7 @@ public class NpcCollectBrainStateMachine
     public IBrainState DefaultState { get; private set; }
     public IBrainState Attack { get; private set; }
     public IBrainState RunState { get; private set; }
+    public IBrainState GoToTakeLoot { get; private set; }
 
     public NpcCollectBrainStateMachine(Brain brain)
     {
@@ -17,6 +18,7 @@ public class NpcCollectBrainStateMachine
         DefaultState = new DefaultBrainState(this);
         RunState = new RunBrainState(this);
         Attack = new AttackCollectBrainState(this);
+        GoToTakeLoot = new GoToTakeLootState(this);
     }
     
     public void Initialize(IBrainState newState)

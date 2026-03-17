@@ -1,9 +1,17 @@
 using System;
 using UnityEngine;
 
-[RequireComponent(typeof(AIManager), typeof(AISensor))]
+[RequireComponent(typeof(AIManager), typeof(NewAiSensor))]
 public abstract class Brain : MonoBehaviour
 {
+    [SerializeField] private int aggressionThreshold ;
+    [SerializeField] private int fearThreshold;
+    [SerializeField] private int interestThreshold;
+
+    public int AggressionThreshold => aggressionThreshold;
+    public int FearThreshold => fearThreshold;
+    public int InterestThreshold => interestThreshold;
+    
     public AIManager aiManager { get; private set; }
     public float Fear { get; set; }
     public float Aggression { get; set; }
@@ -11,7 +19,6 @@ public abstract class Brain : MonoBehaviour
     public float Hunger { get; set; }
 
     public int MaxValue;
-    public int AggressionThreshold;
 
     public virtual void Awake()
     {
