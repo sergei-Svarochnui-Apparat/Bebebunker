@@ -1,20 +1,24 @@
 using UnityEngine;
 
-public class NpcBrainStateMachine 
+public class NpcCollectBrainStateMachine 
 {
     public Brain brain { get; private set; }
     
     public IBrainState CurrentState { get; private set; }
     
     public IBrainState DefaultState { get; private set; }
+    public IBrainState Attack { get; private set; }
     public IBrainState RunState { get; private set; }
+    public IBrainState GoToTakeLoot { get; private set; }
 
-    public NpcBrainStateMachine(Brain brain)
+    public NpcCollectBrainStateMachine(Brain brain)
     {
         this.brain = brain;
 
         DefaultState = new DefaultBrainState(this);
         RunState = new RunBrainState(this);
+        Attack = new AttackCollectBrainState(this);
+        GoToTakeLoot = new GoToTakeLootState(this);
     }
     
     public void Initialize(IBrainState newState)
