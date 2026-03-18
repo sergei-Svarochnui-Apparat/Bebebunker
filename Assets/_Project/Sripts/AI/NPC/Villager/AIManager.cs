@@ -3,22 +3,54 @@ using UnityEngine;
 
 public class AIManager : MonoBehaviour
 {
-    public AISensor Sensor { get; private set; }
-    public AiTargetingSystem  TargetingSystem { get; private set; }
+    public NewAiSensor  Sensor { get; private set; }
     
-    public event Action OnVisionAttack;
+    public EnemyObj BestEnemy { get; private set; }
+    public ValuablesObj BestValuable { get; private set; }
+    
+    public event Action OnAttack;
     public event Action OnDefault;
     public event Action OnEat;
     public event Action OnEnergy;
     public event Action OnSentiment;
     public event Action OnEnergyLong;
     public event Action OnRunToCover;
-    public event Action OnFoldItem;
+    public event Action OnGoToLoot;
+    
+    // Для мозга
+    public event Action OnCompleteLooting;
+    
+    
+    public void Awake()
+    {
+        Sensor = GetComponent<NewAiSensor>();
+    }
+    
+    
+    private void OnEnable()
+    {
+        if (Sensor != null)
+            Sensor.OnVisionUpdated += RefreshPerception;
+    }
+    
+    private void OnDisable()
+    {
+        if (Sensor != null)
+            Sensor.OnVisionUpdated -= RefreshPerception;
+    }
+    
+    private void RefreshPerception()
+    {
+        BestEnemy = Sensor.BestEnemy;
+        BestValuable = Sensor.BestValuable;
+    }
+    
+    
 
     // methods
-    public void VisionAttack()
+    public void Attack()     
     {
-        OnVisionAttack?.Invoke();
+        OnAttack?.Invoke();
     }
     public void DefaultState()
     {
@@ -44,15 +76,20 @@ public class AIManager : MonoBehaviour
     {
         OnRunToCover?.Invoke();
     }
-    public void FoldItem()
+
+    public void GoToLoot()
     {
-        OnFoldItem?.Invoke();
+        OnGoToLoot?.Invoke();
     }
-    public void Start()
+    
+    // Для мозга
+    public void CompleteLooting()
     {
-        Sensor = GetComponent<AISensor>();
-        TargetingSystem = GetComponent<AiTargetingSystem>();
+        OnCompleteLooting?.Invoke();
     }
+
+
+    
     private void Update()
     {
         

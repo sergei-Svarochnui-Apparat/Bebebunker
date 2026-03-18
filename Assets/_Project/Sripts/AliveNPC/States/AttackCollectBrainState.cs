@@ -27,7 +27,7 @@ public class AttackCollectBrainState : IBrainState
     {
         _stateMachine.brain.Decay();
 
-        if (_stateMachine.brain.Aggression <= 20 && _canSwapState)
+        if (_stateMachine.brain.Aggression < _stateMachine.brain.AggressionThreshold && _canSwapState)
         {
             _stateMachine.TransitionTo(_stateMachine.DefaultState);
         }
@@ -48,6 +48,6 @@ public class AttackCollectBrainState : IBrainState
 
     public void Exit()
     {
-
+        _stateMachine.brain.Interest = 0.4f;
     }
 }
