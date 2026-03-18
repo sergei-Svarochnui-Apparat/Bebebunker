@@ -3,31 +3,18 @@ using UnityEngine;
 
 public class AIManager : MonoBehaviour
 {
-<<<<<<< HEAD:Assets/_Project/Sripts/AI/NPC/Villager/AIManager.cs
-    public AISensor Sensor { get; private set; }
-    public AiTargetingSystem  TargetingSystem { get; private set; }
-    
-    public event Action OnVisionAttack;
-=======
     public NewAiSensor  Sensor { get; private set; }
     
     public EnemyObj BestEnemy { get; private set; }
     public ValuablesObj BestValuable { get; private set; }
     
     public event Action OnAttack;
->>>>>>> feature/451:Assets/_Project/Sripts/AI/AIManager.cs
     public event Action OnDefault;
     public event Action OnEat;
     public event Action OnEnergy;
     public event Action OnSentiment;
     public event Action OnEnergyLong;
     public event Action OnRunToCover;
-<<<<<<< HEAD:Assets/_Project/Sripts/AI/NPC/Villager/AIManager.cs
-    public event Action OnFoldItem;
-
-    // methods
-    public void VisionAttack()
-=======
     public event Action OnGoToLoot;
     
     // Для мозга
@@ -62,9 +49,8 @@ public class AIManager : MonoBehaviour
 
     // methods
     public void Attack()     
->>>>>>> feature/451:Assets/_Project/Sripts/AI/AIManager.cs
     {
-        OnVisionAttack?.Invoke();
+        OnAttack?.Invoke();
     }
     public void DefaultState()
     {
@@ -90,17 +76,6 @@ public class AIManager : MonoBehaviour
     {
         OnRunToCover?.Invoke();
     }
-<<<<<<< HEAD:Assets/_Project/Sripts/AI/NPC/Villager/AIManager.cs
-    public void FoldItem()
-    {
-        OnFoldItem?.Invoke();
-    }
-    public void Start()
-    {
-        Sensor = GetComponent<AISensor>();
-        TargetingSystem = GetComponent<AiTargetingSystem>();
-    }
-=======
 
     public void GoToLoot()
     {
@@ -115,7 +90,6 @@ public class AIManager : MonoBehaviour
 
 
     
->>>>>>> feature/451:Assets/_Project/Sripts/AI/AIManager.cs
     private void Update()
     {
         
