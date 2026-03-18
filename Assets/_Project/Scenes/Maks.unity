@@ -257,7 +257,7 @@ GameObject:
   - component: {fileID: 44197896}
   - component: {fileID: 44197897}
   - component: {fileID: 44197898}
-  m_Layer: 13
+  m_Layer: 18
   m_Name: Capsule
   m_TagString: NPC
   m_Icon: {fileID: 0}
@@ -447,14 +447,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   distance: 10
   viewAngle: 75
-  eyeHeight: 1.2
+  eyeHeight: 0.5
   layers:
     serializedVersion: 2
-    m_Bits: 262152
-  occlusionLayers:
+    m_Bits: 786440
+  enemyOcclusionLayers:
     serializedVersion: 2
-    m_Bits: 0
-  scanInterval: 0.33
+    m_Bits: 262145
+  valuableOcclusionLayers:
+    serializedVersion: 2
+    m_Bits: 9
+  scanInterval: 0.3
   maxColliders: 25
   drawGizmos: 1
   drawOnlyWhenSelected: 0
@@ -651,7 +654,7 @@ Transform:
   m_GameObject: {fileID: 232838321}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3, y: 0, z: 38}
+  m_LocalPosition: {x: 3, y: 1, z: 38}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1404,7 +1407,7 @@ Transform:
   m_GameObject: {fileID: 881889300}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3, y: 0, z: 43.5}
+  m_LocalPosition: {x: -1.24, y: 1, z: 45.92}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2054,7 +2057,7 @@ Transform:
   m_GameObject: {fileID: 1540370722}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.32006, y: 0, z: 38.87193}
+  m_LocalPosition: {x: 6.32006, y: 1, z: 38.87193}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

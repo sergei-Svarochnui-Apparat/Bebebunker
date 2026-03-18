@@ -9,7 +9,8 @@ public class NewAiSensor : MonoBehaviour
     [SerializeField] private float viewAngle = 35f; // полуугол конуса
     [SerializeField] private float eyeHeight = 1.2f;
     [SerializeField] private LayerMask layers;
-    [SerializeField] private LayerMask occlusionLayers;
+    [SerializeField] private LayerMask enemyOcclusionLayers;
+    [SerializeField] private LayerMask valuableOcclusionLayers;
     [SerializeField] private float scanInterval = 0.33f;
     [SerializeField] private int maxColliders = 25;
 
@@ -47,6 +48,12 @@ public class NewAiSensor : MonoBehaviour
     private EnemyObj previousBestEnemy;
     private ValuablesObj previousBestValuable;
     private bool previousIsVisionObj;
+    
+    private readonly Dictionary<EnemyObj, Vector3> enemySightPoints = new();
+    private readonly Dictionary<ValuablesObj, Vector3> valuableSightPoints = new();
+
+    private Vector3 bestEnemySightPoint;
+    private Vector3 bestValuableSightPoint;
 
     private void Awake()
     {
@@ -79,8 +86,13 @@ public class NewAiSensor : MonoBehaviour
         EnemyObjects.Clear();
         ValuableObjects.Clear();
 
+        enemySightPoints.Clear();
+        valuableSightPoints.Clear();
+        
         BestEnemy = null;
         BestValuable = null;
+        bestEnemySightPoint = default;
+        bestValuableSightPoint = default;
 
         float bestEnemyScore = float.MinValue;
         float bestValuableScore = float.MinValue;
@@ -115,12 +127,13 @@ public class NewAiSensor : MonoBehaviour
             if (obj == gameObject)
                 continue;
 
-            if (!IsInSight(obj, col))
+            if (!IsInSight(col, out Vector3 visiblePoint))
                 continue;
-
+            
             if (obj.TryGetComponent(out EnemyObj enemy))
             {
                 EnemyObjects.Add(enemy);
+                enemySightPoints[enemy] = visiblePoint;
 
                 float score = GetEnemyScore(enemy, myPos);
                 if (debugVerbose)
@@ -130,6 +143,7 @@ public class NewAiSensor : MonoBehaviour
                 {
                     bestEnemyScore = score;
                     BestEnemy = enemy;
+                    bestEnemySightPoint = visiblePoint;
                 }
 
                 continue;
@@ -138,6 +152,7 @@ public class NewAiSensor : MonoBehaviour
             if (obj.TryGetComponent(out ValuablesObj valuable))
             {
                 ValuableObjects.Add(valuable);
+                valuableSightPoints[valuable] = visiblePoint;
 
                 float score = GetValuableScore(valuable, myPos);
                 if (debugVerbose)
@@ -147,6 +162,7 @@ public class NewAiSensor : MonoBehaviour
                 {
                     bestValuableScore = score;
                     BestValuable = valuable;
+                    bestValuableSightPoint = visiblePoint;
                 }
             }
         }
@@ -202,55 +218,103 @@ public class NewAiSensor : MonoBehaviour
         return valuable.cost - sqrDist * 0.05f;
     }
 
-    public bool IsInSight(GameObject obj, Collider targetCollider = null)
+    public bool IsInSight(Collider targetCollider, out Vector3 visiblePoint)
     {
+        visiblePoint = default;
+
+        if (targetCollider == null)
+            return false;
+
         Vector3 eye = transform.position + Vector3.up * eyeHeight;
-        Vector3 target = targetCollider != null
-            ? targetCollider.bounds.center
-            : obj.transform.position;
 
-        Vector3 direction = target - eye;
+        Bounds b = targetCollider.bounds;
+        Vector3 toCenter = b.center - eye;
 
-        if (direction.sqrMagnitude > distance * distance)
+        if (toCenter.sqrMagnitude > distance * distance)
+            return false;
+
+        LayerMask occlusionMask = GetOcclusionMask(targetCollider);
+        Vector3[] points = GetVisibilityPoints(targetCollider, eye);
+
+        for (int i = 0; i < points.Length; i++)
         {
-            if (debugVerbose)
-                Debug.Log($"[{name}] {obj.name} не прошел по дистанции.");
+            Vector3 p = points[i];
+            Vector3 dir = p - eye;
+
+            if (dir.sqrMagnitude > distance * distance)
+                continue;
+
+            float angle = Vector3.Angle(transform.forward, dir);
+            if (angle > viewAngle)
+                continue;
+
+            bool blocked = Physics.Linecast(
+                eye,
+                p,
+                occlusionMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            if (!blocked)
+            {
+                visiblePoint = p;
+
+                if (debugDrawSightRays)
+                    Debug.DrawLine(eye, p, Color.green, scanInterval);
+
+                return true;
+            }
 
             if (debugDrawSightRays)
-                Debug.DrawLine(eye, target, Color.gray, scanInterval);
-
-            return false;
+                Debug.DrawLine(eye, p, Color.red, scanInterval);
         }
 
-        float deltaAngle = Vector3.Angle(transform.forward, direction);
-        if (deltaAngle > viewAngle)
-        {
-            if (debugVerbose)
-                Debug.Log($"[{name}] {obj.name} не прошел по 3D углу. angle={deltaAngle:F2}, max={viewAngle:F2}");
-
-            if (debugDrawSightRays)
-                Debug.DrawLine(eye, target, Color.blue, scanInterval);
-
-            return false;
-        }
-
-        if (Physics.Linecast(eye, target, occlusionLayers))
-        {
-            if (debugVerbose)
-                Debug.Log($"[{name}] {obj.name} перекрыт препятствием.");
-
-            if (debugDrawSightRays)
-                Debug.DrawLine(eye, target, Color.red, scanInterval);
-
-            return false;
-        }
-
-        if (debugDrawSightRays)
-            Debug.DrawLine(eye, target, Color.green, scanInterval);
-
-        return true;
+        return false;
     }
 
+    private Vector3[] GetVisibilityPoints(Collider col, Vector3 eye)
+    {
+        Bounds b = col.bounds;
+        Vector3 c = b.center;
+        Vector3 e = b.extents;
+
+        const float k = 0.9f;
+
+        float yOffset = e.y * k;
+        float xOffset = e.x * k;
+        float zOffset = e.z * k;
+
+        Vector3 upOffset = new Vector3(0f, yOffset, 0f);
+        Vector3 rightOffset = new Vector3(xOffset, 0f, 0f);
+        Vector3 forwardOffset = new Vector3(0f, 0f, zOffset);
+
+        return new Vector3[]
+        {
+            c,                      
+            c + rightOffset,        
+            c - rightOffset,
+            c + forwardOffset,
+            c - forwardOffset,
+            c + upOffset,           
+            c - upOffset,
+            col.ClosestPoint(eye)   
+        };
+    }
+    
+    private LayerMask GetOcclusionMask(Collider targetCollider)
+    {
+        if (targetCollider == null)
+            return 0;
+    
+        if (targetCollider.GetComponentInParent<EnemyObj>() != null)
+            return enemyOcclusionLayers;
+    
+        if (targetCollider.GetComponentInParent<ValuablesObj>() != null)
+            return valuableOcclusionLayers;
+    
+        return 0;
+    }
+    
     private void OnDrawGizmos()
     {
         if (!drawGizmos || drawOnlyWhenSelected)
@@ -272,7 +336,7 @@ public class NewAiSensor : MonoBehaviour
         Vector3 center = transform.position;
         Vector3 eye = center + Vector3.up * eyeHeight;
 
-        // Радиус
+        // Радиус обзора
         Gizmos.color = Color.white;
         Gizmos.DrawWireSphere(center, distance);
 
@@ -280,7 +344,7 @@ public class NewAiSensor : MonoBehaviour
         Gizmos.color = coneRayColor;
         Gizmos.DrawLine(eye, eye + transform.forward * distance);
 
-        // Границы "конуса" 4 лучами
+        // Границы конуса
         Vector3 upRay = Quaternion.AngleAxis(-viewAngle, transform.right) * transform.forward;
         Vector3 downRay = Quaternion.AngleAxis(viewAngle, transform.right) * transform.forward;
         Vector3 leftRay = Quaternion.AngleAxis(-viewAngle, transform.up) * transform.forward;
@@ -295,27 +359,47 @@ public class NewAiSensor : MonoBehaviour
         Gizmos.color = overlapColor;
         if (colliders != null)
         {
-            for (int i = 0; i < lastOverlapCount && i < colliders.Length; i++)
+            int count = Mathf.Min(lastOverlapCount, colliders.Length);
+            for (int i = 0; i < count; i++)
             {
-                if (colliders[i] != null)
-                    Gizmos.DrawSphere(colliders[i].transform.position, 0.12f);
+                Collider col = colliders[i];
+                if (col == null)
+                    continue;
+
+                Gizmos.DrawSphere(col.bounds.center, 0.12f);
             }
         }
 
-        // Все видимые враги
+        // Все видимые враги + точка видимости
         Gizmos.color = enemyColor;
         foreach (EnemyObj enemy in EnemyObjects)
         {
-            if (enemy == null) continue;
+            if (enemy == null)
+                continue;
+
             Gizmos.DrawSphere(enemy.transform.position, 0.20f);
+
+            if (enemySightPoints.TryGetValue(enemy, out Vector3 sightPoint))
+            {
+                Gizmos.DrawSphere(sightPoint, 0.08f);
+                Gizmos.DrawLine(eye, sightPoint);
+            }
         }
 
-        // Все видимые ценности
+        // Все видимые ценности + точка видимости
         Gizmos.color = valuableColor;
         foreach (ValuablesObj valuable in ValuableObjects)
         {
-            if (valuable == null) continue;
+            if (valuable == null)
+                continue;
+
             Gizmos.DrawCube(valuable.transform.position, Vector3.one * 0.22f);
+
+            if (valuableSightPoints.TryGetValue(valuable, out Vector3 sightPoint))
+            {
+                Gizmos.DrawSphere(sightPoint, 0.08f);
+                Gizmos.DrawLine(eye, sightPoint);
+            }
         }
 
         // Лучшая вражеская цель
@@ -323,7 +407,8 @@ public class NewAiSensor : MonoBehaviour
         {
             Gizmos.color = bestEnemyColor;
             Gizmos.DrawWireSphere(BestEnemy.transform.position, 0.45f);
-            Gizmos.DrawLine(eye, BestEnemy.transform.position);
+            Gizmos.DrawSphere(bestEnemySightPoint, 0.12f);
+            Gizmos.DrawLine(eye, bestEnemySightPoint);
         }
 
         // Лучшая ценность
@@ -331,7 +416,8 @@ public class NewAiSensor : MonoBehaviour
         {
             Gizmos.color = bestValuableColor;
             Gizmos.DrawWireCube(BestValuable.transform.position, Vector3.one * 0.55f);
-            Gizmos.DrawLine(eye, BestValuable.transform.position);
+            Gizmos.DrawSphere(bestValuableSightPoint, 0.12f);
+            Gizmos.DrawLine(eye, bestValuableSightPoint);
         }
     }
 }
