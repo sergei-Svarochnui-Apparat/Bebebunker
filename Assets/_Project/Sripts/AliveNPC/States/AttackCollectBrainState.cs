@@ -15,7 +15,7 @@ public class AttackCollectBrainState : IBrainState
     
     public void Enter()
     {
-        _stateMachine.brain.aiManager.Attack();
+        _stateMachine.brain.aiManager.VisionAttack();
         
         _cooldown = 2f;
         _cooldownTimer = 0f;

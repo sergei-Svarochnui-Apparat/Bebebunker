@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System;
-using System.Collections;
+using UnityEngine.AI;
 
 public class AISensor : MonoBehaviour
 {
@@ -20,57 +19,61 @@ public class AISensor : MonoBehaviour
     private float scanInterval;
     private float scanTimer;
     
-    public Action EnemyVision;
-    public GameObject tempObject { get; private set;}
-    public GameObject memoryLastObj { get; private set;}
-    public bool isScanning {get; set;}
-    [Header("Время подтверждения цели " + "Ставь > 0 иначе мы сразу" + "\n в атаку будем переключаться")]
-    public int TimeForVision;
-
-    public bool IsVisionObj {get; private set; }
+    //public Action EnemyVision;
+    //public GameObject tempObject; //{ get; private set;}
+    //public GameObject memoryLastObj; //{ get; private set;}
+    public bool IsVisionObj {get; private set;}
 
     void Start()
     {
         scanInterval = 0.33f; // пока интервал в секунду
+	
     }
-
     void FixedUpdate() //раз в 1 сек проверка на сканирование
-    {        
+    {
+        if (Input.GetMouseButtonDown(0) && Objects.Count > 0) //Додумать систему продумать и т.д
+        {
+            GameObject target = Objects[0].gameObject;
+            Objects.Clear();
+            Destroy(target);
+        }
+        
         scanTimer -= Time.deltaTime;
         if (scanTimer < 0)
         {
             scanTimer += scanInterval;
             Scan();
         }
-    }
-    private void Scan()
-    {
-        count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide);
-        if (count > 0)
+        if (Objects.Count > 0)
         {
-            tempObject = colliders[0].gameObject; // Первый попавшийся
-            memoryLastObj = tempObject;
-            
-        }
-        else
-        {
-            tempObject = null;
-            IsVisionObj = false;
-            return;
-        }
-        
-        if (tempObject != null && IsInSight(tempObject))
-        {
-            //EnemyVision.Invoke();
             IsVisionObj = true;
         }
         else
-        {
             IsVisionObj = false;
+        
+        // print(layers);
+        // print(layers.value);
+    }
+    private void Scan()
+    {
+        count = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide); 
+        Objects.Clear();
+        for (int i = 0; i < count; ++i) //проблема это работает с одним обьектом который в зоне видимости как только появится 2-ой обьект вне зоны видимости IsVisionObj будет фальш
+        {
+            GameObject obj = colliders[i].gameObject;
+            if (IsInSight(obj))
+            {
+                Objects.Add(obj);
+                
+            }
         }
     }
     public bool IsInSight(GameObject obj)
     {
+        if (obj.gameObject == this.gameObject)
+        {
+            return false;
+        }
         Vector3 origin = transform.position;
         Vector3 dest = obj.transform.position;
         Vector3 direction = dest - origin;
@@ -89,9 +92,8 @@ public class AISensor : MonoBehaviour
         origin.y += height / 2; // это своего рода высота
         dest.y = origin.y;
         
-        if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers))
+        if (Physics.Linecast(origin, dest, out RaycastHit hitInfo, occlusionLayers)) //occlusionLayers(маска слоев) - Какие объекты считать препятствиями?
         {
-            
             return false;
         }
         
@@ -197,5 +199,42 @@ public class AISensor : MonoBehaviour
         {
             Gizmos.DrawSphere(obj.transform.position,0.2f);
         }
+    }
+
+    // public int Filter(GameObject[] buffer, string layerName) //фильтрация объектов
+    // {
+    //     
+    //     int layer = layers.value;
+    //     int count = 0;
+    //     foreach (var obj in Objects)
+    //     {
+    //         if(obj.layer == layer)
+    //         {
+    //             buffer[count++] = obj;
+    //         }
+    //
+    //         if (buffer.Length == count)
+    //         {
+    //             break;
+    //         }
+    //     }
+    //     return count;
+    // }
+    public int Filter(GameObject[] buffer, LayerMask layers)
+    {
+        int count = 0;
+
+        foreach (var obj in Objects)
+        {
+            if (((1 << obj.layer) & layers.value) != 0) //разобрать
+            {
+                if (count >= buffer.Length)
+                    break;
+
+                buffer[count++] = obj;
+            }
+        }
+
+        return count;
     }
 }

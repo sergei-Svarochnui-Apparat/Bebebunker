@@ -3,17 +3,25 @@ using UnityEngine;
 public class CollectVillager : Villager                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
 {
     public CollectVillagerStateMachine StateMachineCollVill => _stateMachineCollVill;
-    private CollectVillagerStateMachine _stateMachineCollVill; //state machine
-    public ValuablesManager _valuablesManager {get; set;}
+    private CollectVillagerStateMachine _stateMachineCollVill;
     
-    public AISensor _aiSensor;
-    public InventoryCollectVillager InventoryCollVil;
+    public InventoryCollectVillager _inventoryCollVil;
+    public AIManager _aiManager;
     
+    //Получаем эти вещи через спавнер
     public Transform[] PointsValuablesNpc;
-    
+    public ValuablesManager _valuablesManager; 
     public CollectVillager()
     {
         _stateMachineCollVill = new CollectVillagerStateMachine();
+    }
+    public void TransitionToVisionVisionAttack()
+    {
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisionAttackVillagerState);
+    }
+    public void TransitionToFoldItem()
+    {
+        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
     }
     public override void TransitionToEnergyLongState()
     {
@@ -25,32 +33,27 @@ public class CollectVillager : Villager
     }
     public override void InitializeStateMachine()
     {
-        _stateMachineCollVill.Init(this,_stateMachineCollVill.LootState);
+        _stateMachineCollVill.Init(this, _stateMachineCollVill.LootState);
     }
-
     public void DestroyEnemy(GameObject obj)
     {
         obj.SetActive(false);
     }
-    private void EventFullInventory()
-    {
-        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.FoldItemState);
-    }
-    private void EventSeeEnemies() //Метод для перехода в visibility
-    {
-        _stateMachineCollVill.TransitionTo(_stateMachineCollVill.VisibilityVillagerState);
-        _aiSensor.isScanning = false;
-    }
     public void Awake()
     {
-        _aiSensor = GetComponent<AISensor>();
-        InventoryCollVil = GetComponent<InventoryCollectVillager>();
+        _aiManager = GetComponent<AIManager>();
+        _inventoryCollVil = GetComponent<InventoryCollectVillager>();
     }
 
     public override void Start()
     {
-        _aiSensor.EnemyVision += EventSeeEnemies;
-        InventoryCollVil.FullInventory += EventFullInventory;
+        _aiManager.OnVisionAttack += TransitionToVisionVisionAttack;
+        _aiManager.OnDefault += TransitionToDefState;
+        _aiManager.OnEnergyLong += TransitionToEnergyLongState;
+        _aiManager.OnFoldItem += TransitionToFoldItem;
+            
+        //_aiSensor.EnemyVision += EventSeeEnemies;
+        //InventoryCollVil.FullInventory += EventFullInventory;
         base.Start();
     }
 
@@ -61,8 +64,13 @@ public class CollectVillager : Villager
 
     public override void OnDestroy()
     {
-        _aiSensor.EnemyVision -= EventSeeEnemies;
-        InventoryCollVil.FullInventory -= EventFullInventory;
+        _aiManager.OnVisionAttack -= TransitionToVisionVisionAttack;
+        _aiManager.OnDefault -= TransitionToDefState;
+        _aiManager.OnEnergyLong -= TransitionToEnergyLongState;
+        _aiManager.OnFoldItem -= TransitionToFoldItem;
+        
+        //_aiSensor.EnemyVision -= EventSeeEnemies;
+        //InventoryCollVil.FullInventory -= EventFullInventory;
         base.OnDestroy();
     }
 }

@@ -1,11 +1,11 @@
 using UnityEngine;
 using System;
-public class LootVillagerState : IVillagerState
+public class LootCollectVillagerState : IVillagerState
 {
     private CollectVillagerStateMachine _stateMachine;
     private int _villageIndex = 0;
 
-    public LootVillagerState(CollectVillagerStateMachine stateMachine)
+    public LootCollectVillagerState(CollectVillagerStateMachine stateMachine)
     {
         _stateMachine = stateMachine;
     }
@@ -24,7 +24,7 @@ public class LootVillagerState : IVillagerState
         if (!_stateMachine.currentCollectVillager.navMeshAgent.pathPending && _stateMachine.currentCollectVillager.navMeshAgent.remainingDistance
             <= _stateMachine.currentCollectVillager.navMeshAgent.stoppingDistance && _stateMachine.currentCollectVillager.PointsValuablesNpc.Length != 0)
         {
-            Debug.Log(_villageIndex);
+            //Debug.Log(_villageIndex);
             _stateMachine.currentCollectVillager.navMeshAgent.SetDestination(_stateMachine.currentCollectVillager.PointsValuablesNpc[_villageIndex++].position);
             _villageIndex %= _stateMachine.currentCollectVillager.PointsValuablesNpc.Length;
             if (_villageIndex == 0)

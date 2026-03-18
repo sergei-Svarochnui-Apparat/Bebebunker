@@ -8,15 +8,16 @@ public class VillagerStateMachine
     public IVillagerState EnergyState => _energyState;
     public IVillagerState EnergyLongState => _energyLongState;
     public IVillagerState Sentiment => _sentimentState;
-    public BaseVillager currentVillager {get; private set;}
+    public IVillagerState VisionAttackState => _visionAttackState;
+    
+    public DefaultVillager currentVillager {get; private set;}
     
     private IVillagerState _defaultState;
     private IVillagerState _eatState;
     private IVillagerState _energyState;
     private IVillagerState _sentimentState;
     private IVillagerState _energyLongState;
-    
-    
+    private IVillagerState _visionAttackState;
     public VillagerStateMachine()
     {
         _defaultState = new DefaultVillagerState(this);
@@ -24,9 +25,10 @@ public class VillagerStateMachine
         _energyState = new EnergyVillagerState(this);
         _sentimentState = new SentimentVillagerState(this);
         _energyLongState = new EnergyLongVillagerState(this);
+        _visionAttackState = new VisionAttackVillagerState(this);
     }
     
-    public void Init(BaseVillager villager, IVillagerState newState)
+    public void Init(DefaultVillager villager, IVillagerState newState)
     {
         currentVillager = villager;
         currentState = newState;
