@@ -22,7 +22,7 @@ public class AISensor : MonoBehaviour
     //public Action EnemyVision;
     //public GameObject tempObject; //{ get; private set;}
     //public GameObject memoryLastObj; //{ get; private set;}
-    public bool IsVisionObj {get; private set; }
+    public bool IsVisionObj {get; private set;}
 
     void Start()
     {
@@ -30,7 +30,14 @@ public class AISensor : MonoBehaviour
 	
     }
     void FixedUpdate() //раз в 1 сек проверка на сканирование
-    {       
+    {
+        if (Input.GetMouseButtonDown(0) && Objects.Count > 0) //Додумать систему продумать и т.д
+        {
+            GameObject target = Objects[0].gameObject;
+            Objects.Clear();
+            Destroy(target);
+        }
+        
         scanTimer -= Time.deltaTime;
         if (scanTimer < 0)
         {
@@ -56,11 +63,8 @@ public class AISensor : MonoBehaviour
             GameObject obj = colliders[i].gameObject;
             if (IsInSight(obj))
             {
-                // if (TryGetComponent<Collider>(out Collider collider))
-                // {
-                //     
-                // }
                 Objects.Add(obj);
+                
             }
         }
     }
@@ -222,7 +226,7 @@ public class AISensor : MonoBehaviour
 
         foreach (var obj in Objects)
         {
-            if (((1 << obj.layer) & layers.value) != 0)
+            if (((1 << obj.layer) & layers.value) != 0) //разобрать
             {
                 if (count >= buffer.Length)
                     break;

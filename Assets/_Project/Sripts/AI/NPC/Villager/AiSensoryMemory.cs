@@ -63,6 +63,7 @@ public class AiSensoryMemory
 
     public void ForgetMemories(float olderThan) //очищаем память точнее список с AiMemory //TODO:Проблема с Destroy НПС
     {
+        
         memories.RemoveAll(m => m.Age > olderThan);
         memories.RemoveAll(m => !m.gameObject);
         //memories.RemoveAll(m => m.gameObject == null);

@@ -4,6 +4,7 @@ public class Health : MonoBehaviour
 {
     public float maxHealth;
     public float currentHealth;
+    
     void Start()
     {
         currentHealth = maxHealth;
@@ -17,6 +18,7 @@ public class Health : MonoBehaviour
             IsDead();
         }
     }
+    
     public void IsDead()
     {
         Destroy(gameObject);
