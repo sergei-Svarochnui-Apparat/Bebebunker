@@ -1,5 +1,3 @@
-using System;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
@@ -11,17 +9,21 @@ namespace PlayerController
     {
         public FPController Controller => fpController;
 
-        private bool _onJump = true;
-
         private FPController fpController;
         private InteractionSystem _interactionSystem;
         private PlayerInput _playerInput;
-        private InputAction _move, _look, _jump, _sprint, _interact, _inventory;
         private PlayerInventoryStateMachine _stateMachine;
-        
-        bool _holdActive;
-        double _holdStart;
-        float _holdDuration;
+
+        private InputAction _move;
+        private InputAction _look;
+        private InputAction _jump;
+        private InputAction _sprint;
+        private InputAction _interact;
+        private InputAction _inventory;
+
+        private bool _holdActive;
+        private double _holdStart;
+        private float _holdDuration;
 
         private void Awake()
         {
@@ -32,9 +34,73 @@ namespace PlayerController
         {
             fpController = GetComponent<FPController>();
             _interactionSystem = GetComponent<InteractionSystem>();
+
             _stateMachine = new PlayerInventoryStateMachine(this);
-            
             _stateMachine.Initialize(this, _stateMachine.DefaultState);
+        }
+
+        private void OnEnable()
+        {
+            if (_playerInput == null)
+                _playerInput = GetComponent<PlayerInput>();
+
+            var map = _playerInput.currentActionMap;
+            if (map == null) return;
+
+            _move = map["Move"];
+            _look = map["Look"];
+            _jump = map["Jump"];
+            _sprint = map["Sprint"];
+            _interact = map["Interact"];
+            _inventory = map["Inventory"];
+
+            if (_move != null) _move.performed += OnMove;
+            if (_move != null) _move.canceled += OnMove;
+
+            if (_look != null) _look.performed += OnLook;
+            if (_look != null) _look.canceled += OnLook;
+
+            if (_sprint != null) _sprint.started += OnSprint;
+            if (_sprint != null) _sprint.canceled += OnSprint;
+
+            if (_jump != null) _jump.started += OnJump;
+
+            if (_interact != null) _interact.started += OnInteract;
+            if (_interact != null) _interact.performed += OnInteract;
+            if (_interact != null) _interact.canceled += OnInteract;
+
+            if (_inventory != null) _inventory.started += OnInventoryToggle;
+        }
+
+        private void OnDisable()
+        {
+            if (_move != null) _move.performed -= OnMove;
+            if (_move != null) _move.canceled -= OnMove;
+
+            if (_look != null) _look.performed -= OnLook;
+            if (_look != null) _look.canceled -= OnLook;
+
+            if (_sprint != null) _sprint.started -= OnSprint;
+            if (_sprint != null) _sprint.canceled -= OnSprint;
+
+            if (_jump != null) _jump.started -= OnJump;
+
+            if (_interact != null) _interact.started -= OnInteract;
+            if (_interact != null) _interact.performed -= OnInteract;
+            if (_interact != null) _interact.canceled -= OnInteract;
+
+            if (_inventory != null) _inventory.started -= OnInventoryToggle;
+        }
+
+        private void Update()
+        {
+            _stateMachine?.Execute();
+
+            if (!_holdActive) return;
+
+            double elapsed = Time.realtimeSinceStartupAsDouble - _holdStart;
+            float t = Mathf.Clamp01((float)(elapsed / _holdDuration));
+            _interactionSystem.UpdateHoldProgress(t);
         }
 
         private void OnMove(InputAction.CallbackContext context)
@@ -55,16 +121,7 @@ namespace PlayerController
         private void OnJump(InputAction.CallbackContext context)
         {
             if (context.ReadValueAsButton())
-            {
                 fpController.TryJump();
-            }
-            
-
-        }
-
-        private void OnAttack(InputValue value)
-        {
-
         }
 
         private void OnInteract(InputAction.CallbackContext context)
@@ -87,69 +144,27 @@ namespace PlayerController
                 _interactionSystem.CancelHold();
             }
         }
-        
-        private void OnInteractLegacy(InputValue value)
+
+        private void OnInventoryToggle(InputAction.CallbackContext context)
         {
-            if (!value.isPressed) // обычное нажатие
-                _interactionSystem.Interact();
+            if (!context.started) return;
+            if (_stateMachine == null) return;
+
+            if (_stateMachine.CurrentState == _stateMachine.InventoryState ||
+                _stateMachine.CurrentState == _stateMachine.QuotaInventoryState)
+            {
+                _stateMachine.CloseAnyInventory();
+            }
+            else
+            {
+                _stateMachine.OpenRegularInventory();
+            }
         }
 
-        private void OnOpenInventory(InputAction.CallbackContext context)
+        public void OpenQuotaChest(QuotaChest chest)
         {
-            _stateMachine.TransitionTo(_stateMachine.InventoryState);
-        }
-
-        private void OnCloseInventory(InputAction.CallbackContext context)
-        {
-            _stateMachine.TransitionTo(_stateMachine.DefaultState);
-        }
-
-
-
-        private void OnEnable()
-        {
-            var map = _playerInput.currentActionMap;
-            
-            _move = map["Move"];
-            _look = map["Look"];
-            _jump = map["Jump"];
-            _sprint = map["Sprint"];
-            _interact = map["Interact"];
-            _inventory = map["Inventory"];
-            
-            
-            _move.performed += OnMove;
-            
-            _look.performed += OnLook;
-
-            _sprint.started += OnSprint;
-            _sprint.canceled += OnSprint;
-
-            _jump.started += OnJump;
-            _jump.canceled += OnJump;
-            
-            _interact.started += OnInteract;
-            _interact.performed += OnInteract;
-            _interact.canceled += OnInteract;
-            
-            
-            _inventory.started += OnOpenInventory;
-            _inventory.canceled += OnCloseInventory;
-
-        }
-
-        private bool isInventory;
-        
-        private void Update()
-        {
-            _stateMachine.Execute();
-            
-            if (!_holdActive) return;
-            
-            double elapsed = Time.realtimeSinceStartupAsDouble - _holdStart;
-            float t = Mathf.Clamp01((float)(elapsed / _holdDuration));
-            _interactionSystem.UpdateHoldProgress(t);
-            
+            if (_stateMachine == null || chest == null) return;
+            _stateMachine.OpenQuotaInventory(chest);
         }
     }
 }

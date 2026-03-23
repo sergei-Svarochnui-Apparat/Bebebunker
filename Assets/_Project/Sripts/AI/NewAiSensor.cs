@@ -6,7 +6,7 @@ public class NewAiSensor : MonoBehaviour
 {
     [Header("Vision")]
     [SerializeField] private float distance = 10f;
-    [SerializeField] private float viewAngle = 35f; // полуугол конуса
+    [SerializeField] private float viewAngle = 35f;
     [SerializeField] private float eyeHeight = 1.2f;
     [SerializeField] private LayerMask layers;
     [SerializeField] private LayerMask enemyOcclusionLayers;
@@ -35,6 +35,9 @@ public class NewAiSensor : MonoBehaviour
     public EnemyObj BestEnemy { get; private set; }
     public ValuablesObj BestValuable { get; private set; }
 
+    public Vector3 BestEnemyAimPoint => bestEnemyAimPoint;
+    public bool HasBestEnemyAimPoint => BestEnemy != null;
+
     public bool HasEnemy => BestEnemy != null;
     public bool HasValuable => BestValuable != null;
     public bool IsVisionObj => HasEnemy || HasValuable;
@@ -44,20 +47,22 @@ public class NewAiSensor : MonoBehaviour
     private Collider[] colliders;
     private float scanTimer;
     private int lastOverlapCount;
+    private Transform selfRoot;
 
     private EnemyObj previousBestEnemy;
     private ValuablesObj previousBestValuable;
     private bool previousIsVisionObj;
-    
+
     private readonly Dictionary<EnemyObj, Vector3> enemySightPoints = new();
     private readonly Dictionary<ValuablesObj, Vector3> valuableSightPoints = new();
 
-    private Vector3 bestEnemySightPoint;
+    private Vector3 bestEnemyAimPoint;
     private Vector3 bestValuableSightPoint;
 
     private void Awake()
     {
         colliders = new Collider[Mathf.Max(1, maxColliders)];
+        selfRoot = transform.root;
     }
 
     private void OnValidate()
@@ -85,13 +90,12 @@ public class NewAiSensor : MonoBehaviour
     {
         EnemyObjects.Clear();
         ValuableObjects.Clear();
-
         enemySightPoints.Clear();
         valuableSightPoints.Clear();
-        
+
         BestEnemy = null;
         BestValuable = null;
-        bestEnemySightPoint = default;
+        bestEnemyAimPoint = default;
         bestValuableSightPoint = default;
 
         float bestEnemyScore = float.MinValue;
@@ -116,26 +120,28 @@ public class NewAiSensor : MonoBehaviour
         }
 
         Vector3 myPos = transform.position;
+        int count = Mathf.Min(lastOverlapCount, colliders.Length);
 
-        for (int i = 0; i < lastOverlapCount; i++)
+        for (int i = 0; i < count; i++)
         {
             Collider col = colliders[i];
             if (col == null)
                 continue;
 
-            GameObject obj = col.gameObject;
-            if (obj == gameObject)
+            if (IsSelfCollider(col))
                 continue;
 
             if (!IsInSight(col, out Vector3 visiblePoint))
                 continue;
-            
-            if (obj.TryGetComponent(out EnemyObj enemy))
+
+            EnemyObj enemy = col.GetComponentInParent<EnemyObj>();
+            if (enemy != null)
             {
                 EnemyObjects.Add(enemy);
                 enemySightPoints[enemy] = visiblePoint;
 
                 float score = GetEnemyScore(enemy, myPos);
+
                 if (debugVerbose)
                     Debug.Log($"[{name}] Enemy visible: {enemy.name}, score={score:F2}, danger={enemy.danger:F2}");
 
@@ -143,18 +149,20 @@ public class NewAiSensor : MonoBehaviour
                 {
                     bestEnemyScore = score;
                     BestEnemy = enemy;
-                    bestEnemySightPoint = visiblePoint;
+                    bestEnemyAimPoint = visiblePoint;
                 }
 
                 continue;
             }
 
-            if (obj.TryGetComponent(out ValuablesObj valuable))
+            ValuablesObj valuable = col.GetComponentInParent<ValuablesObj>();
+            if (valuable != null)
             {
                 ValuableObjects.Add(valuable);
                 valuableSightPoints[valuable] = visiblePoint;
 
                 float score = GetValuableScore(valuable, myPos);
+
                 if (debugVerbose)
                     Debug.Log($"[{name}] Valuable visible: {valuable.name}, score={score:F2}, cost={valuable.cost:F2}");
 
@@ -225,10 +233,9 @@ public class NewAiSensor : MonoBehaviour
         if (targetCollider == null)
             return false;
 
-        Vector3 eye = transform.position + Vector3.up * eyeHeight;
-
-        Bounds b = targetCollider.bounds;
-        Vector3 toCenter = b.center - eye;
+        Vector3 eye = GetEyePosition();
+        Bounds bounds = targetCollider.bounds;
+        Vector3 toCenter = bounds.center - eye;
 
         if (toCenter.sqrMagnitude > distance * distance)
             return false;
@@ -238,8 +245,8 @@ public class NewAiSensor : MonoBehaviour
 
         for (int i = 0; i < points.Length; i++)
         {
-            Vector3 p = points[i];
-            Vector3 dir = p - eye;
+            Vector3 point = points[i];
+            Vector3 dir = point - eye;
 
             if (dir.sqrMagnitude > distance * distance)
                 continue;
@@ -250,23 +257,23 @@ public class NewAiSensor : MonoBehaviour
 
             bool blocked = Physics.Linecast(
                 eye,
-                p,
+                point,
                 occlusionMask,
                 QueryTriggerInteraction.Ignore
             );
 
             if (!blocked)
             {
-                visiblePoint = p;
+                visiblePoint = point;
 
                 if (debugDrawSightRays)
-                    Debug.DrawLine(eye, p, Color.green, scanInterval);
+                    Debug.DrawLine(eye, point, Color.green, scanInterval);
 
                 return true;
             }
 
             if (debugDrawSightRays)
-                Debug.DrawLine(eye, p, Color.red, scanInterval);
+                Debug.DrawLine(eye, point, Color.red, scanInterval);
         }
 
         return false;
@@ -290,31 +297,41 @@ public class NewAiSensor : MonoBehaviour
 
         return new Vector3[]
         {
-            c,                      
-            c + rightOffset,        
+            c,
+            c + rightOffset,
             c - rightOffset,
             c + forwardOffset,
             c - forwardOffset,
-            c + upOffset,           
+            c + upOffset,
             c - upOffset,
-            col.ClosestPoint(eye)   
+            col.ClosestPoint(eye)
         };
     }
-    
+
     private LayerMask GetOcclusionMask(Collider targetCollider)
     {
         if (targetCollider == null)
             return 0;
-    
+
         if (targetCollider.GetComponentInParent<EnemyObj>() != null)
             return enemyOcclusionLayers;
-    
+
         if (targetCollider.GetComponentInParent<ValuablesObj>() != null)
             return valuableOcclusionLayers;
-    
+
         return 0;
     }
-    
+
+    private bool IsSelfCollider(Collider col)
+    {
+        return col != null && col.transform.root == selfRoot;
+    }
+
+    private Vector3 GetEyePosition()
+    {
+        return transform.position + Vector3.up * eyeHeight;
+    }
+
     private void OnDrawGizmos()
     {
         if (!drawGizmos || drawOnlyWhenSelected)
@@ -334,17 +351,14 @@ public class NewAiSensor : MonoBehaviour
     private void DrawGizmosInternal()
     {
         Vector3 center = transform.position;
-        Vector3 eye = center + Vector3.up * eyeHeight;
+        Vector3 eye = GetEyePosition();
 
-        // Радиус обзора
         Gizmos.color = Color.white;
         Gizmos.DrawWireSphere(center, distance);
 
-        // Центральный луч
         Gizmos.color = coneRayColor;
         Gizmos.DrawLine(eye, eye + transform.forward * distance);
 
-        // Границы конуса
         Vector3 upRay = Quaternion.AngleAxis(-viewAngle, transform.right) * transform.forward;
         Vector3 downRay = Quaternion.AngleAxis(viewAngle, transform.right) * transform.forward;
         Vector3 leftRay = Quaternion.AngleAxis(-viewAngle, transform.up) * transform.forward;
@@ -355,7 +369,6 @@ public class NewAiSensor : MonoBehaviour
         Gizmos.DrawLine(eye, eye + leftRay.normalized * distance);
         Gizmos.DrawLine(eye, eye + rightRay.normalized * distance);
 
-        // Все overlap-кандидаты
         Gizmos.color = overlapColor;
         if (colliders != null)
         {
@@ -370,7 +383,6 @@ public class NewAiSensor : MonoBehaviour
             }
         }
 
-        // Все видимые враги + точка видимости
         Gizmos.color = enemyColor;
         foreach (EnemyObj enemy in EnemyObjects)
         {
@@ -386,7 +398,6 @@ public class NewAiSensor : MonoBehaviour
             }
         }
 
-        // Все видимые ценности + точка видимости
         Gizmos.color = valuableColor;
         foreach (ValuablesObj valuable in ValuableObjects)
         {
@@ -402,16 +413,14 @@ public class NewAiSensor : MonoBehaviour
             }
         }
 
-        // Лучшая вражеская цель
         if (BestEnemy != null)
         {
             Gizmos.color = bestEnemyColor;
             Gizmos.DrawWireSphere(BestEnemy.transform.position, 0.45f);
-            Gizmos.DrawSphere(bestEnemySightPoint, 0.12f);
-            Gizmos.DrawLine(eye, bestEnemySightPoint);
+            Gizmos.DrawSphere(bestEnemyAimPoint, 0.12f);
+            Gizmos.DrawLine(eye, bestEnemyAimPoint);
         }
 
-        // Лучшая ценность
         if (BestValuable != null)
         {
             Gizmos.color = bestValuableColor;

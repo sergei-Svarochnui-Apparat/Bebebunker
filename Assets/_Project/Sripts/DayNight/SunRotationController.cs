@@ -40,12 +40,14 @@ public class SunRotationController : MonoBehaviour
         SyncFromTimer();
     }
 
-    private void FixedUpdate()
+    private void LateUpdate()
     {
         if (!_initialized)
             return;
 
-        _lerpTime += Time.deltaTime / timer.SecondsPerGameMinute;
+        float stepDuration = Mathf.Max(0.0001f, timer.SecondsPerGameMinute);
+
+        _lerpTime += Time.deltaTime / stepDuration;
         _lerpTime = Mathf.Clamp01(_lerpTime);
 
         float angle = Mathf.LerpAngle(_fromAngle, _toAngle, _lerpTime);
@@ -66,7 +68,7 @@ public class SunRotationController : MonoBehaviour
             return;
         }
 
-        _fromAngle = _toAngle;
+        _fromAngle = GetCurrentAngle();
         _toAngle = newAngle;
         _lerpTime = 0f;
     }
@@ -81,6 +83,11 @@ public class SunRotationController : MonoBehaviour
         _lerpTime = 1f;
 
         ApplySunRotation(startAngle);
+    }
+
+    private float GetCurrentAngle()
+    {
+        return Mathf.LerpAngle(_fromAngle, _toAngle, _lerpTime);
     }
 
     private void ApplySunRotation(float angle)

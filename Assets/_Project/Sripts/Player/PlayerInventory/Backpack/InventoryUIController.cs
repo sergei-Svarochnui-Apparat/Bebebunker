@@ -5,6 +5,8 @@ public sealed class InventoryUIController
 {
     public static InventoryUIController Instance { get; private set; }
 
+    public VisualElement Root => _root;
+
     private readonly UIDocument _uiDocument;
 
     private VisualElement _root;
@@ -13,7 +15,10 @@ public sealed class InventoryUIController
     private VisualElement _backpackRoot;
     private VisualElement _backpackSlot;
     private VisualElement _backpackSlotIcon;
-    
+    private VisualElement _quotaRoot;
+
+    private bool _initialized;
+
     private bool _draggingBackpack;
     private int _dragPointerId = -1;
 
@@ -21,19 +26,19 @@ public sealed class InventoryUIController
     private int _iconOriginalIndex;
 
     private bool _backpackWasVisible;
-    
+
     private float _iconW = 44f;
     private float _iconH = 44f;
 
     public InventoryUIController(UIDocument uiDocument)
     {
         _uiDocument = uiDocument;
-        
         Instance = this;
     }
 
     public void TryInit()
     {
+        if (_initialized) return;
         if (_uiDocument == null) return;
 
         _root = _uiDocument.rootVisualElement;
@@ -44,15 +49,16 @@ public sealed class InventoryUIController
         _backpackRoot = _root.Q<VisualElement>("backpack-root");
         _backpackSlot = _root.Q<VisualElement>("backpack-slot");
         _backpackSlotIcon = _root.Q<VisualElement>("backpack-slot-icon");
+        _quotaRoot = _root.Q<VisualElement>("quota-root");
 
         RegisterBackpackSlotDrag();
+        _initialized = true;
     }
 
-    
-    // --- API ---
     public void ShowLeft(bool show) => SetVisible(_leftLayer, show);
     public void ShowRight(bool show) => SetVisible(_rightLayer, show);
     public void ShowBackpack(bool show) => SetVisible(_backpackRoot, show);
+    public void ShowQuota(bool show) => SetVisible(_quotaRoot, show);
 
     public void SetBackpackSlot(BackpackDefinition def)
     {
@@ -75,7 +81,6 @@ public sealed class InventoryUIController
         if (ve == null) return;
         ve.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
     }
-    
 
     private void RegisterBackpackSlotDrag()
     {
@@ -84,7 +89,6 @@ public sealed class InventoryUIController
         _backpackSlot.RegisterCallback<PointerDownEvent>(OnBackpackPointerDown);
         _backpackSlot.RegisterCallback<PointerMoveEvent>(OnBackpackPointerMove);
         _backpackSlot.RegisterCallback<PointerUpEvent>(OnBackpackPointerUp);
-        
         _backpackSlot.RegisterCallback<PointerCaptureOutEvent>(_ => CancelDragIfNeeded());
     }
 
@@ -95,20 +99,21 @@ public sealed class InventoryUIController
 
         var inv = PlayerInventory_2.Instance;
         if (inv == null) return;
-        if (inv.CurrentBackpackDef == null) return; 
+        if (inv.CurrentBackpackDef == null) return;
 
         _draggingBackpack = true;
         _dragPointerId = evt.pointerId;
-        
+
         _backpackWasVisible = _backpackRoot != null && _backpackRoot.resolvedStyle.display != DisplayStyle.None;
-        
-        if (_backpackRoot != null) _backpackRoot.style.display = DisplayStyle.None;
-        
+
+        if (_backpackRoot != null)
+            _backpackRoot.style.display = DisplayStyle.None;
+
         _iconOriginalParent = _backpackSlotIcon.parent;
         _iconOriginalIndex = _iconOriginalParent != null ? _iconOriginalParent.IndexOf(_backpackSlotIcon) : -1;
-        
+
         CacheIconSize();
-        
+
         _root.Add(_backpackSlotIcon);
         _backpackSlotIcon.style.position = Position.Absolute;
 
@@ -167,7 +172,7 @@ public sealed class InventoryUIController
     private void ReturnIconToSlot()
     {
         if (_backpackSlotIcon == null) return;
-        
+
         _backpackSlotIcon.style.position = Position.Relative;
         _backpackSlotIcon.style.left = StyleKeyword.Auto;
         _backpackSlotIcon.style.top = StyleKeyword.Auto;
@@ -187,7 +192,7 @@ public sealed class InventoryUIController
     private void CacheIconSize()
     {
         if (_backpackSlotIcon == null) return;
-        
+
         float w = _backpackSlotIcon.layout.width;
         float h = _backpackSlotIcon.layout.height;
 
@@ -202,6 +207,6 @@ public sealed class InventoryUIController
         Vector2 local = _root.WorldToLocal(worldPos);
 
         _backpackSlotIcon.style.left = local.x - _iconW * 0.5f;
-        _backpackSlotIcon.style.top  = local.y - _iconH * 0.5f;
+        _backpackSlotIcon.style.top = local.y - _iconH * 0.5f;
     }
 }
