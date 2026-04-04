@@ -97,7 +97,7 @@ public class CollectVillagerBrain : Brain
         {
             AddParameters(0f, 0f, 1f);
         }
-       print(Fear + " " + Aggression + ", " + Interest);
+        //print(Fear + " " + Aggression + ", " + Interest);
         
     }
 

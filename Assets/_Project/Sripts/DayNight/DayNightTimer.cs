@@ -4,7 +4,7 @@ using UnityEngine;
 public class DayNightTimer : MonoBehaviour
 {
     public static event Action<int, int> OnTimeChanged;
-    public event Action OnNight;
+    public static event Action OnNight;
 
     [Header("Start Time")]
     [SerializeField] private int startHours = 8;

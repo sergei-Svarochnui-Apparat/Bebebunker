@@ -11,8 +11,8 @@ namespace PlayerController
 
         private FPController fpController;
         private InteractionSystem _interactionSystem;
-        private PlayerInput _playerInput;
-        private PlayerInventoryStateMachine _stateMachine;
+        private PlayerInput _playerInput; 
+        //private PlayerInventoryStateMachine _stateMachine;
 
         private InputAction _move;
         private InputAction _look;
@@ -35,8 +35,8 @@ namespace PlayerController
             fpController = GetComponent<FPController>();
             _interactionSystem = GetComponent<InteractionSystem>();
 
-            _stateMachine = new PlayerInventoryStateMachine(this);
-            _stateMachine.Initialize(this, _stateMachine.DefaultState);
+            //_stateMachine = new PlayerInventoryStateMachine(this);
+            //_stateMachine.Initialize(this, _stateMachine.DefaultState);
         }
 
         private void OnEnable()
@@ -94,7 +94,7 @@ namespace PlayerController
 
         private void Update()
         {
-            _stateMachine?.Execute();
+            //_stateMachine?.Execute();
 
             if (!_holdActive) return;
 
@@ -147,7 +147,7 @@ namespace PlayerController
 
         private void OnInventoryToggle(InputAction.CallbackContext context)
         {
-            if (!context.started) return;
+            /*if (!context.started) return;
             if (_stateMachine == null) return;
 
             if (_stateMachine.CurrentState == _stateMachine.InventoryState ||
@@ -158,13 +158,13 @@ namespace PlayerController
             else
             {
                 _stateMachine.OpenRegularInventory();
-            }
+            }*/
         }
 
         public void OpenQuotaChest(QuotaChest chest)
         {
-            if (_stateMachine == null || chest == null) return;
-            _stateMachine.OpenQuotaInventory(chest);
+            /*if (_stateMachine == null || chest == null) return;
+            _stateMachine.OpenQuotaInventory(chest);*/
         }
     }
 }
