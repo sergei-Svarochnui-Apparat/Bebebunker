@@ -12,12 +12,17 @@ public class MinInteractionSystem : MonoBehaviour
     
     private void Awake()
     {
-        _camera = Camera.main;
+        _camera = GetComponent<Camera>();
     }
     
     private void Update()
     {
         CheckInteraction();
+
+        if (Input.GetKeyDown(KeyCode.E))
+            {
+                Interact();
+            }
     }
     
 
@@ -53,6 +58,8 @@ public class MinInteractionSystem : MonoBehaviour
     {
         if (_currentInteractor == null) return;
         _currentInteractor.Interact();
+
+        print("Interacted");
     }
 
     
