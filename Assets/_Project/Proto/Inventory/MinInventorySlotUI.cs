@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class MinInventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
+public class MinInventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
 {
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text amountText;
@@ -50,11 +50,5 @@ public class MinInventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     {
         if (eventData.button == PointerEventData.InputButton.Left)
             _inventoryUI.BeginDrag(_slotIndex);
-    }
-
-    public void OnPointerUp(PointerEventData eventData)
-    {
-        if (eventData.button == PointerEventData.InputButton.Left)
-            _inventoryUI.EndDrag();
     }
 }
