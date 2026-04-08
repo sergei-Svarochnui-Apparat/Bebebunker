@@ -1,8 +1,12 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
 public class ProtoPlayerController : MonoBehaviour
 {
+    public static event Action<bool> OnInventoryStateChanged;
+    public static bool IsInventoryOpen { get; private set; }
+
     [Header("Links")]
     [SerializeField] private Transform cameraHolder;
 
@@ -29,6 +33,8 @@ public class ProtoPlayerController : MonoBehaviour
     private Vector3 _cameraStartLocalPos;
     private bool _isRunning;
 
+    private bool _controlEnabled = true;
+
     private void Start()
     {
         _characterController = GetComponent<CharacterController>();
@@ -38,15 +44,68 @@ public class ProtoPlayerController : MonoBehaviour
 
         _cameraStartLocalPos = cameraHolder.localPosition;
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        SetInventoryOpen(false, true);
     }
 
     private void Update()
     {
-        Look();
+        HandleInventoryToggle();
+
+        if (_controlEnabled)
+        {
+            Look();
+        }
+
         Move();
         HeadBob();
+    }
+
+    private void HandleInventoryToggle()
+    {
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            SetInventoryOpen(!IsInventoryOpen);
+        }
+    }
+
+    private void SetInventoryOpen(bool isOpen, bool force = false)
+    {
+        if (!force && IsInventoryOpen == isOpen)
+            return;
+
+        IsInventoryOpen = isOpen;
+
+        SetControlEnabled(!isOpen);
+
+        if (isOpen)
+            UnlockCursor();
+        else
+            LockCursor();
+
+        OnInventoryStateChanged?.Invoke(isOpen);
+    }
+
+    public void SetControlEnabled(bool enabled)
+    {
+        _controlEnabled = enabled;
+
+        if (!enabled)
+        {
+            _moveDirection = Vector3.zero;
+            _isRunning = false;
+        }
+    }
+
+    private void LockCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    private void UnlockCursor()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     private void Look()
@@ -64,20 +123,26 @@ public class ProtoPlayerController : MonoBehaviour
 
     private void Move()
     {
-        float moveX = Input.GetAxisRaw("Horizontal");
-        float moveZ = Input.GetAxisRaw("Vertical");
+        float moveX = 0f;
+        float moveZ = 0f;
+
+        if (_controlEnabled)
+        {
+            moveX = Input.GetAxisRaw("Horizontal");
+            moveZ = Input.GetAxisRaw("Vertical");
+        }
 
         _moveDirection = (transform.right * moveX + transform.forward * moveZ).normalized;
 
         bool hasMoveInput = moveX != 0 || moveZ != 0;
-        _isRunning = Input.GetKey(KeyCode.LeftShift) && hasMoveInput;
+        _isRunning = _controlEnabled && Input.GetKey(KeyCode.LeftShift) && hasMoveInput;
 
         float currentSpeed = _isRunning ? runSpeed : walkSpeed;
 
         if (_characterController.isGrounded && _velocity.y < 0f)
             _velocity.y = -2f;
 
-        if (_characterController.isGrounded && Input.GetButtonDown("Jump"))
+        if (_controlEnabled && _characterController.isGrounded && Input.GetButtonDown("Jump"))
             _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         _velocity.y += gravity * Time.deltaTime;
@@ -90,7 +155,9 @@ public class ProtoPlayerController : MonoBehaviour
 
     private void HeadBob()
     {
-        bool isMoving = _moveDirection.magnitude > 0.1f && _characterController.isGrounded;
+        bool isMoving = _controlEnabled &&
+                        _moveDirection.magnitude > 0.1f &&
+                        _characterController.isGrounded;
 
         if (isMoving)
         {
