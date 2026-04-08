@@ -28,6 +28,14 @@ public class MinInventoryUI : MonoBehaviour
 
     private MinInventory Inventory => MinInventory.Instance;
 
+    private void Awake()
+    {
+        if (inventoryCanvasGroup == null)
+            inventoryCanvasGroup = GetComponent<CanvasGroup>();
+
+        SetVisible(false);
+    }
+
     private void OnEnable()
     {
         ProtoPlayerController.OnInventoryStateChanged += HandleInventoryStateChanged;
@@ -46,12 +54,15 @@ public class MinInventoryUI : MonoBehaviour
 
     private void Start()
     {
-        if (inventoryCanvasGroup == null)
-            inventoryCanvasGroup = GetComponent<CanvasGroup>();
-
         GenerateGrid();
         SetVisible(ProtoPlayerController.IsInventoryOpen);
         RefreshUI();
+    }
+
+    private void Update()
+    {
+        if (_isDragging && Input.GetMouseButtonUp(0))
+            EndDrag();
     }
 
     private void HandleInventoryStateChanged(bool isOpen)
@@ -76,13 +87,13 @@ public class MinInventoryUI : MonoBehaviour
     {
         if (gridParent == null)
         {
-            Debug.LogError("MinInventoryUI: Grid Parent не назначен.");
+            Debug.LogError("MinInventoryUI: Grid Parent РЅРµ РЅР°Р·РЅР°С‡РµРЅ.");
             return;
         }
 
         if (slotPrefab == null)
         {
-            Debug.LogError("MinInventoryUI: Slot Prefab не назначен.");
+            Debug.LogError("MinInventoryUI: Slot Prefab РЅРµ РЅР°Р·РЅР°С‡РµРЅ.");
             return;
         }
 
@@ -115,7 +126,7 @@ public class MinInventoryUI : MonoBehaviour
             MinInventorySlotUI slotUI = slotObj.GetComponent<MinInventorySlotUI>();
             if (slotUI == null)
             {
-                Debug.LogError($"MinInventoryUI: На slotPrefab '{slotPrefab.name}' нет компонента MinInventorySlotUI на корневом объекте.");
+                Debug.LogError($"MinInventoryUI: Сѓ slotPrefab '{slotPrefab.name}' РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚ MinInventorySlotUI РЅР° РєРѕСЂРЅРµРІРѕРј РѕР±СЉРµРєС‚Рµ.");
                 Destroy(slotObj);
                 return;
             }
@@ -155,9 +166,7 @@ public class MinInventoryUI : MonoBehaviour
             return;
 
         if (_hoveredSlotIndex != -1 && _hoveredSlotIndex != _dragSourceIndex)
-        {
             Inventory.MoveOrMerge(_dragSourceIndex, _hoveredSlotIndex);
-        }
 
         _isDragging = false;
         _dragSourceIndex = -1;
@@ -212,9 +221,7 @@ public class MinInventoryUI : MonoBehaviour
         _slotUIs.Clear();
 
         for (int i = gridParent.childCount - 1; i >= 0; i--)
-        {
             Destroy(gridParent.GetChild(i).gameObject);
-        }
     }
 
     private void ResizeParent()
