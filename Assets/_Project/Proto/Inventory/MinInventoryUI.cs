@@ -71,6 +71,9 @@ public class MinInventoryUI : MonoBehaviour
             CancelDrag();
 
         SetVisible(isOpen);
+
+        if (isOpen)
+            RefreshUI();
     }
 
     private void SetVisible(bool visible)
