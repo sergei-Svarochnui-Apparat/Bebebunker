@@ -5,17 +5,33 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public class SimpleGridInventoryUI : MonoBehaviour
 {
+    private class SlotState
+    {
+        public ItemData itemData;
+        public int amount;
+        public VisualElement itemElement;
+
+        public bool IsEmpty => itemData == null || itemElement == null;
+
+        public void Clear()
+        {
+            itemData = null;
+            amount = 0;
+            itemElement = null;
+        }
+    }
+
     [Header("Links")]
     [SerializeField] private UIDocument uiDocument;
 
-    [Header("Item Icons")]
-    [SerializeField] private Texture2D knifeIcon;
-    [SerializeField] private Texture2D bandageIcon;
-    [SerializeField] private Texture2D ammoIcon;
+    [Header("Inventory Position")]
+    [SerializeField] private bool useCustomCenter;
+    [SerializeField] private Vector2 inventoryCenter = new(960f, 540f);
 
     private VisualElement root;
-    private List<VisualElement> slots = new();
-    private List<VisualElement> items = new();
+    private VisualElement inventoryPanel;
+    private readonly List<VisualElement> slots = new();
+    private readonly Dictionary<VisualElement, SlotState> slotStates = new();
 
     private VisualElement draggedItem;
     private VisualElement sourceSlot;
@@ -29,66 +45,108 @@ public class SimpleGridInventoryUI : MonoBehaviour
             uiDocument = GetComponent<UIDocument>();
 
         root = uiDocument.rootVisualElement;
-        VisualElement inventoryRoot = root.Q<VisualElement>("inventory-root");
+        var inventoryRoot = root.Q<VisualElement>("inventory-root");
 
         if (inventoryRoot == null)
         {
-            Debug.LogError("Не найден inventory-root.");
+            Debug.LogError("РќРµ РЅР°Р№РґРµРЅ inventory-root.");
             return;
         }
 
-        slots = inventoryRoot.Query<VisualElement>(className: "slot").ToList();
-        items = inventoryRoot.Query<VisualElement>(className: "item").ToList();
+        inventoryPanel = inventoryRoot.Q<VisualElement>(className: "inventory-panel");
+        SetupInventoryCenter();
 
-        SetupItemIcons();
-        RegisterItemCallbacks();
+        slots.Clear();
+        slots.AddRange(inventoryRoot.Query<VisualElement>(className: "slot").ToList());
+
+        slotStates.Clear();
+        foreach (var slot in slots)
+        {
+            var state = new SlotState();
+            var existingItem = slot.Q<VisualElement>(className: "item");
+            if (existingItem != null)
+            {
+                slot.Remove(existingItem);
+            }
+
+            slotStates[slot] = state;
+        }
     }
+
 
     private void OnDisable()
     {
-        UnregisterItemCallbacks();
-    }
-
-    private void SetupItemIcons()
-    {
-        VisualElement item0 = root.Q<VisualElement>("item0");
-        VisualElement item1 = root.Q<VisualElement>("item1");
-        VisualElement item2 = root.Q<VisualElement>("item2");
-
-        if (item0 != null && knifeIcon != null)
-            item0.style.backgroundImage = new StyleBackground(knifeIcon);
-
-        if (item1 != null && bandageIcon != null)
-            item1.style.backgroundImage = new StyleBackground(bandageIcon);
-
-        if (item2 != null && ammoIcon != null)
-            item2.style.backgroundImage = new StyleBackground(ammoIcon);
-    }
-
-    private void RegisterItemCallbacks()
-    {
-        foreach (var item in items)
+        foreach (var state in slotStates.Values)
         {
-            item.RegisterCallback<PointerDownEvent>(OnItemPointerDown);
-            item.RegisterCallback<PointerMoveEvent>(OnItemPointerMove);
-            item.RegisterCallback<PointerUpEvent>(OnItemPointerUp);
-        }
-    }
-
-    private void UnregisterItemCallbacks()
-    {
-        if (items == null)
-            return;
-
-        foreach (var item in items)
-        {
-            if (item == null)
+            if (state.itemElement == null)
                 continue;
 
-            item.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
-            item.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
-            item.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+            state.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+            state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+            state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
         }
+    }
+    public bool TryAddItem(ItemData itemData, int amount = 1)
+    {
+        if (itemData == null)
+            return false;
+
+        var freeSlot = GetFirstFreeSlot();
+        if (freeSlot == null)
+            return false;
+
+        PlaceItemInSlot(freeSlot, itemData, amount);
+        return true;
+    }
+
+    private void SetupInventoryCenter()
+    {
+        if (inventoryPanel == null || !useCustomCenter)
+            return;
+
+        inventoryPanel.style.position = Position.Absolute;
+        inventoryPanel.schedule.Execute(() =>
+        {
+            inventoryPanel.style.left = inventoryCenter.x - (inventoryPanel.resolvedStyle.width * 0.5f);
+            inventoryPanel.style.top = inventoryCenter.y - (inventoryPanel.resolvedStyle.height * 0.5f);
+        });
+    }
+
+    private VisualElement GetFirstFreeSlot()
+    {
+        foreach (var slot in slots)
+        {
+            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+                return slot;
+        }
+
+        return null;
+    }
+
+    private void PlaceItemInSlot(VisualElement slot, ItemData itemData, int amount)
+    {
+        var itemElement = CreateItemElement(itemData);
+        slot.Add(itemElement);
+
+        slotStates[slot].itemData = itemData;
+        slotStates[slot].amount = Mathf.Max(1, amount);
+        slotStates[slot].itemElement = itemElement;
+    }
+
+    private VisualElement CreateItemElement(ItemData itemData)
+    {
+        var item = new VisualElement();
+        item.AddToClassList("item");
+        item.name = $"item-{itemData.name}";
+
+        if (itemData.icon != null)
+            item.style.backgroundImage = new StyleBackground(itemData.icon);
+
+        item.RegisterCallback<PointerDownEvent>(OnItemPointerDown);
+        item.RegisterCallback<PointerMoveEvent>(OnItemPointerMove);
+        item.RegisterCallback<PointerUpEvent>(OnItemPointerUp);
+
+        return item;
     }
 
     private void OnItemPointerDown(PointerDownEvent evt)
@@ -97,18 +155,22 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         draggedItem = (VisualElement)evt.currentTarget;
-        sourceSlot = draggedItem.parent;
+        sourceSlot = GetSlotByItem(draggedItem);
+
+        if (sourceSlot == null)
+            return;
+
         activePointerId = evt.pointerId;
         isDragging = true;
 
-        Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
-        Vector2 itemWorldPos = draggedItem.worldBound.position;
-        Vector2 itemRootPos = root.WorldToLocal(itemWorldPos);
+        var pointerPos = new Vector2(evt.position.x, evt.position.y);
+        var itemWorldPos = draggedItem.worldBound.position;
+        var itemRootPos = root.WorldToLocal(itemWorldPos);
 
         pointerOffset = pointerPos - itemWorldPos;
 
-        float itemWidth = draggedItem.resolvedStyle.width;
-        float itemHeight = draggedItem.resolvedStyle.height;
+        var itemWidth = draggedItem.resolvedStyle.width;
+        var itemHeight = draggedItem.resolvedStyle.height;
 
         draggedItem.RemoveFromHierarchy();
         root.Add(draggedItem);
@@ -131,9 +193,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (!isDragging || draggedItem != evt.currentTarget)
             return;
 
-        Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
-        Vector2 nextWorldPos = pointerPos - pointerOffset;
-        Vector2 nextRootPos = root.WorldToLocal(nextWorldPos);
+        var pointerPos = new Vector2(evt.position.x, evt.position.y);
+        var nextWorldPos = pointerPos - pointerOffset;
+        var nextRootPos = root.WorldToLocal(nextWorldPos);
 
         draggedItem.style.left = nextRootPos.x;
         draggedItem.style.top = nextRootPos.y;
@@ -149,12 +211,23 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (draggedItem.HasPointerCapture(activePointerId))
             draggedItem.ReleasePointer(activePointerId);
 
-        Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
-        VisualElement targetSlot = FindSlotUnderPointer(pointerPos);
+        var pointerPos = new Vector2(evt.position.x, evt.position.y);
+        var targetSlot = FindSlotUnderPointer(pointerPos);
 
         DropItem(targetSlot);
 
         evt.StopPropagation();
+    }
+
+    private VisualElement GetSlotByItem(VisualElement item)
+    {
+        foreach (var pair in slotStates)
+        {
+            if (pair.Value.itemElement == item)
+                return pair.Key;
+        }
+
+        return null;
     }
 
     private VisualElement FindSlotUnderPointer(Vector2 pointerWorldPos)
@@ -170,8 +243,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void DropItem(VisualElement targetSlot)
     {
-        VisualElement itemToPlace = draggedItem;
-        VisualElement oldSlot = sourceSlot;
+        var itemToPlace = draggedItem;
+        var oldSlot = sourceSlot;
 
         isDragging = false;
         draggedItem = null;
@@ -180,32 +253,65 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ResetDraggedItemStyle(itemToPlace);
 
+        if (oldSlot == null)
+        {
+            itemToPlace.RemoveFromHierarchy();
+            return;
+        }
+
         if (targetSlot == null)
         {
-            oldSlot.Add(itemToPlace);
+            itemToPlace.RemoveFromHierarchy();
+            slotStates[oldSlot].Clear();
             return;
         }
 
         if (targetSlot == oldSlot)
         {
             oldSlot.Add(itemToPlace);
+            slotStates[oldSlot].itemElement = itemToPlace;
             return;
         }
 
-        VisualElement targetItem = targetSlot.Q<VisualElement>(className: "item");
+        var oldState = slotStates[oldSlot];
+        var targetState = slotStates[targetSlot];
 
-        if (targetItem == null)
+        var oldData = oldState.itemData;
+        var oldAmount = oldState.amount;
+
+        if (targetState.IsEmpty)
         {
             targetSlot.Add(itemToPlace);
+            oldState.Clear();
+
+            targetState.itemData = oldData;
+            targetState.amount = oldAmount;
+            targetState.itemElement = itemToPlace;
             return;
         }
 
-        targetItem.RemoveFromHierarchy();
-        oldSlot.Add(targetItem);
+        var targetItem = targetState.itemElement;
+        if (targetItem != null)
+        {
+            targetItem.RemoveFromHierarchy();
+            oldSlot.Add(targetItem);
+        }
+
         targetSlot.Add(itemToPlace);
+
+        var targetData = targetState.itemData;
+        var targetAmount = targetState.amount;
+
+        targetState.itemData = oldData;
+        targetState.amount = oldAmount;
+        targetState.itemElement = itemToPlace;
+
+        oldState.itemData = targetData;
+        oldState.amount = targetAmount;
+        oldState.itemElement = targetItem;
     }
 
-    private void ResetDraggedItemStyle(VisualElement item)
+    private static void ResetDraggedItemStyle(VisualElement item)
     {
         item.pickingMode = PickingMode.Position;
         item.style.position = Position.Relative;
