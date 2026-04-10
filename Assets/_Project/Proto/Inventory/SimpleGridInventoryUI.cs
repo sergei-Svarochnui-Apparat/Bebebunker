@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+[ExecuteAlways]
 [RequireComponent(typeof(UIDocument))]
 public class SimpleGridInventoryUI : MonoBehaviour
 {
@@ -23,10 +24,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     [Header("Links")]
     [SerializeField] private UIDocument uiDocument;
+    [SerializeField] private string inventoryRootName = "inventory-root";
+    [SerializeField] private string inventoryPanelClass = "inventory-panel";
 
     [Header("Inventory Position")]
     [SerializeField] private bool useCustomCenter;
     [SerializeField] private Vector2 inventoryCenter = new(960f, 540f);
+    [SerializeField] private bool applyPositionInEditMode = true;
+
+    [Header("World Drop")]
+    [SerializeField] private Transform dropOrigin;
+    [SerializeField] private float forwardDropOffset = 1.2f;
 
     private VisualElement root;
     private VisualElement inventoryPanel;
@@ -38,23 +46,14 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
+    private bool isApplyingCenter;
+    private Vector2 lastAppliedCenter = new(float.NaN, float.NaN);
+    private Vector2 lastAppliedPanelSize = new(float.NaN, float.NaN);
 
     private void OnEnable()
     {
-        if (uiDocument == null)
-            uiDocument = GetComponent<UIDocument>();
-
-        root = uiDocument.rootVisualElement;
-        var inventoryRoot = root.Q<VisualElement>("inventory-root");
-
-        if (inventoryRoot == null)
-        {
-            Debug.LogError("Не найден inventory-root.");
+        if (!TryInitUI(out var inventoryRoot))
             return;
-        }
-
-        inventoryPanel = inventoryRoot.Q<VisualElement>(className: "inventory-panel");
-        SetupInventoryCenter();
 
         slots.Clear();
         slots.AddRange(inventoryRoot.Query<VisualElement>(className: "slot").ToList());
@@ -71,11 +70,27 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
             slotStates[slot] = state;
         }
+
+        if (inventoryPanel != null)
+        {
+            inventoryPanel.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
+            inventoryPanel.RegisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
+        }
+
+        ApplyInventoryCenterIfNeeded(force: true);
+
+        if (!Application.isPlaying)
+            return;
     }
 
 
     private void OnDisable()
     {
+        inventoryPanel?.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
+        
+        if (!Application.isPlaying)
+            return;
+
         foreach (var state in slotStates.Values)
         {
             if (state.itemElement == null)
@@ -85,6 +100,38 @@ public class SimpleGridInventoryUI : MonoBehaviour
             state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
             state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
         }
+    }
+
+    private void OnValidate()
+    {
+        if (Application.isPlaying)
+            return;
+
+        if (TryInitUI(out _))
+            ApplyInventoryCenterIfNeeded(force: true);
+    }
+
+    private bool TryInitUI(out VisualElement inventoryRoot)
+    {
+        inventoryRoot = null;
+
+        if (uiDocument == null)
+            uiDocument = GetComponent<UIDocument>();
+
+        if (uiDocument == null || uiDocument.rootVisualElement == null)
+            return false;
+
+        root = uiDocument.rootVisualElement;
+        inventoryRoot = root.Q<VisualElement>(inventoryRootName);
+        if (inventoryRoot == null)
+        {
+            Debug.LogError($"Не найден {inventoryRootName}.");
+            return false;
+        }
+
+        inventoryPanel = inventoryRoot.Q<VisualElement>(className: inventoryPanelClass);
+        ApplyInventoryCenterIfNeeded(force: true);
+        return true;
     }
     public bool TryAddItem(ItemData itemData, int amount = 1)
     {
@@ -99,17 +146,42 @@ public class SimpleGridInventoryUI : MonoBehaviour
         return true;
     }
 
-    private void SetupInventoryCenter()
+    private void ApplyInventoryCenterIfNeeded(bool force = false)
     {
         if (inventoryPanel == null || !useCustomCenter)
             return;
 
+        if (!Application.isPlaying && !applyPositionInEditMode)
+            return;
+
+        if (isApplyingCenter)
+            return;
+
+        float panelWidth = inventoryPanel.resolvedStyle.width;
+        float panelHeight = inventoryPanel.resolvedStyle.height;
+        if (panelWidth <= 0f || panelHeight <= 0f)
+            return;
+
+        if (!force &&
+            Mathf.Abs(lastAppliedCenter.x - inventoryCenter.x) < 0.01f &&
+            Mathf.Abs(lastAppliedCenter.y - inventoryCenter.y) < 0.01f &&
+            Mathf.Abs(lastAppliedPanelSize.x - panelWidth) < 0.01f &&
+            Mathf.Abs(lastAppliedPanelSize.y - panelHeight) < 0.01f)
+            return;
+
+        isApplyingCenter = true;
         inventoryPanel.style.position = Position.Absolute;
-        inventoryPanel.schedule.Execute(() =>
-        {
-            inventoryPanel.style.left = inventoryCenter.x - (inventoryPanel.resolvedStyle.width * 0.5f);
-            inventoryPanel.style.top = inventoryCenter.y - (inventoryPanel.resolvedStyle.height * 0.5f);
-        });
+        inventoryPanel.style.left = inventoryCenter.x - (panelWidth * 0.5f);
+        inventoryPanel.style.top = inventoryCenter.y - (panelHeight * 0.5f);
+        isApplyingCenter = false;
+
+        lastAppliedCenter = inventoryCenter;
+        lastAppliedPanelSize = new Vector2(panelWidth, panelHeight);
+    }
+
+    private void OnInventoryGeometryChanged(GeometryChangedEvent _)
+    {
+        ApplyInventoryCenterIfNeeded();
     }
 
     private VisualElement GetFirstFreeSlot()
@@ -261,6 +333,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         if (targetSlot == null)
         {
+            SpawnDroppedItem(slotStates[oldSlot]);
             itemToPlace.RemoveFromHierarchy();
             slotStates[oldSlot].Clear();
             return;
@@ -320,5 +393,15 @@ public class SimpleGridInventoryUI : MonoBehaviour
         item.style.width = StyleKeyword.Null;
         item.style.height = StyleKeyword.Null;
         item.style.opacity = 1f;
+    }
+
+    private void SpawnDroppedItem(SlotState state)
+    {
+        if (state == null || state.itemData == null || state.itemData.dropPrefab == null)
+            return;
+
+        var origin = dropOrigin != null ? dropOrigin : transform;
+        var spawnPosition = origin.position + origin.forward * forwardDropOffset;
+        Instantiate(state.itemData.dropPrefab, spawnPosition, origin.rotation);
     }
 }
