@@ -811,8 +811,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiDocument: {fileID: 823838172}
-  useCustomCenter: 0
-  inventoryCenter: {x: 540, y: 540}
+  inventoryRootName: inventory-root
+  inventoryPanelClass: inventory-panel
+  useCustomCenter: 1
+  inventoryCenter: {x: 1542.4, y: 540}
+  applyPositionInEditMode: 1
+  dropOrigin: {fileID: 823838168}
+  forwardDropOffset: 1.2
 --- !u!1 &957552500 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3372117554202514903, guid: 8841e3a77e46c094f98092f3d0b7cec9, type: 3}
