@@ -177,8 +177,20 @@ public class SimpleGridInventoryUI : MonoBehaviour
         lastAppliedPanelSize = new Vector2(panelWidth, panelHeight);
     }
 
-    private void OnInventoryGeometryChanged(GeometryChangedEvent _)
+    private void OnInventoryGeometryChanged(GeometryChangedEvent evt)
     {
+        // Важно: при изменении left/top UI Toolkit тоже шлёт GeometryChangedEvent.
+        // Если реагировать на любое изменение geometry, можно попасть в рекурсивный цикл layout.
+        // Поэтому здесь обновляем позицию только когда реально изменилась ширина/высота панели.
+        var oldSize = evt.oldRect.size;
+        var newSize = evt.newRect.size;
+        bool sizeChanged =
+            Mathf.Abs(oldSize.x - newSize.x) > 0.01f ||
+            Mathf.Abs(oldSize.y - newSize.y) > 0.01f;
+
+        if (!sizeChanged)
+            return;
+
         ApplyInventoryCenterIfNeeded();
     }
 
