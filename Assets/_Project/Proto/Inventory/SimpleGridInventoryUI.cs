@@ -170,9 +170,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         isApplyingCenter = true;
-        inventoryPanel.style.position = Position.Absolute;
-        inventoryPanel.style.left = inventoryCenter.x - (panelWidth * 0.5f);
-        inventoryPanel.style.top = inventoryCenter.y - (panelHeight * 0.5f);
+        SetupInventoryCenterImmediate(panelWidth, panelHeight);
         isApplyingCenter = false;
 
         lastAppliedCenter = inventoryCenter;
@@ -182,6 +180,16 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void OnInventoryGeometryChanged(GeometryChangedEvent _)
     {
         ApplyInventoryCenterIfNeeded();
+    }
+
+    private void SetupInventoryCenterImmediate(float panelWidth, float panelHeight)
+    {
+        if (inventoryPanel == null)
+            return;
+
+        inventoryPanel.style.position = Position.Absolute;
+        inventoryPanel.style.left = inventoryCenter.x - (panelWidth * 0.5f);
+        inventoryPanel.style.top = inventoryCenter.y - (panelHeight * 0.5f);
     }
 
     private VisualElement GetFirstFreeSlot()
