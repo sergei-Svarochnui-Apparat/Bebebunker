@@ -46,51 +46,18 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
-    private bool isApplyingCenter;
-    private Vector2 lastAppliedCenter = new(float.NaN, float.NaN);
-    private Vector2 lastAppliedPanelSize = new(float.NaN, float.NaN);
 
     private void OnEnable()
     {
         if (!TryInitUI(out var inventoryRoot))
             return;
 
-        slots.Clear();
-        slots.AddRange(inventoryRoot.Query<VisualElement>(className: "slot").ToList());
-
-        slotStates.Clear();
-        foreach (var slot in slots)
-        {
-            var state = new SlotState();
-            var existingItem = slot.Q<VisualElement>(className: "item");
-            if (existingItem != null)
-            {
-                slot.Remove(existingItem);
-            }
-
-            slotStates[slot] = state;
-        }
-
-        if (inventoryPanel != null)
-        {
-            inventoryPanel.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
-            inventoryPanel.RegisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
-        }
-
-        ApplyInventoryCenterIfNeeded(force: true);
-
-        if (!Application.isPlaying)
-            return;
+        CollectSlots(inventoryRoot);
+        ApplyInventoryPosition();
     }
-
 
     private void OnDisable()
     {
-        inventoryPanel?.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
-        
-        if (!Application.isPlaying)
-            return;
-
         foreach (var state in slotStates.Values)
         {
             if (state.itemElement == null)
@@ -104,11 +71,10 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void OnValidate()
     {
-        if (Application.isPlaying)
+        if (!TryInitUI(out _))
             return;
 
-        if (TryInitUI(out _))
-            ApplyInventoryCenterIfNeeded(force: true);
+        ApplyInventoryPosition();
     }
 
     private bool TryInitUI(out VisualElement inventoryRoot)
@@ -118,21 +84,63 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (uiDocument == null)
             uiDocument = GetComponent<UIDocument>();
 
-        if (uiDocument == null || uiDocument.rootVisualElement == null)
+        if (uiDocument == null)
             return false;
 
         root = uiDocument.rootVisualElement;
+        if (root == null)
+            return false;
+
         inventoryRoot = root.Q<VisualElement>(inventoryRootName);
         if (inventoryRoot == null)
         {
-            Debug.LogError($"Не найден {inventoryRootName}.");
+            Debug.LogError($"Не найден элемент с name = '{inventoryRootName}'.");
             return false;
         }
 
         inventoryPanel = inventoryRoot.Q<VisualElement>(className: inventoryPanelClass);
-        ApplyInventoryCenterIfNeeded(force: true);
+        if (inventoryPanel == null)
+        {
+            Debug.LogError($"Не найден элемент с class = '{inventoryPanelClass}'.");
+            return false;
+        }
+
         return true;
     }
+
+    private void CollectSlots(VisualElement inventoryRoot)
+    {
+        slots.Clear();
+        slots.AddRange(inventoryRoot.Query<VisualElement>(className: "slot").ToList());
+
+        var oldStates = new Dictionary<VisualElement, SlotState>(slotStates);
+        slotStates.Clear();
+
+        foreach (var slot in slots)
+        {
+            var state = oldStates.TryGetValue(slot, out var existingState) ? existingState : new SlotState();
+            slotStates[slot] = state;
+
+            var existingItem = slot.Q<VisualElement>(className: "item");
+            if (existingItem != null)
+            {
+                state.itemElement = existingItem;
+
+                existingItem.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+                existingItem.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+                existingItem.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+
+                existingItem.RegisterCallback<PointerDownEvent>(OnItemPointerDown);
+                existingItem.RegisterCallback<PointerMoveEvent>(OnItemPointerMove);
+                existingItem.RegisterCallback<PointerUpEvent>(OnItemPointerUp);
+            }
+            else if (state.itemElement == null)
+            {
+                state.Clear();
+            }
+        }
+    }
+
     public bool TryAddItem(ItemData itemData, int amount = 1)
     {
         if (itemData == null)
@@ -146,62 +154,26 @@ public class SimpleGridInventoryUI : MonoBehaviour
         return true;
     }
 
-    private void ApplyInventoryCenterIfNeeded(bool force = false)
+    private void ApplyInventoryPosition()
     {
-        if (inventoryPanel == null || !useCustomCenter)
+        if (inventoryPanel == null)
+            return;
+
+        if (!useCustomCenter)
             return;
 
         if (!Application.isPlaying && !applyPositionInEditMode)
             return;
 
-        if (isApplyingCenter)
-            return;
-
-        float panelWidth = inventoryPanel.resolvedStyle.width;
-        float panelHeight = inventoryPanel.resolvedStyle.height;
-        if (panelWidth <= 0f || panelHeight <= 0f)
-            return;
-
-        if (!force &&
-            Mathf.Abs(lastAppliedCenter.x - inventoryCenter.x) < 0.01f &&
-            Mathf.Abs(lastAppliedCenter.y - inventoryCenter.y) < 0.01f &&
-            Mathf.Abs(lastAppliedPanelSize.x - panelWidth) < 0.01f &&
-            Mathf.Abs(lastAppliedPanelSize.y - panelHeight) < 0.01f)
-            return;
-
-        isApplyingCenter = true;
-        SetupInventoryCenterImmediate(panelWidth, panelHeight);
-        isApplyingCenter = false;
-
-        lastAppliedCenter = inventoryCenter;
-        lastAppliedPanelSize = new Vector2(panelWidth, panelHeight);
-    }
-
-    private void OnInventoryGeometryChanged(GeometryChangedEvent evt)
-    {
-        // Важно: при изменении left/top UI Toolkit тоже шлёт GeometryChangedEvent.
-        // Если реагировать на любое изменение geometry, можно попасть в рекурсивный цикл layout.
-        // Поэтому здесь обновляем позицию только когда реально изменилась ширина/высота панели.
-        var oldSize = evt.oldRect.size;
-        var newSize = evt.newRect.size;
-        bool sizeChanged =
-            Mathf.Abs(oldSize.x - newSize.x) > 0.01f ||
-            Mathf.Abs(oldSize.y - newSize.y) > 0.01f;
-
-        if (!sizeChanged)
-            return;
-
-        ApplyInventoryCenterIfNeeded();
-    }
-
-    private void SetupInventoryCenterImmediate(float panelWidth, float panelHeight)
-    {
-        if (inventoryPanel == null)
-            return;
-
         inventoryPanel.style.position = Position.Absolute;
-        inventoryPanel.style.left = inventoryCenter.x - (panelWidth * 0.5f);
-        inventoryPanel.style.top = inventoryCenter.y - (panelHeight * 0.5f);
+        inventoryPanel.style.left = inventoryCenter.x;
+        inventoryPanel.style.top = inventoryCenter.y;
+        inventoryPanel.style.translate = new StyleTranslate(
+            new Translate(
+                new Length(-50f, LengthUnit.Percent),
+                new Length(-50f, LengthUnit.Percent)
+            )
+        );
     }
 
     private VisualElement GetFirstFreeSlot()
@@ -217,12 +189,23 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void PlaceItemInSlot(VisualElement slot, ItemData itemData, int amount)
     {
+        if (!slotStates.TryGetValue(slot, out var state))
+            return;
+
+        if (state.itemElement != null)
+        {
+            state.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+            state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+            state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+            state.itemElement.RemoveFromHierarchy();
+        }
+
         var itemElement = CreateItemElement(itemData);
         slot.Add(itemElement);
 
-        slotStates[slot].itemData = itemData;
-        slotStates[slot].amount = Mathf.Max(1, amount);
-        slotStates[slot].itemElement = itemElement;
+        state.itemData = itemData;
+        state.amount = Mathf.Max(1, amount);
+        state.itemElement = itemElement;
     }
 
     private VisualElement CreateItemElement(ItemData itemData)
@@ -249,20 +232,20 @@ public class SimpleGridInventoryUI : MonoBehaviour
         draggedItem = (VisualElement)evt.currentTarget;
         sourceSlot = GetSlotByItem(draggedItem);
 
-        if (sourceSlot == null)
+        if (sourceSlot == null || root == null)
             return;
 
         activePointerId = evt.pointerId;
         isDragging = true;
 
-        var pointerPos = new Vector2(evt.position.x, evt.position.y);
-        var itemWorldPos = draggedItem.worldBound.position;
-        var itemRootPos = root.WorldToLocal(itemWorldPos);
+        Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
+        Vector2 itemWorldPos = draggedItem.worldBound.position;
+        Vector2 itemRootPos = root.WorldToLocal(itemWorldPos);
 
         pointerOffset = pointerPos - itemWorldPos;
 
-        var itemWidth = draggedItem.resolvedStyle.width;
-        var itemHeight = draggedItem.resolvedStyle.height;
+        float itemWidth = draggedItem.resolvedStyle.width;
+        float itemHeight = draggedItem.resolvedStyle.height;
 
         draggedItem.RemoveFromHierarchy();
         root.Add(draggedItem);
@@ -282,12 +265,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void OnItemPointerMove(PointerMoveEvent evt)
     {
-        if (!isDragging || draggedItem != evt.currentTarget)
+        if (!isDragging || draggedItem != evt.currentTarget || root == null)
             return;
 
-        var pointerPos = new Vector2(evt.position.x, evt.position.y);
-        var nextWorldPos = pointerPos - pointerOffset;
-        var nextRootPos = root.WorldToLocal(nextWorldPos);
+        Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
+        Vector2 nextWorldPos = pointerPos - pointerOffset;
+        Vector2 nextRootPos = root.WorldToLocal(nextWorldPos);
 
         draggedItem.style.left = nextRootPos.x;
         draggedItem.style.top = nextRootPos.y;
@@ -303,8 +286,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (draggedItem.HasPointerCapture(activePointerId))
             draggedItem.ReleasePointer(activePointerId);
 
-        var pointerPos = new Vector2(evt.position.x, evt.position.y);
-        var targetSlot = FindSlotUnderPointer(pointerPos);
+        Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
+        VisualElement targetSlot = FindSlotUnderPointer(pointerPos);
 
         DropItem(targetSlot);
 
@@ -335,17 +318,20 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void DropItem(VisualElement targetSlot)
     {
-        var itemToPlace = draggedItem;
-        var oldSlot = sourceSlot;
+        VisualElement itemToPlace = draggedItem;
+        VisualElement oldSlot = sourceSlot;
 
         isDragging = false;
         draggedItem = null;
         sourceSlot = null;
         activePointerId = -1;
 
+        if (itemToPlace == null)
+            return;
+
         ResetDraggedItemStyle(itemToPlace);
 
-        if (oldSlot == null)
+        if (oldSlot == null || !slotStates.TryGetValue(oldSlot, out var oldState))
         {
             itemToPlace.RemoveFromHierarchy();
             return;
@@ -353,24 +339,28 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         if (targetSlot == null)
         {
-            SpawnDroppedItem(slotStates[oldSlot]);
+            SpawnDroppedItem(oldState);
             itemToPlace.RemoveFromHierarchy();
-            slotStates[oldSlot].Clear();
+            oldState.Clear();
+            return;
+        }
+
+        if (!slotStates.TryGetValue(targetSlot, out var targetState))
+        {
+            oldSlot.Add(itemToPlace);
+            oldState.itemElement = itemToPlace;
             return;
         }
 
         if (targetSlot == oldSlot)
         {
             oldSlot.Add(itemToPlace);
-            slotStates[oldSlot].itemElement = itemToPlace;
+            oldState.itemElement = itemToPlace;
             return;
         }
 
-        var oldState = slotStates[oldSlot];
-        var targetState = slotStates[targetSlot];
-
-        var oldData = oldState.itemData;
-        var oldAmount = oldState.amount;
+        ItemData oldData = oldState.itemData;
+        int oldAmount = oldState.amount;
 
         if (targetState.IsEmpty)
         {
@@ -383,7 +373,10 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
         }
 
-        var targetItem = targetState.itemElement;
+        VisualElement targetItem = targetState.itemElement;
+        ItemData targetData = targetState.itemData;
+        int targetAmount = targetState.amount;
+
         if (targetItem != null)
         {
             targetItem.RemoveFromHierarchy();
@@ -391,9 +384,6 @@ public class SimpleGridInventoryUI : MonoBehaviour
         }
 
         targetSlot.Add(itemToPlace);
-
-        var targetData = targetState.itemData;
-        var targetAmount = targetState.amount;
 
         targetState.itemData = oldData;
         targetState.amount = oldAmount;
@@ -408,10 +398,10 @@ public class SimpleGridInventoryUI : MonoBehaviour
     {
         item.pickingMode = PickingMode.Position;
         item.style.position = Position.Relative;
-        item.style.left = StyleKeyword.Null;
-        item.style.top = StyleKeyword.Null;
-        item.style.width = StyleKeyword.Null;
-        item.style.height = StyleKeyword.Null;
+        item.style.left = new StyleLength(StyleKeyword.Null);
+        item.style.top = new StyleLength(StyleKeyword.Null);
+        item.style.width = new StyleLength(StyleKeyword.Null);
+        item.style.height = new StyleLength(StyleKeyword.Null);
         item.style.opacity = 1f;
     }
 
@@ -420,8 +410,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (state == null || state.itemData == null || state.itemData.dropPrefab == null)
             return;
 
-        var origin = dropOrigin != null ? dropOrigin : transform;
-        var spawnPosition = origin.position + origin.forward * forwardDropOffset;
+        if (!Application.isPlaying)
+            return;
+
+        Transform origin = dropOrigin != null ? dropOrigin : transform;
+        Vector3 spawnPosition = origin.position + origin.forward * forwardDropOffset;
         Instantiate(state.itemData.dropPrefab, spawnPosition, origin.rotation);
     }
 }
