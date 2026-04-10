@@ -5,6 +5,9 @@ public class InteractionSystema : MonoBehaviour
     public float MaxDistance;
     public LayerMask LayerMask;
 
+    [SerializeField] private KeyCode interactKey = KeyCode.E;
+    [SerializeField] private SimpleGridInventoryUI inventoryUI;
+
     private RaycastHit hit;
     private Ray ray;
     private Camera _camera;
@@ -19,6 +22,9 @@ public class InteractionSystema : MonoBehaviour
     private void Update()
     {
         CheckInteraction();
+
+        if (Input.GetKeyDown(interactKey))
+            Interact();
     }
 
 
@@ -34,11 +40,12 @@ public class InteractionSystema : MonoBehaviour
                 _currentInteractor = null;
                 return;
             }
-            if (_currentInteractor == newInteractor) return;
+
+            if (_currentInteractor == newInteractor)
+                return;
+
             if (_currentInteractor)
-            {
                 _currentInteractor.Deselect();
-            }
 
             newInteractor.Select();
             _currentInteractor = newInteractor;
@@ -52,9 +59,11 @@ public class InteractionSystema : MonoBehaviour
 
     public void Interact()
     {
-        if (_currentInteractor == null) return;
+        if (_currentInteractor == null || inventoryUI == null)
+            return;
 
-        _currentInteractor.Interact();
+        var picked = _currentInteractor.Interact(inventoryUI);
+        if (picked)
+            _currentInteractor = null;
     }
-
 }
