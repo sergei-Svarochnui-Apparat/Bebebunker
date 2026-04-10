@@ -46,6 +46,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
+    private bool isApplyingCenter;
+    private Vector2 lastAppliedCenter = new(float.NaN, float.NaN);
+    private Vector2 lastAppliedPanelSize = new(float.NaN, float.NaN);
 
     private void OnEnable()
     {
@@ -68,21 +71,25 @@ public class SimpleGridInventoryUI : MonoBehaviour
             slotStates[slot] = state;
         }
 
-        if (!Application.isPlaying)
+        if (inventoryPanel != null)
         {
-            inventoryPanel?.RegisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
-            return;
+            inventoryPanel.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
+            inventoryPanel.RegisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
         }
+
+        ApplyInventoryCenterIfNeeded(force: true);
+
+        if (!Application.isPlaying)
+            return;
     }
 
 
     private void OnDisable()
     {
+        inventoryPanel?.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
+        
         if (!Application.isPlaying)
-        {
-            inventoryPanel?.UnregisterCallback<GeometryChangedEvent>(OnInventoryGeometryChanged);
             return;
-        }
 
         foreach (var state in slotStates.Values)
         {
@@ -101,7 +108,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         if (TryInitUI(out _))
-            SetupInventoryCenterImmediate();
+            ApplyInventoryCenterIfNeeded(force: true);
     }
 
     private bool TryInitUI(out VisualElement inventoryRoot)
@@ -123,7 +130,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         }
 
         inventoryPanel = inventoryRoot.Q<VisualElement>(className: inventoryPanelClass);
-        SetupInventoryCenter();
+        ApplyInventoryCenterIfNeeded(force: true);
         return true;
     }
     public bool TryAddItem(ItemData itemData, int amount = 1)
@@ -139,7 +146,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         return true;
     }
 
-    private void SetupInventoryCenter()
+    private void ApplyInventoryCenterIfNeeded(bool force = false)
     {
         if (inventoryPanel == null || !useCustomCenter)
             return;
@@ -147,25 +154,42 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (!Application.isPlaying && !applyPositionInEditMode)
             return;
 
-        inventoryPanel.style.position = Position.Absolute;
-        inventoryPanel.schedule.Execute(() =>
-        {
-            SetupInventoryCenterImmediate();
-        });
-    }
-    
-    private void SetupInventoryCenterImmediate()
-    {
-        if (inventoryPanel == null || !useCustomCenter)
+        if (isApplyingCenter)
             return;
 
-        inventoryPanel.style.left = inventoryCenter.x - (inventoryPanel.resolvedStyle.width * 0.5f);
-        inventoryPanel.style.top = inventoryCenter.y - (inventoryPanel.resolvedStyle.height * 0.5f);
+        float panelWidth = inventoryPanel.resolvedStyle.width;
+        float panelHeight = inventoryPanel.resolvedStyle.height;
+        if (panelWidth <= 0f || panelHeight <= 0f)
+            return;
+
+        if (!force &&
+            Mathf.Abs(lastAppliedCenter.x - inventoryCenter.x) < 0.01f &&
+            Mathf.Abs(lastAppliedCenter.y - inventoryCenter.y) < 0.01f &&
+            Mathf.Abs(lastAppliedPanelSize.x - panelWidth) < 0.01f &&
+            Mathf.Abs(lastAppliedPanelSize.y - panelHeight) < 0.01f)
+            return;
+
+        isApplyingCenter = true;
+        SetupInventoryCenterImmediate(panelWidth, panelHeight);
+        isApplyingCenter = false;
+
+        lastAppliedCenter = inventoryCenter;
+        lastAppliedPanelSize = new Vector2(panelWidth, panelHeight);
     }
 
     private void OnInventoryGeometryChanged(GeometryChangedEvent _)
     {
-        SetupInventoryCenterImmediate();
+        ApplyInventoryCenterIfNeeded();
+    }
+
+    private void SetupInventoryCenterImmediate(float panelWidth, float panelHeight)
+    {
+        if (inventoryPanel == null)
+            return;
+
+        inventoryPanel.style.position = Position.Absolute;
+        inventoryPanel.style.left = inventoryCenter.x - (panelWidth * 0.5f);
+        inventoryPanel.style.top = inventoryCenter.y - (panelHeight * 0.5f);
     }
 
     private VisualElement GetFirstFreeSlot()
