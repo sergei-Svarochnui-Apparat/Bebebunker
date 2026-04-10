@@ -21,4 +21,7 @@ public class ItemData : ScriptableObject
 
     [Header("Visual")]
     public Sprite icon;
+
+    [Header("World Drop")]
+    public GameObject dropPrefab;
 }
