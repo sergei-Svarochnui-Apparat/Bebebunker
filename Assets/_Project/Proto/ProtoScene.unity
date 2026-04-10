@@ -305,6 +305,8 @@ MonoBehaviour:
   LayerMask:
     serializedVersion: 2
     m_Bits: 64
+  interactKey: 101
+  inventoryUI: {fileID: 823838173}
 --- !u!1 &657126428
 GameObject:
   m_ObjectHideFlags: 0
@@ -809,9 +811,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiDocument: {fileID: 823838172}
-  knifeIcon: {fileID: 2800000, guid: 0653e4a39e902ae4a8fcdda2a1090858, type: 3}
-  bandageIcon: {fileID: 2800000, guid: fc12497154b8a6d44a01d636f878711d, type: 3}
-  ammoIcon: {fileID: 2800000, guid: 70354179edd18e94b88cdd851b972412, type: 3}
+  useCustomCenter: 0
+  inventoryCenter: {x: 540, y: 540}
+--- !u!1 &957552500 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3372117554202514903, guid: 8841e3a77e46c094f98092f3d0b7cec9, type: 3}
+  m_PrefabInstance: {fileID: 6969452575632225572}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &957552506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957552500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11b7e06d31092cb44b004c5e8e41f4ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemData: {fileID: 11400000, guid: 255d94b35a9d018409b5e5589b5a2367, type: 2}
+  amount: 1
+  disableAfterPickup: 1
 --- !u!1 &1111801873
 GameObject:
   m_ObjectHideFlags: 0
@@ -1153,6 +1174,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11b7e06d31092cb44b004c5e8e41f4ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  itemData: {fileID: 0}
+  amount: 1
+  disableAfterPickup: 1
 --- !u!1001 &236563025523270840
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1328,7 +1352,10 @@ PrefabInstance:
     - {fileID: 414114587573079740, guid: 8841e3a77e46c094f98092f3d0b7cec9, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3372117554202514903, guid: 8841e3a77e46c094f98092f3d0b7cec9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 957552506}
   m_SourcePrefab: {fileID: 100100000, guid: 8841e3a77e46c094f98092f3d0b7cec9, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
