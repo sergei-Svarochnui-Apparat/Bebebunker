@@ -33,7 +33,7 @@ public class InteractionSystema : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, MaxDistance, LayerMask))
         {
-            if (!hit.collider.TryGetComponent(out AbstractSimpleInteractor newInteractor) && _currentInteractor != null)
+            if (!TryGetInteractor(hit.collider, out AbstractSimpleInteractor newInteractor) && _currentInteractor != null)
             {
                 _currentInteractor.Deselect();
                 _currentInteractor = null;
@@ -54,6 +54,19 @@ public class InteractionSystema : MonoBehaviour
             _currentInteractor.Deselect();
             _currentInteractor = null;
         }
+    }
+
+    private static bool TryGetInteractor(Collider collider, out AbstractSimpleInteractor interactor)
+    {
+        if (collider.TryGetComponent(out interactor))
+            return true;
+
+        interactor = collider.GetComponentInParent<AbstractSimpleInteractor>();
+        if (interactor != null)
+            return true;
+
+        interactor = collider.GetComponentInChildren<AbstractSimpleInteractor>();
+        return interactor != null;
     }
 
     public void Interact()
