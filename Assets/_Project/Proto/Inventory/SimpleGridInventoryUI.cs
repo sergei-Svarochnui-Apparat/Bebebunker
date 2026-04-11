@@ -80,6 +80,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (!TryInitUI(out var inventoryRoot))
             return;
 
+        personalMoney = HUD.PersonalMoney;
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
         EnsureQuotaUI();
@@ -964,6 +965,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         float rewardPerItem = Mathf.Round(itemPrice / 11f * 10f) / 10f;
         personalMoney += rewardPerItem * amount;
         personalMoney = Mathf.Round(personalMoney * 10f) / 10f;
+        HUD.AddPersonalMoney(rewardPerItem * amount);
+        personalMoney = HUD.PersonalMoney;
         RefreshPersonalMoneyLabel();
     }
 
@@ -1031,7 +1034,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (!playerDied)
             return;
 
-        personalMoney = Mathf.Round(personalMoney * 0.5f * 10f) / 10f;
+        HUD.ApplyDeathPenaltyToPersonalMoney();
+        personalMoney = HUD.PersonalMoney;
         RefreshPersonalMoneyLabel();
     }
 
