@@ -67,10 +67,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void Awake()
     {
         if (Instance != null && Instance != this)
-        {
-            Debug.LogWarning("SimpleGridInventoryUI singleton already exists in scene.");
-            return;
-        }
+            Debug.LogWarning("SimpleGridInventoryUI singleton already exists in scene. Replacing with a newer instance.");
 
         Instance = this;
     }
