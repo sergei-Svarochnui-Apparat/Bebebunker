@@ -1,16 +1,16 @@
 using UnityEngine;
 
-public class QuotaTerminalInteractable : MonoBehaviour, IProtoInteractable
+public class QuotaTerminalInteractable : AbstractSimpleInteractor
 {
-    public void Select()
+    public override void Select()
     {
     }
 
-    public void Deselect()
+    public override void Deselect()
     {
     }
 
-    public bool Interact()
+    public override bool Interact()
     {
         if (SimpleGridInventoryUI.Instance == null)
             return false;
