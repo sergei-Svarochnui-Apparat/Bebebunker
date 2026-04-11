@@ -60,12 +60,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
         ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged;
+
+        root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
+        root.RegisterCallback<PointerDownEvent>(OnRootPointerDown);
     }
 
     private void OnDisable()
     {
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
         RemoveContextMenu();
+        if (root != null)
+            root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
 
         foreach (var state in slotStates.Values)
         {
@@ -530,6 +535,36 @@ public class SimpleGridInventoryUI : MonoBehaviour
         ItemData oldData = oldState.itemData;
         int oldAmount = oldState.amount;
 
+        if (!targetState.IsEmpty &&
+            targetState.itemData == oldData &&
+            oldData != null &&
+            oldData.isStackable)
+        {
+            int maxStack = GetMaxStack(oldData);
+            int totalAmount = targetState.amount + oldAmount;
+
+            if (totalAmount <= maxStack)
+            {
+                PlaceItemInSlot(targetSlot, oldData, totalAmount);
+                itemToPlace.RemoveFromHierarchy();
+                oldState.Clear();
+                return;
+            }
+
+            int movedAmount = maxStack - targetState.amount;
+            if (movedAmount > 0)
+            {
+                PlaceItemInSlot(targetSlot, oldData, maxStack);
+                PlaceItemInSlot(oldSlot, oldData, oldAmount - movedAmount);
+                itemToPlace.RemoveFromHierarchy();
+                return;
+            }
+
+            oldSlot.Add(itemToPlace);
+            oldState.itemElement = itemToPlace;
+            return;
+        }
+
         if (targetState.IsEmpty)
         {
             targetSlot.Add(itemToPlace);
@@ -616,6 +651,34 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         root.Add(contextMenu);
         contextMenu.BringToFront();
+    }
+
+    private void OnRootPointerDown(PointerDownEvent evt)
+    {
+        if (evt.button != 0 || contextMenu == null)
+            return;
+
+        if (IsTargetInsideContextMenu(evt.target as VisualElement))
+            return;
+
+        RemoveContextMenu();
+    }
+
+    private bool IsTargetInsideContextMenu(VisualElement target)
+    {
+        if (target == null || contextMenu == null)
+            return false;
+
+        VisualElement current = target;
+        while (current != null)
+        {
+            if (current == contextMenu)
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
     }
 
     private Button CreateMenuButton(string text, System.Action onClick)
