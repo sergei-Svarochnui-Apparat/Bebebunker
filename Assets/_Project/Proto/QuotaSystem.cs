@@ -60,6 +60,7 @@ public class QuotaSystem : MonoBehaviour
     private void AddTimeCount()
     {
         daysPassed++;
+        OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
 
         Debug.Log($"Прошло дней: {daysPassed}/{daysToChangeTheme}. Текущая тема: {currentTheme}");
 
