@@ -2,6 +2,13 @@ using UnityEngine;
 
 public class SimpleQuota : AbstractSimpleInteractor
 {
+    private QuotaSystem quotaSystem;
+
+    private void Awake()
+    {
+        quotaSystem = GetComponent<QuotaSystem>();
+    }
+
     public override void Deselect()
     {
         throw new System.NotImplementedException();
