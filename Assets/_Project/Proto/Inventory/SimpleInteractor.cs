@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class SimpleInteractor : MonoBehaviour
+public class SimpleInteractor : MonoBehaviour, IProtoInteractable
 {
     [Header("Inventory Data")]
     [SerializeField] private ItemData itemData;
@@ -18,8 +18,9 @@ public class SimpleInteractor : MonoBehaviour
     {
     }
 
-    public bool Interact(SimpleGridInventoryUI inventory)
+    public bool Interact()
     {
+        var inventory = SimpleGridInventoryUI.Instance;
         if (inventory == null || itemData == null)
             return false;
 
