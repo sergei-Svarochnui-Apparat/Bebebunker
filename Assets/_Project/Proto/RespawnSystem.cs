@@ -5,8 +5,8 @@ public class RespawnSystem : MonoBehaviour
 {
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Transform spawnPoint;
-    [SerializeField] private float respawnDelay = 1f;
-    [SerializeField] private float destroyDelay = 2f;
+    [SerializeField] private float delayBeforeDestroy = 1f;
+    [SerializeField] private float delayAfterDestroyBeforeSpawn = 1f;
 
     private GameObject currentPlayer;
     private Coroutine respawnCoroutine;
@@ -43,10 +43,14 @@ public class RespawnSystem : MonoBehaviour
     {
         var playerToDestroy = currentPlayer;
 
-        if (playerToDestroy != null)
-            Destroy(playerToDestroy, destroyDelay);
+        if (delayBeforeDestroy > 0f)
+            yield return new WaitForSeconds(delayBeforeDestroy);
 
-        yield return new WaitForSeconds(respawnDelay);
+        if (playerToDestroy != null)
+            Destroy(playerToDestroy);
+
+        if (delayAfterDestroyBeforeSpawn > 0f)
+            yield return new WaitForSeconds(delayAfterDestroyBeforeSpawn);
 
         Spawn();
 
