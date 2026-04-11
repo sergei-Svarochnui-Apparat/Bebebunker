@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -55,10 +56,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private VisualElement quotaSlot;
     private Label quotaAllowedLabel;
     private Label quotaPointsLabel;
+    private Label personalMoneyLabel;
     private Button quotaConfirmButton;
     private ItemData quotaPendingItemData;
     private int quotaPendingAmount;
     private bool _isQuotaOpen;
+    private float personalMoney;
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
@@ -871,6 +874,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (root == null || quotaPanel != null)
             return;
 
+        EnsurePersonalMoneyLabel();
+
         quotaPanel = new VisualElement { name = "quota-panel" };
         quotaPanel.style.flexDirection = FlexDirection.Column;
         quotaPanel.style.width = 220f;
@@ -925,6 +930,40 @@ public class SimpleGridInventoryUI : MonoBehaviour
         RefreshQuotaSlot();
     }
 
+    private void EnsurePersonalMoneyLabel()
+    {
+        if (inventoryPanel == null || personalMoneyLabel != null)
+            return;
+
+        personalMoneyLabel = new Label();
+        personalMoneyLabel.name = "personal-money-label";
+        personalMoneyLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        personalMoneyLabel.style.color = Color.white;
+        personalMoneyLabel.style.marginBottom = 8f;
+
+        inventoryPanel.Insert(0, personalMoneyLabel);
+        RefreshPersonalMoneyLabel();
+    }
+
+    private void RefreshPersonalMoneyLabel()
+    {
+        if (personalMoneyLabel == null)
+            return;
+
+        personalMoneyLabel.text = $"Личные деньги: {personalMoney.ToString("0.0", CultureInfo.InvariantCulture)}";
+    }
+
+    private void AddPersonalMoneyForSubmittedItems(int itemPrice, int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        float rewardPerItem = Mathf.Round(itemPrice / 11f * 10f) / 10f;
+        personalMoney += rewardPerItem * amount;
+        personalMoney = Mathf.Round(personalMoney * 10f) / 10f;
+        RefreshPersonalMoneyLabel();
+    }
+
     private void RefreshQuotaInfo()
     {
         if (quotaAllowedLabel != null)
@@ -932,6 +971,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         if (quotaPointsLabel != null)
             quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}\nДней до закрытия квоты: {QuotaSystem.DaysUntilThemeChange}";
+
+        RefreshPersonalMoneyLabel();
     }
 
     private void RefreshQuotaSlot()
@@ -967,7 +1008,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         int amount = quotaPendingAmount <= 0 ? 1 : quotaPendingAmount;
+        bool quotaAlreadyClosed = QuotaSystem.CurrentQuotaPoints <= 0;
         int reduction = quotaPendingItemData.price * amount;
+
+        if (quotaAlreadyClosed)
+            AddPersonalMoneyForSubmittedItems(quotaPendingItemData.price, amount);
+
         QuotaSystem.ReduceQuotaPoints(reduction);
 
         quotaPendingItemData = null;
