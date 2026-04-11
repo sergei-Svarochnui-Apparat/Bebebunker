@@ -6,6 +6,8 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public class SimpleGridInventoryUI : MonoBehaviour
 {
+    public static SimpleGridInventoryUI Instance { get; private set; }
+
     private class SlotState
     {
         public ItemData itemData;
@@ -49,6 +51,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private bool isDragging;
     private bool _isVisible;
 
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("SimpleGridInventoryUI singleton already exists in scene.");
+            return;
+        }
+
+        Instance = this;
+    }
+
     private void OnEnable()
     {
         if (!TryInitUI(out var inventoryRoot))
@@ -81,6 +94,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
             state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
             state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnValidate()
