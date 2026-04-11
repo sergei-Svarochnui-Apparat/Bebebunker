@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class SimpleInteractor : AbstractSimpleInteractor
+public class SimpleInteractor : MonoBehaviour, IProtoInteractable
 {
     [Header("Inventory Data")]
     [SerializeField] private ItemData itemData;
@@ -10,17 +10,15 @@ public class SimpleInteractor : AbstractSimpleInteractor
     public ItemData ItemData => itemData;
     public int Amount => Mathf.Max(1, amount);
 
-    public override void Select()
+    public void Select()
     {
-        HUD.Instance.ShowMessage($"Press 'E' to pick up {itemData.itemName} x{Amount}");
     }
 
-    public override void Deselect()
+    public void Deselect()
     {
-        HUD.Instance.HideMessage("");
     }
 
-    public override bool Interact()
+    public bool Interact()
     {
         var inventory = SimpleGridInventoryUI.Instance;
         if (inventory == null || itemData == null)

@@ -38,6 +38,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
     [SerializeField] private Transform dropOrigin;
     [SerializeField] private float forwardDropOffset = 1.2f;
 
+    [Header("Quota UI")]
+    [SerializeField] private bool useCustomQuotaCenter;
+    [SerializeField] private Vector2 quotaCenter = new(620f, 540f);
+    [SerializeField] private string confirmText = "Подтвердить";
+
     private VisualElement root;
     private VisualElement inventoryPanel;
     private readonly List<VisualElement> slots = new();
@@ -46,6 +51,14 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private VisualElement draggedItem;
     private VisualElement sourceSlot;
     private VisualElement contextMenu;
+    private VisualElement quotaPanel;
+    private VisualElement quotaSlot;
+    private Label quotaAllowedLabel;
+    private Label quotaPointsLabel;
+    private Button quotaConfirmButton;
+    private ItemData quotaPendingItemData;
+    private int quotaPendingAmount;
+    private bool _isQuotaOpen;
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
@@ -69,6 +82,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
+        EnsureQuotaUI();
+        ApplyQuotaPosition();
+        SetQuotaPanelVisible(false);
         ApplyVisibility(ProtoPlayerController.IsInventoryOpen, true);
 
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
@@ -108,6 +124,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         ApplyInventoryPosition();
+        ApplyQuotaPosition();
     }
 
     private bool TryInitUI(out VisualElement inventoryRoot)
@@ -230,6 +247,25 @@ public class SimpleGridInventoryUI : MonoBehaviour
         inventoryPanel.style.left = inventoryCenter.x;
         inventoryPanel.style.top = inventoryCenter.y;
         inventoryPanel.style.translate = new StyleTranslate(
+            new Translate(
+                new Length(-50f, LengthUnit.Percent),
+                new Length(-50f, LengthUnit.Percent)
+            )
+        );
+    }
+
+    private void ApplyQuotaPosition()
+    {
+        if (quotaPanel == null || !useCustomQuotaCenter)
+            return;
+
+        if (!Application.isPlaying && !applyPositionInEditMode)
+            return;
+
+        quotaPanel.style.position = Position.Absolute;
+        quotaPanel.style.left = quotaCenter.x;
+        quotaPanel.style.top = quotaCenter.y;
+        quotaPanel.style.translate = new StyleTranslate(
             new Translate(
                 new Length(-50f, LengthUnit.Percent),
                 new Length(-50f, LengthUnit.Percent)
@@ -482,7 +518,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         Vector2 pointerPos = new Vector2(evt.position.x, evt.position.y);
         VisualElement targetSlot = FindSlotUnderPointer(pointerPos);
 
-        DropItem(targetSlot);
+        DropItem(targetSlot, pointerPos);
 
         evt.StopPropagation();
     }
@@ -509,7 +545,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         return null;
     }
 
-    private void DropItem(VisualElement targetSlot)
+    private void DropItem(VisualElement targetSlot, Vector2 pointerWorldPos)
     {
         VisualElement itemToPlace = draggedItem;
         VisualElement oldSlot = sourceSlot;
@@ -532,6 +568,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         if (targetSlot == null)
         {
+            if (TryDropToQuota(oldSlot, oldState, itemToPlace, pointerWorldPos))
+                return;
+
             oldSlot.Add(itemToPlace);
             oldState.itemElement = itemToPlace;
             return;
@@ -786,9 +825,162 @@ public class SimpleGridInventoryUI : MonoBehaviour
         Instantiate(itemData.dropPrefab, spawnPosition, origin.rotation);
     }
 
+    private bool TryDropToQuota(VisualElement oldSlot, SlotState oldState, VisualElement itemToPlace, Vector2 pointerWorldPos)
+    {
+        if (!_isQuotaOpen || quotaSlot == null)
+            return false;
+
+        if (!quotaSlot.worldBound.Contains(pointerWorldPos))
+            return false;
+
+        if (oldState == null || oldState.itemData == null)
+            return false;
+
+        if (oldState.itemData.quotaTheme != QuotaSystem.currentTheme)
+        {
+            Debug.Log("Этот предмет не подходит под текущую тему квоты.");
+            return false;
+        }
+
+        if (quotaPendingItemData != null)
+        {
+            Debug.Log("Ячейка квоты уже занята. Сначала подтвердите текущий предмет.");
+            return false;
+        }
+
+        quotaPendingItemData = oldState.itemData;
+        quotaPendingAmount = Mathf.Max(1, oldState.amount);
+
+        itemToPlace.RemoveFromHierarchy();
+        oldState.Clear();
+
+        RefreshQuotaSlot();
+        return true;
+    }
+
+    private void EnsureQuotaUI()
+    {
+        if (root == null || quotaPanel != null)
+            return;
+
+        quotaPanel = new VisualElement { name = "quota-panel" };
+        quotaPanel.style.flexDirection = FlexDirection.Column;
+        quotaPanel.style.width = 220f;
+        quotaPanel.style.paddingLeft = 12f;
+        quotaPanel.style.paddingRight = 12f;
+        quotaPanel.style.paddingTop = 12f;
+        quotaPanel.style.paddingBottom = 12f;
+        quotaPanel.style.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.95f);
+        quotaPanel.style.borderTopLeftRadius = 8f;
+        quotaPanel.style.borderTopRightRadius = 8f;
+        quotaPanel.style.borderBottomLeftRadius = 8f;
+        quotaPanel.style.borderBottomRightRadius = 8f;
+
+        quotaAllowedLabel = new Label();
+        quotaAllowedLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        quotaAllowedLabel.style.color = Color.white;
+        quotaAllowedLabel.style.marginBottom = 8f;
+
+        quotaPointsLabel = new Label();
+        quotaPointsLabel.style.color = Color.white;
+        quotaPointsLabel.style.marginBottom = 8f;
+
+        quotaSlot = new VisualElement { name = "quota-slot" };
+        quotaSlot.style.width = 80f;
+        quotaSlot.style.height = 80f;
+        quotaSlot.style.alignSelf = Align.Center;
+        quotaSlot.style.justifyContent = Justify.Center;
+        quotaSlot.style.alignItems = Align.Center;
+        quotaSlot.style.backgroundColor = new Color(0.2f, 0.2f, 0.2f, 1f);
+        quotaSlot.style.borderTopWidth = 1f;
+        quotaSlot.style.borderRightWidth = 1f;
+        quotaSlot.style.borderBottomWidth = 1f;
+        quotaSlot.style.borderLeftWidth = 1f;
+        quotaSlot.style.borderTopColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+        quotaSlot.style.borderRightColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+        quotaSlot.style.borderBottomColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+        quotaSlot.style.borderLeftColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+
+        quotaConfirmButton = new Button(ConfirmQuota)
+        {
+            text = confirmText
+        };
+        quotaConfirmButton.style.marginTop = 10f;
+
+        quotaPanel.Add(quotaAllowedLabel);
+        quotaPanel.Add(quotaPointsLabel);
+        quotaPanel.Add(quotaSlot);
+        quotaPanel.Add(quotaConfirmButton);
+        root.Add(quotaPanel);
+
+        RefreshQuotaInfo();
+        RefreshQuotaSlot();
+    }
+
+    private void RefreshQuotaInfo()
+    {
+        if (quotaAllowedLabel != null)
+            quotaAllowedLabel.text = $"Тема: {QuotaSystem.currentTheme}";
+
+        if (quotaPointsLabel != null)
+            quotaPointsLabel.text = $"Очки квоты: {QuotaSystem.CurrentQuotaPoints}";
+    }
+
+    private void RefreshQuotaSlot()
+    {
+        if (quotaSlot == null)
+            return;
+
+        quotaSlot.Clear();
+
+        if (quotaPendingItemData == null)
+            return;
+
+        var icon = new VisualElement();
+        icon.style.width = 70f;
+        icon.style.height = 70f;
+        if (quotaPendingItemData.icon != null)
+            icon.style.backgroundImage = new StyleBackground(quotaPendingItemData.icon);
+
+        var amount = new Label(quotaPendingAmount.ToString());
+        amount.style.position = Position.Absolute;
+        amount.style.bottom = 2f;
+        amount.style.right = 4f;
+        amount.style.color = Color.white;
+        amount.style.unityFontStyleAndWeight = FontStyle.Bold;
+
+        icon.Add(amount);
+        quotaSlot.Add(icon);
+    }
+
+    private void ConfirmQuota()
+    {
+        if (quotaPendingItemData == null)
+            return;
+
+        int amount = quotaPendingAmount <= 0 ? 1 : quotaPendingAmount;
+        int gain = quotaPendingItemData.price * amount;
+        QuotaSystem.AddQuotaPoints(gain);
+
+        quotaPendingItemData = null;
+        quotaPendingAmount = 0;
+        RefreshQuotaSlot();
+        RefreshQuotaInfo();
+    }
+
+    public void OpenQuotaWindow()
+    {
+        _isQuotaOpen = true;
+        ProtoPlayerController.ForceInventoryOpen(true);
+        SetQuotaPanelVisible(true);
+        RefreshQuotaInfo();
+    }
+
     private void OnInventoryStateChanged(bool isOpen)
     {
         ApplyVisibility(isOpen);
+        SetQuotaPanelVisible(isOpen && _isQuotaOpen);
+        RefreshQuotaInfo();
     }
 
     private void ApplyVisibility(bool isVisible, bool force = false)
@@ -802,5 +994,22 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         inventoryPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    private void SetQuotaPanelVisible(bool isVisible)
+    {
+        if (quotaPanel == null)
+            return;
+
+        quotaPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    private void LateUpdate()
+    {
+        if (_isQuotaOpen && !ProtoPlayerController.IsInventoryOpen)
+            _isQuotaOpen = false;
+
+        if (_isQuotaOpen)
+            RefreshQuotaInfo();
     }
 }

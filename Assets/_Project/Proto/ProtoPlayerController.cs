@@ -6,6 +6,7 @@ public class ProtoPlayerController : MonoBehaviour
 {
     public static event Action<bool> OnInventoryStateChanged;
     public static bool IsInventoryOpen { get; private set; }
+    private static ProtoPlayerController _instance;
 
     [Header("Links")]
     [SerializeField] private Transform cameraHolder;
@@ -37,6 +38,7 @@ public class ProtoPlayerController : MonoBehaviour
 
     private void Start()
     {
+        _instance = this;
         _characterController = GetComponent<CharacterController>();
 
         if (cameraHolder == null)
@@ -45,6 +47,12 @@ public class ProtoPlayerController : MonoBehaviour
         _cameraStartLocalPos = cameraHolder.localPosition;
 
         SetInventoryOpen(false, true);
+    }
+
+    private void OnDestroy()
+    {
+        if (_instance == this)
+            _instance = null;
     }
 
     private void Update()
@@ -83,6 +91,14 @@ public class ProtoPlayerController : MonoBehaviour
             LockCursor();
 
         OnInventoryStateChanged?.Invoke(isOpen);
+    }
+
+    public static void ForceInventoryOpen(bool isOpen)
+    {
+        if (_instance == null)
+            return;
+
+        _instance.SetInventoryOpen(isOpen, true);
     }
 
     public void SetControlEnabled(bool enabled)

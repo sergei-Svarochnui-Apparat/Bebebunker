@@ -4,10 +4,16 @@ using Random = UnityEngine.Random;
 
 public class QuotaSystem : MonoBehaviour
 {
+    public static QuotaSystem Instance { get; private set; }
+    public static event Action<QuotaTheme, int> OnQuotaUpdated;
+
     private int daysPassed;
     [SerializeField] private int daysToChangeTheme = 3;
+    [SerializeField] private int cycleBonusPoints = 1000;
+    [SerializeField] private int startQuotaPoints = 0;
 
     public static QuotaTheme currentTheme;
+    public static int CurrentQuotaPoints { get; private set; }
 
     public enum QuotaTheme
     {
@@ -18,12 +24,24 @@ public class QuotaSystem : MonoBehaviour
 
     private void Start()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this);
+            return;
+        }
+
+        Instance = this;
+        CurrentQuotaPoints = Mathf.Max(0, startQuotaPoints);
+
         SelectNewTheme();
         DayNightTimer.OnNight += AddTimeCount;
     }
 
     private void OnDestroy()
     {
+        if (Instance == this)
+            Instance = null;
+
         DayNightTimer.OnNight -= AddTimeCount;
     }
 
@@ -36,6 +54,7 @@ public class QuotaSystem : MonoBehaviour
         if (daysPassed >= daysToChangeTheme)
         {
             daysPassed = 0;
+            CurrentQuotaPoints += Mathf.Max(0, cycleBonusPoints);
             SelectNewTheme();
         }
     }
@@ -56,7 +75,17 @@ public class QuotaSystem : MonoBehaviour
         }
 
         currentTheme = newTheme;
+        OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
 
         Debug.Log($"Новая тема квоты: {currentTheme}");
+    }
+
+    public static void AddQuotaPoints(int points)
+    {
+        if (points <= 0)
+            return;
+
+        CurrentQuotaPoints += points;
+        OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
     }
 }
