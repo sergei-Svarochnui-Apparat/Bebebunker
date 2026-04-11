@@ -8,4 +8,6 @@ public class SetCameraGravity : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
     }
+
+
 }
