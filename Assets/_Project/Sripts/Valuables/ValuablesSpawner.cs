@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using EditorAttributes;
 using Random = UnityEngine.Random;
@@ -6,16 +5,24 @@ using Random = UnityEngine.Random;
 public class ValuablesSpawner : MonoBehaviour
 {
     public Transform[] SpawnPoints => spawnPoints;
-    
+
+    [Header("Точки спавна")]
     [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private GameObject[] valuablesPrefabs;
-    
-    private GameObject[] _valuablesStorage;
-    
+
+    [Header("Префабы по шансам")]
+    [SerializeField] private GameObject[] fivePercentPrefabs;
+    [SerializeField] private GameObject[] thirtyPercentPrefabs;
+    [SerializeField] private GameObject[] sixtyFivePercentPrefabs;
+
+    private GameObject[] _spawnedItems;
+
     private void Start()
     {
-        TimeOfYear.StartDay += SpawnValuables;
-        _valuablesStorage = new GameObject[spawnPoints.Length];
+        _spawnedItems = new GameObject[spawnPoints.Length];
+
+        QuotaSystem.OnQuotaCycleCompleted += SpawnValuables;
+
+        // Первый цикл начинается сразу при старте игры.
         SpawnValuables();
     }
 
@@ -27,24 +34,46 @@ public class ValuablesSpawner : MonoBehaviour
             Debug.LogWarning("Игру сначала запусти");
             return;
         }
-        
-        foreach (var valuable in _valuablesStorage)
-        {
-            if (valuable != null)
-            {
-                Destroy(valuable);
-            }
-        }
-        
+
         for (int i = 0; i < spawnPoints.Length; i++)
         {
-            int randomIndex = Random.Range(0, 4);
-            if (randomIndex == 0)
-                _valuablesStorage[i] = Instantiate(valuablesPrefabs[Random.Range(0, valuablesPrefabs.Length)], spawnPoints[i].position, Quaternion.identity);
+            if (spawnPoints[i] == null)
+                continue;
+
+            if (_spawnedItems[i] != null)
+                continue;
+
+            GameObject prefabToSpawn = GetPrefabByChance();
+            if (prefabToSpawn == null)
+                continue;
+
+            _spawnedItems[i] = Instantiate(prefabToSpawn, spawnPoints[i].position, Quaternion.identity);
         }
     }
+
+    private GameObject GetPrefabByChance()
+    {
+        int chance = Random.Range(0, 100);
+
+        if (chance < 5)
+            return GetRandomPrefab(fivePercentPrefabs);
+
+        if (chance < 35)
+            return GetRandomPrefab(thirtyPercentPrefabs);
+
+        return GetRandomPrefab(sixtyFivePercentPrefabs);
+    }
+
+    private static GameObject GetRandomPrefab(GameObject[] prefabs)
+    {
+        if (prefabs == null || prefabs.Length == 0)
+            return null;
+
+        return prefabs[Random.Range(0, prefabs.Length)];
+    }
+
     private void OnDestroy()
     {
-        TimeOfYear.StartDay -= SpawnValuables;
+        QuotaSystem.OnQuotaCycleCompleted -= SpawnValuables;
     }
 }
