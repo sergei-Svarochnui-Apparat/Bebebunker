@@ -131,7 +131,9 @@ GameObject:
   - component: {fileID: 118762216}
   - component: {fileID: 118762215}
   - component: {fileID: 118762214}
-  m_Layer: 0
+  - component: {fileID: 118762219}
+  - component: {fileID: 118762218}
+  m_Layer: 6
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -227,6 +229,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &118762218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 118762213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b8900f8a7550554d993d97953633cec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  daysToChangeTheme: 3
+  cycleBonusPoints: 1000
+  startQuotaPoints: 1000
+--- !u!114 &118762219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 118762213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d5537f59c364bfea33c16fbabdb895e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &140812669
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -767,6 +796,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   daysToChangeTheme: 3
+  cycleBonusPoints: 1000
+  startQuotaPoints: 0
 --- !u!65 &804147749
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1057,6 +1088,9 @@ MonoBehaviour:
   applyPositionInEditMode: 1
   dropOrigin: {fileID: 823838168}
   forwardDropOffset: 1.2
+  useCustomQuotaCenter: 1
+  quotaCenter: {x: 960, y: 540}
+  confirmText: "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C"
 --- !u!1 &890858776
 GameObject:
   m_ObjectHideFlags: 0

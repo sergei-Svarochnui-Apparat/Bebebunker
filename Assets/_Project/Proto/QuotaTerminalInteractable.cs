@@ -4,10 +4,12 @@ public class QuotaTerminalInteractable : AbstractSimpleInteractor
 {
     public override void Select()
     {
+
     }
 
     public override void Deselect()
     {
+
     }
 
     public override bool Interact()
