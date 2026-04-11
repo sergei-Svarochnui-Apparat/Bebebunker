@@ -46,6 +46,14 @@ public class RespawnSystem : MonoBehaviour
         yield return new WaitForSeconds(respawnDelay);
 
         Spawn();
+
+        var playerController = currentPlayer != null
+            ? currentPlayer.GetComponent<ProtoPlayerController>()
+            : null;
+
+        if (playerController != null)
+            playerController.SetControlEnabled(true);
+
         respawnCoroutine = null;
     }
 }
