@@ -699,7 +699,6 @@ public class SimpleGridInventoryUI : MonoBehaviour
         string itemTheme = FormatQuotaTheme(state.itemData.quotaTheme);
 
         var itemInfoLabel = new Label($"Тема: {itemTheme}\nПредмет: {itemName}");
-        itemInfoLabel.style.unityWhiteSpace = WhiteSpace.Normal;
         itemInfoLabel.style.fontSize = 11f;
         itemInfoLabel.style.color = new Color(0.9f, 0.9f, 0.9f, 1f);
         itemInfoLabel.style.marginLeft = 2f;
