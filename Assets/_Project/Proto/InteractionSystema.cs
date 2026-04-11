@@ -76,6 +76,9 @@ public class InteractionSystema : MonoBehaviour
 
         var picked = _currentInteractor.Interact();
         if (picked)
+        {
+            _currentInteractor.Deselect();
             _currentInteractor = null;
+        }
     }
 }
