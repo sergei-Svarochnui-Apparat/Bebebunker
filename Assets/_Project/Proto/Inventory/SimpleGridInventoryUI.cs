@@ -695,6 +695,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
         contextMenu.style.borderBottomColor = new Color(0.35f, 0.35f, 0.35f, 1f);
         contextMenu.style.borderLeftColor = new Color(0.35f, 0.35f, 0.35f, 1f);
 
+        string itemName = string.IsNullOrWhiteSpace(state.itemData.itemName) ? "Без названия" : state.itemData.itemName;
+        string itemTheme = state.itemData.quotaTheme.ToString();
+
+        var itemInfoLabel = new Label($"Тема: {itemTheme}\nПредмет: {itemName}");
+        itemInfoLabel.style.fontSize = 11f;
+        itemInfoLabel.style.color = new Color(0.9f, 0.9f, 0.9f, 1f);
+        itemInfoLabel.style.marginLeft = 2f;
+        itemInfoLabel.style.marginRight = 2f;
+        itemInfoLabel.style.marginBottom = 4f;
+        contextMenu.Add(itemInfoLabel);
+
         var splitButton = CreateMenuButton("Разделить", () => SplitStack(slot));
         var dropButton = CreateMenuButton("Выкинуть", () => DropOneFromStack(slot));
 
@@ -989,6 +1000,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         _isVisible = isVisible;
+
+        if (!isVisible)
+            RemoveContextMenu();
 
         if (inventoryPanel == null)
             return;
