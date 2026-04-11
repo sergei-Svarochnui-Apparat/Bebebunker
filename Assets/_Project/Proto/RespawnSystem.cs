@@ -1,0 +1,51 @@
+using System.Collections;
+using UnityEngine;
+
+public class RespawnSystem : MonoBehaviour
+{
+    [SerializeField] private GameObject playerPrefab;
+    [SerializeField] private Transform spawnPoint;
+    [SerializeField] private float respawnDelay = 1f;
+
+    private GameObject currentPlayer;
+    private Coroutine respawnCoroutine;
+
+    private void OnEnable()
+    {
+        QuotaSystem.OnQuotaCycleCompleted += StartRespawn;
+    }
+
+    private void OnDisable()
+    {
+        QuotaSystem.OnQuotaCycleCompleted -= StartRespawn;
+    }
+
+    private void Start()
+    {
+        Spawn();
+    }
+
+    private void Spawn()
+    {
+        currentPlayer = Instantiate(playerPrefab, spawnPoint.position, Quaternion.identity);
+    }
+
+    private void StartRespawn()
+    {
+        if (respawnCoroutine != null)
+            StopCoroutine(respawnCoroutine);
+
+        respawnCoroutine = StartCoroutine(RespawnWithDelay());
+    }
+
+    private IEnumerator RespawnWithDelay()
+    {
+        if (currentPlayer != null)
+            Destroy(currentPlayer);
+
+        yield return new WaitForSeconds(respawnDelay);
+
+        Spawn();
+        respawnCoroutine = null;
+    }
+}
