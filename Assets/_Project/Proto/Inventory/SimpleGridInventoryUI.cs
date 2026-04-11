@@ -89,6 +89,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
         ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged;
+        QuotaSystem.OnQuotaCycleCompleted -= OnQuotaCycleCompleted;
+        QuotaSystem.OnQuotaCycleCompleted += OnQuotaCycleCompleted;
 
         root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
         root.RegisterCallback<PointerDownEvent>(OnRootPointerDown);
@@ -97,6 +99,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void OnDisable()
     {
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+        QuotaSystem.OnQuotaCycleCompleted -= OnQuotaCycleCompleted;
         RemoveContextMenu();
         if (root != null)
             root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
@@ -1020,6 +1023,16 @@ public class SimpleGridInventoryUI : MonoBehaviour
         quotaPendingAmount = 0;
         RefreshQuotaSlot();
         RefreshQuotaInfo();
+    }
+
+    private void OnQuotaCycleCompleted()
+    {
+        bool playerDied = QuotaSystem.CurrentQuotaPoints > 0;
+        if (!playerDied)
+            return;
+
+        personalMoney = Mathf.Round(personalMoney * 0.5f * 10f) / 10f;
+        RefreshPersonalMoneyLabel();
     }
 
     public void OpenQuotaWindow()
