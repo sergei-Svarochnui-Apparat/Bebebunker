@@ -695,6 +695,18 @@ public class SimpleGridInventoryUI : MonoBehaviour
         contextMenu.style.borderBottomColor = new Color(0.35f, 0.35f, 0.35f, 1f);
         contextMenu.style.borderLeftColor = new Color(0.35f, 0.35f, 0.35f, 1f);
 
+        string itemName = string.IsNullOrWhiteSpace(state.itemData.itemName) ? "Без названия" : state.itemData.itemName;
+        string itemTheme = FormatQuotaTheme(state.itemData.quotaTheme);
+
+        var itemInfoLabel = new Label($"Тема: {itemTheme}\nПредмет: {itemName}");
+        itemInfoLabel.style.unityWhiteSpace = WhiteSpace.Normal;
+        itemInfoLabel.style.fontSize = 11f;
+        itemInfoLabel.style.color = new Color(0.9f, 0.9f, 0.9f, 1f);
+        itemInfoLabel.style.marginLeft = 2f;
+        itemInfoLabel.style.marginRight = 2f;
+        itemInfoLabel.style.marginBottom = 4f;
+        contextMenu.Add(itemInfoLabel);
+
         var splitButton = CreateMenuButton("Разделить", () => SplitStack(slot));
         var dropButton = CreateMenuButton("Выкинуть", () => DropOneFromStack(slot));
 
@@ -709,6 +721,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         root.Add(contextMenu);
         contextMenu.BringToFront();
+    }
+
+    private static string FormatQuotaTheme(QuotaSystem.QuotaTheme theme)
+    {
+        return theme switch
+        {
+            QuotaSystem.QuotaTheme.HousingRepair => "Ремонт жилого модуля",
+            QuotaSystem.QuotaTheme.PerimeterRepair => "Ремонт периметра",
+            QuotaSystem.QuotaTheme.FiltrationRepair => "Ремонт фильтрации",
+            _ => theme.ToString()
+        };
     }
 
     private void OnRootPointerDown(PointerDownEvent evt)
