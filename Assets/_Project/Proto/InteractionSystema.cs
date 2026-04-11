@@ -10,7 +10,7 @@ public class InteractionSystema : MonoBehaviour
     private RaycastHit hit;
     private Ray ray;
     private Camera _camera;
-    private SimpleInteractor _currentInteractor;
+    private AbstractSimpleInteractor _currentInteractor;
 
 
     private void Awake()
@@ -33,7 +33,7 @@ public class InteractionSystema : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, MaxDistance, LayerMask))
         {
-            if (!hit.collider.TryGetComponent(out SimpleInteractor newInteractor) && _currentInteractor != null)
+            if (!hit.collider.TryGetComponent(out AbstractSimpleInteractor newInteractor) && _currentInteractor != null)
             {
                 _currentInteractor.Deselect();
                 _currentInteractor = null;
