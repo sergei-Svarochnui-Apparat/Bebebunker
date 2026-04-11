@@ -6,6 +6,8 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public class SimpleGridInventoryUI : MonoBehaviour
 {
+    public static SimpleGridInventoryUI Instance { get; private set; }
+
     private class SlotState
     {
         public ItemData itemData;
@@ -43,9 +45,22 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private VisualElement draggedItem;
     private VisualElement sourceSlot;
+    private VisualElement contextMenu;
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
+    private bool _isVisible;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("SimpleGridInventoryUI singleton already exists in scene.");
+            return;
+        }
+
+        Instance = this;
+    }
 
     private void OnEnable()
     {
@@ -54,10 +69,22 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
+        ApplyVisibility(ProtoPlayerController.IsInventoryOpen, true);
+
+        ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+        ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged;
+
+        root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
+        root.RegisterCallback<PointerDownEvent>(OnRootPointerDown);
     }
 
     private void OnDisable()
     {
+        ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+        RemoveContextMenu();
+        if (root != null)
+            root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
+
         foreach (var state in slotStates.Values)
         {
             if (state.itemElement == null)
@@ -67,6 +94,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
             state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
             state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnValidate()
@@ -146,12 +179,40 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (itemData == null)
             return false;
 
-        var freeSlot = GetFirstFreeSlot();
-        if (freeSlot == null)
+        int amountToAdd = Mathf.Max(1, amount);
+
+        if (!CanFitItem(itemData, amountToAdd))
             return false;
 
-        PlaceItemInSlot(freeSlot, itemData, amount);
-        return true;
+        if (itemData.isStackable)
+        {
+            amountToAdd = FillExistingStacks(itemData, amountToAdd);
+
+            while (amountToAdd > 0)
+            {
+                var freeSlot = GetFirstFreeSlot();
+                if (freeSlot == null)
+                    break;
+
+                int stackAmount = Mathf.Min(amountToAdd, GetMaxStack(itemData));
+                PlaceItemInSlot(freeSlot, itemData, stackAmount);
+                amountToAdd -= stackAmount;
+            }
+
+            return amountToAdd == 0;
+        }
+
+        while (amountToAdd > 0)
+        {
+            var freeSlot = GetFirstFreeSlot();
+            if (freeSlot == null)
+                break;
+
+            PlaceItemInSlot(freeSlot, itemData, 1);
+            amountToAdd--;
+        }
+
+        return amountToAdd == 0;
     }
 
     private void ApplyInventoryPosition()
@@ -200,15 +261,16 @@ public class SimpleGridInventoryUI : MonoBehaviour
             state.itemElement.RemoveFromHierarchy();
         }
 
-        var itemElement = CreateItemElement(itemData);
+        int clampedAmount = Mathf.Max(1, amount);
+        var itemElement = CreateItemElement(itemData, clampedAmount);
         slot.Add(itemElement);
 
         state.itemData = itemData;
-        state.amount = Mathf.Max(1, amount);
+        state.amount = clampedAmount;
         state.itemElement = itemElement;
     }
 
-    private VisualElement CreateItemElement(ItemData itemData)
+    private VisualElement CreateItemElement(ItemData itemData, int amount)
     {
         var item = new VisualElement();
         item.AddToClassList("item");
@@ -217,6 +279,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (itemData.icon != null)
             item.style.backgroundImage = new StyleBackground(itemData.icon);
 
+        item.style.backgroundColor = GetBackgroundColorByPrice(itemData.price);
+        AddAmountLabel(item, amount);
+
         item.RegisterCallback<PointerDownEvent>(OnItemPointerDown);
         item.RegisterCallback<PointerMoveEvent>(OnItemPointerMove);
         item.RegisterCallback<PointerUpEvent>(OnItemPointerUp);
@@ -224,13 +289,141 @@ public class SimpleGridInventoryUI : MonoBehaviour
         return item;
     }
 
+    private static void AddAmountLabel(VisualElement item, int amount)
+    {
+        var amountLabel = new Label(amount.ToString())
+        {
+            name = "amount-label"
+        };
+
+        amountLabel.pickingMode = PickingMode.Ignore;
+        amountLabel.style.position = Position.Absolute;
+        amountLabel.style.right = 4f;
+        amountLabel.style.bottom = 2f;
+        amountLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        amountLabel.style.color = Color.white;
+        amountLabel.style.fontSize = 12f;
+        amountLabel.style.unityTextAlign = TextAnchor.LowerRight;
+        amountLabel.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+        amountLabel.style.paddingLeft = 4f;
+        amountLabel.style.paddingRight = 4f;
+        amountLabel.style.paddingTop = 1f;
+        amountLabel.style.paddingBottom = 1f;
+        amountLabel.style.borderTopLeftRadius = 4f;
+        amountLabel.style.borderTopRightRadius = 4f;
+        amountLabel.style.borderBottomLeftRadius = 4f;
+        amountLabel.style.borderBottomRightRadius = 4f;
+
+        item.Add(amountLabel);
+    }
+
+    private static Color GetBackgroundColorByPrice(int price)
+    {
+        if (price <= 49)
+            return Color.clear;
+
+        if (price <= 74)
+            return new Color(0.4f, 0.4f, 0.4f, 0.45f);
+
+        if (price <= 149)
+            return new Color(0.15f, 0.6f, 0.15f, 0.45f);
+
+        return new Color(0.2f, 0.45f, 0.95f, 0.5f);
+    }
+
+    private int FillExistingStacks(ItemData itemData, int amountToAdd)
+    {
+        int maxStack = GetMaxStack(itemData);
+
+        foreach (var slot in slots)
+        {
+            if (amountToAdd <= 0)
+                break;
+
+            if (!slotStates.TryGetValue(slot, out var state))
+                continue;
+
+            if (state.IsEmpty || state.itemData != itemData)
+                continue;
+
+            if (!itemData.isStackable || state.amount >= maxStack)
+                continue;
+
+            int freeSpace = maxStack - state.amount;
+            int addToStack = Mathf.Min(freeSpace, amountToAdd);
+            int newAmount = state.amount + addToStack;
+
+            PlaceItemInSlot(slot, itemData, newAmount);
+            amountToAdd -= addToStack;
+        }
+
+        return amountToAdd;
+    }
+
+    private bool CanFitItem(ItemData itemData, int amountToAdd)
+    {
+        if (!itemData.isStackable)
+        {
+            return GetEmptySlotCount() >= amountToAdd;
+        }
+
+        int availableCapacity = 0;
+        int maxStack = GetMaxStack(itemData);
+
+        foreach (var slot in slots)
+        {
+            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+            {
+                availableCapacity += maxStack;
+                continue;
+            }
+
+            if (state.itemData == itemData && state.amount < maxStack)
+                availableCapacity += maxStack - state.amount;
+        }
+
+        return availableCapacity >= amountToAdd;
+    }
+
+    private int GetEmptySlotCount()
+    {
+        int count = 0;
+
+        foreach (var slot in slots)
+        {
+            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+                count++;
+        }
+
+        return count;
+    }
+
+    private static int GetMaxStack(ItemData itemData)
+    {
+        return Mathf.Max(1, itemData.maxStack);
+    }
+
     private void OnItemPointerDown(PointerDownEvent evt)
     {
+        var item = (VisualElement)evt.currentTarget;
+        var slot = GetSlotByItem(item);
+        if (slot == null)
+            return;
+
+        if (evt.button == 1)
+        {
+            ShowContextMenu(slot, evt.position);
+            evt.StopPropagation();
+            return;
+        }
+
         if (evt.button != 0 || isDragging)
             return;
 
-        draggedItem = (VisualElement)evt.currentTarget;
-        sourceSlot = GetSlotByItem(draggedItem);
+        RemoveContextMenu();
+
+        draggedItem = item;
+        sourceSlot = slot;
 
         if (sourceSlot == null || root == null)
             return;
@@ -339,9 +532,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         if (targetSlot == null)
         {
-            SpawnDroppedItem(oldState);
-            itemToPlace.RemoveFromHierarchy();
-            oldState.Clear();
+            oldSlot.Add(itemToPlace);
+            oldState.itemElement = itemToPlace;
             return;
         }
 
@@ -361,6 +553,36 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ItemData oldData = oldState.itemData;
         int oldAmount = oldState.amount;
+
+        if (!targetState.IsEmpty &&
+            targetState.itemData == oldData &&
+            oldData != null &&
+            oldData.isStackable)
+        {
+            int maxStack = GetMaxStack(oldData);
+            int totalAmount = targetState.amount + oldAmount;
+
+            if (totalAmount <= maxStack)
+            {
+                PlaceItemInSlot(targetSlot, oldData, totalAmount);
+                itemToPlace.RemoveFromHierarchy();
+                oldState.Clear();
+                return;
+            }
+
+            int movedAmount = maxStack - targetState.amount;
+            if (movedAmount > 0)
+            {
+                PlaceItemInSlot(targetSlot, oldData, maxStack);
+                PlaceItemInSlot(oldSlot, oldData, oldAmount - movedAmount);
+                itemToPlace.RemoveFromHierarchy();
+                return;
+            }
+
+            oldSlot.Add(itemToPlace);
+            oldState.itemElement = itemToPlace;
+            return;
+        }
 
         if (targetState.IsEmpty)
         {
@@ -405,9 +627,155 @@ public class SimpleGridInventoryUI : MonoBehaviour
         item.style.opacity = 1f;
     }
 
-    private void SpawnDroppedItem(SlotState state)
+    private void ShowContextMenu(VisualElement slot, Vector2 pointerWorldPos)
     {
-        if (state == null || state.itemData == null || state.itemData.dropPrefab == null)
+        if (root == null || !slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+            return;
+
+        RemoveContextMenu();
+
+        contextMenu = new VisualElement { name = "inventory-context-menu" };
+        contextMenu.style.position = Position.Absolute;
+        contextMenu.style.flexDirection = FlexDirection.Column;
+        contextMenu.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f, 0.96f);
+        contextMenu.style.borderTopLeftRadius = 6f;
+        contextMenu.style.borderTopRightRadius = 6f;
+        contextMenu.style.borderBottomLeftRadius = 6f;
+        contextMenu.style.borderBottomRightRadius = 6f;
+        contextMenu.style.paddingTop = 4f;
+        contextMenu.style.paddingBottom = 4f;
+        contextMenu.style.paddingLeft = 4f;
+        contextMenu.style.paddingRight = 4f;
+        contextMenu.style.minWidth = 118f;
+        contextMenu.style.borderTopWidth = 1f;
+        contextMenu.style.borderRightWidth = 1f;
+        contextMenu.style.borderBottomWidth = 1f;
+        contextMenu.style.borderLeftWidth = 1f;
+        contextMenu.style.borderTopColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        contextMenu.style.borderRightColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        contextMenu.style.borderBottomColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        contextMenu.style.borderLeftColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+
+        var splitButton = CreateMenuButton("Разделить", () => SplitStack(slot));
+        var dropButton = CreateMenuButton("Выкинуть", () => DropOneFromStack(slot));
+
+        splitButton.SetEnabled(state.amount > 1);
+
+        contextMenu.Add(splitButton);
+        contextMenu.Add(dropButton);
+
+        Vector2 pos = root.WorldToLocal(pointerWorldPos);
+        contextMenu.style.left = pos.x;
+        contextMenu.style.top = pos.y;
+
+        root.Add(contextMenu);
+        contextMenu.BringToFront();
+    }
+
+    private void OnRootPointerDown(PointerDownEvent evt)
+    {
+        if (evt.button != 0 || contextMenu == null)
+            return;
+
+        if (IsTargetInsideContextMenu(evt.target as VisualElement))
+            return;
+
+        RemoveContextMenu();
+    }
+
+    private bool IsTargetInsideContextMenu(VisualElement target)
+    {
+        if (target == null || contextMenu == null)
+            return false;
+
+        VisualElement current = target;
+        while (current != null)
+        {
+            if (current == contextMenu)
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
+    private Button CreateMenuButton(string text, System.Action onClick)
+    {
+        var button = new Button(() =>
+        {
+            onClick?.Invoke();
+            RemoveContextMenu();
+        })
+        {
+            text = text
+        };
+
+        button.style.unityTextAlign = TextAnchor.MiddleLeft;
+        button.style.marginBottom = 2f;
+        button.style.height = 26f;
+        return button;
+    }
+
+    private void RemoveContextMenu()
+    {
+        if (contextMenu == null)
+            return;
+
+        contextMenu.RemoveFromHierarchy();
+        contextMenu = null;
+    }
+
+    private void SplitStack(VisualElement source)
+    {
+        if (!slotStates.TryGetValue(source, out var sourceState) || sourceState.IsEmpty)
+            return;
+
+        if (sourceState.amount <= 1)
+            return;
+
+        var freeSlot = GetFirstFreeSlot();
+        if (freeSlot == null)
+        {
+            Debug.Log("Нет свободного слота для разделения стака.");
+            return;
+        }
+
+        int newStackAmount = sourceState.amount / 2;
+        int sourceAmountAfterSplit = sourceState.amount - newStackAmount;
+
+        ItemData data = sourceState.itemData;
+        PlaceItemInSlot(source, data, sourceAmountAfterSplit);
+        PlaceItemInSlot(freeSlot, data, newStackAmount);
+    }
+
+    private void DropOneFromStack(VisualElement source)
+    {
+        if (!slotStates.TryGetValue(source, out var sourceState) || sourceState.IsEmpty)
+            return;
+
+        SpawnOneDroppedItem(sourceState.itemData);
+
+        if (sourceState.amount <= 1)
+        {
+            if (sourceState.itemElement != null)
+            {
+                sourceState.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+                sourceState.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+                sourceState.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+                sourceState.itemElement.RemoveFromHierarchy();
+            }
+
+            sourceState.Clear();
+            return;
+        }
+
+        PlaceItemInSlot(source, sourceState.itemData, sourceState.amount - 1);
+    }
+
+    private void SpawnOneDroppedItem(ItemData itemData)
+    {
+        if (itemData == null || itemData.dropPrefab == null)
             return;
 
         if (!Application.isPlaying)
@@ -415,6 +783,24 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         Transform origin = dropOrigin != null ? dropOrigin : transform;
         Vector3 spawnPosition = origin.position + origin.forward * forwardDropOffset;
-        Instantiate(state.itemData.dropPrefab, spawnPosition, origin.rotation);
+        Instantiate(itemData.dropPrefab, spawnPosition, origin.rotation);
+    }
+
+    private void OnInventoryStateChanged(bool isOpen)
+    {
+        ApplyVisibility(isOpen);
+    }
+
+    private void ApplyVisibility(bool isVisible, bool force = false)
+    {
+        if (!force && _isVisible == isVisible)
+            return;
+
+        _isVisible = isVisible;
+
+        if (inventoryPanel == null)
+            return;
+
+        inventoryPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
     }
 }

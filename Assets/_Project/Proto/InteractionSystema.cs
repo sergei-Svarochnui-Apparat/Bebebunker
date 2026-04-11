@@ -6,7 +6,6 @@ public class InteractionSystema : MonoBehaviour
     public LayerMask LayerMask;
 
     [SerializeField] private KeyCode interactKey = KeyCode.E;
-    [SerializeField] private SimpleGridInventoryUI inventoryUI;
 
     private RaycastHit hit;
     private Ray ray;
@@ -59,10 +58,10 @@ public class InteractionSystema : MonoBehaviour
 
     public void Interact()
     {
-        if (_currentInteractor == null || inventoryUI == null)
+        if (_currentInteractor == null)
             return;
 
-        var picked = _currentInteractor.Interact(inventoryUI);
+        var picked = _currentInteractor.Interact();
         if (picked)
             _currentInteractor = null;
     }
