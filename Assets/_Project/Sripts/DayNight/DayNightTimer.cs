@@ -9,7 +9,10 @@ public class DayNightTimer : MonoBehaviour
     [Header("Start Time")]
     [SerializeField] private int startHours = 8;
     [SerializeField] private int startMinutes = 0;
-    [SerializeField, Range(1, 100)] private int timeMultiply;
+    [SerializeField, Range(1, 100)] private int timeMultiply = 1;
+    [Header("Night Trigger Time")]
+    [SerializeField, Range(0, 23)] private int nightTriggerHour = 1;
+    [SerializeField, Range(0, 59)] private int nightTriggerMinute = 0;
     
     public int Hours { get; private set; }
     public int Minutes { get; private set; }
@@ -29,17 +32,14 @@ public class DayNightTimer : MonoBehaviour
             if (normalizedTime == _currentTime)
                 return;
 
+            int previousTime = _currentTime;
             _currentTime = normalizedTime;
 
             Hours = _currentTime / 60;
             Minutes = _currentTime % 60;
 
             OnTimeChanged?.Invoke(Hours, Minutes);
-
-            if (Hours == 1 && Minutes == 0)
-            {
-                OnNight?.Invoke();
-            }
+            TryTriggerNight(previousTime, _currentTime);
         }
     }
 
@@ -50,9 +50,15 @@ public class DayNightTimer : MonoBehaviour
     {
         startHours = Mathf.Clamp(startHours, 0, 23);
         startMinutes = Mathf.Clamp(startMinutes, 0, 59);
+        nightTriggerHour = Mathf.Clamp(nightTriggerHour, 0, 23);
+        nightTriggerMinute = Mathf.Clamp(nightTriggerMinute, 0, 59);
+        timeMultiply = Mathf.Clamp(timeMultiply, 1, 100);
 
         _timer = StartTime;
-        CurrentTime = StartTime;
+        _currentTime = StartTime;
+        Hours = _currentTime / 60;
+        Minutes = _currentTime % 60;
+        OnTimeChanged?.Invoke(Hours, Minutes);
     }
 
     private void Start()
@@ -63,8 +69,24 @@ public class DayNightTimer : MonoBehaviour
 
     private void FixedUpdate()
     {
-        _timer += Time.deltaTime * timeMultiply;
+        _timer += Time.fixedDeltaTime * timeMultiply;
         CurrentTime = (int)_timer;
+    }
+
+    private void TryTriggerNight(int previousTime, int currentTime)
+    {
+        int triggerTime = nightTriggerHour * 60 + nightTriggerMinute;
+
+        if (previousTime == currentTime)
+            return;
+
+        bool crossedMidnight = currentTime < previousTime;
+        bool crossedTrigger = crossedMidnight
+            ? triggerTime > previousTime || triggerTime <= currentTime
+            : triggerTime > previousTime && triggerTime <= currentTime;
+
+        if (crossedTrigger)
+            OnNight?.Invoke();
     }
 
     public void StartNight()

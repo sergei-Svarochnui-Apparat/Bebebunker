@@ -23,6 +23,9 @@ public class SetCameraGravity : MonoBehaviour
 
     private void Lose()
     {
+        if (QuotaSystem.CurrentQuotaPoints <= 0)
+            return;
+
         if (playerController == null)
             playerController = FindAnyObjectByType<ProtoPlayerController>();
 
