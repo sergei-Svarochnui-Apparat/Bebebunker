@@ -923,7 +923,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             quotaAllowedLabel.text = $"Тема: {QuotaSystem.currentTheme}";
 
         if (quotaPointsLabel != null)
-            quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}";
+            quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}\nДней до закрытия квоты: {QuotaSystem.DaysUntilThemeChange}";
     }
 
     private void RefreshQuotaSlot()
