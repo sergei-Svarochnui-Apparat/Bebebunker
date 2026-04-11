@@ -6,6 +6,7 @@ public class QuotaSystem : MonoBehaviour
 {
     public static QuotaSystem Instance { get; private set; }
     public static event Action<QuotaTheme, int> OnQuotaUpdated;
+    public static event Action OnQuotaCycleCompleted;
 
     private int daysPassed;
     [SerializeField] private int daysToChangeTheme = 3;
@@ -64,6 +65,7 @@ public class QuotaSystem : MonoBehaviour
 
         if (daysPassed >= daysToChangeTheme)
         {
+            OnQuotaCycleCompleted?.Invoke();
             daysPassed = 0;
             CurrentQuotaPoints += Mathf.Max(0, cycleBonusPoints);
             SelectNewTheme();

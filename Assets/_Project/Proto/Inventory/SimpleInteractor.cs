@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class SimpleInteractor : AbstractSimpleInteractor
 {
+    private const string HintMessage = "Нажми на E";
+
     [Header("Inventory Data")]
     [SerializeField] private ItemData itemData;
     [SerializeField] private int amount = 1;
@@ -12,10 +14,14 @@ public class SimpleInteractor : AbstractSimpleInteractor
 
     public override void Select()
     {
+        if (HUD.Instance != null)
+            HUD.Instance.ShowMessage(HintMessage);
     }
 
     public override void Deselect()
     {
+        if (HUD.Instance != null)
+            HUD.Instance.HideMessage(HintMessage);
     }
 
     public override bool Interact()
