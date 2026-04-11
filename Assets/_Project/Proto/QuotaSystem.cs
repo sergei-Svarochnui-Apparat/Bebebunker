@@ -14,6 +14,17 @@ public class QuotaSystem : MonoBehaviour
 
     public static QuotaTheme currentTheme;
     public static int CurrentQuotaPoints { get; private set; }
+    public static int DaysUntilThemeChange
+    {
+        get
+        {
+            if (Instance == null)
+                return 0;
+
+            int totalDays = Mathf.Max(1, Instance.daysToChangeTheme);
+            return Mathf.Max(0, totalDays - Instance.daysPassed);
+        }
+    }
 
     public enum QuotaTheme
     {
