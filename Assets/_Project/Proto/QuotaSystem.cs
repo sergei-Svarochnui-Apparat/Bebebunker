@@ -12,6 +12,7 @@ public class QuotaSystem : MonoBehaviour
     [SerializeField] private int daysToChangeTheme = 3;
     [SerializeField] private int cycleBonusPoints = 1000;
     [SerializeField] private int startQuotaPoints = 0;
+    [SerializeField] private int successfulClosedQuotaCycles = 0;
 
     public static QuotaTheme currentTheme;
     public static int CurrentQuotaPoints { get; private set; }
@@ -43,7 +44,8 @@ public class QuotaSystem : MonoBehaviour
         }
 
         Instance = this;
-        CurrentQuotaPoints = Mathf.Max(0, startQuotaPoints);
+        successfulClosedQuotaCycles = Mathf.Max(0, successfulClosedQuotaCycles);
+        CurrentQuotaPoints = GetQuotaPointsForSuccessfulCycles(successfulClosedQuotaCycles);
 
         SelectNewTheme();
         DayNightTimer.OnNight += AddTimeCount;
@@ -66,12 +68,29 @@ public class QuotaSystem : MonoBehaviour
 
         if (daysPassed >= daysToChangeTheme)
         {
+            bool quotaClosedSuccessfully = CurrentQuotaPoints <= 0;
+
             DestroyAllSimpleInteractors();
             OnQuotaCycleCompleted?.Invoke();
             daysPassed = 0;
-            CurrentQuotaPoints += Mathf.Max(0, cycleBonusPoints);
+
+            if (quotaClosedSuccessfully)
+                successfulClosedQuotaCycles++;
+
+            CurrentQuotaPoints = GetQuotaPointsForSuccessfulCycles(successfulClosedQuotaCycles);
             SelectNewTheme();
         }
+    }
+
+    private int GetQuotaPointsForSuccessfulCycles(int closedCycles)
+    {
+        int safeClosedCycles = Mathf.Max(0, closedCycles);
+        int safeCycleBonus = Mathf.Max(0, cycleBonusPoints);
+
+        if (safeClosedCycles <= 0)
+            return Mathf.Max(0, startQuotaPoints);
+
+        return safeClosedCycles * safeCycleBonus;
     }
 
     private static void DestroyAllSimpleInteractors()
