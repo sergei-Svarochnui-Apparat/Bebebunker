@@ -46,6 +46,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
+    private bool _isVisible;
 
     private void OnEnable()
     {
@@ -54,10 +55,16 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
+        ApplyVisibility(ProtoPlayerController.IsInventoryOpen, true);
+
+        ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+        ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged;
     }
 
     private void OnDisable()
     {
+        ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+
         foreach (var state in slotStates.Values)
         {
             if (state.itemElement == null)
@@ -416,5 +423,23 @@ public class SimpleGridInventoryUI : MonoBehaviour
         Transform origin = dropOrigin != null ? dropOrigin : transform;
         Vector3 spawnPosition = origin.position + origin.forward * forwardDropOffset;
         Instantiate(state.itemData.dropPrefab, spawnPosition, origin.rotation);
+    }
+
+    private void OnInventoryStateChanged(bool isOpen)
+    {
+        ApplyVisibility(isOpen);
+    }
+
+    private void ApplyVisibility(bool isVisible, bool force = false)
+    {
+        if (!force && _isVisible == isVisible)
+            return;
+
+        _isVisible = isVisible;
+
+        if (inventoryPanel == null)
+            return;
+
+        inventoryPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
     }
 }
