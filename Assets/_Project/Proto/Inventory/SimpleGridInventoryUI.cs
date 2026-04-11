@@ -153,12 +153,40 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (itemData == null)
             return false;
 
-        var freeSlot = GetFirstFreeSlot();
-        if (freeSlot == null)
+        int amountToAdd = Mathf.Max(1, amount);
+
+        if (!CanFitItem(itemData, amountToAdd))
             return false;
 
-        PlaceItemInSlot(freeSlot, itemData, amount);
-        return true;
+        if (itemData.isStackable)
+        {
+            amountToAdd = FillExistingStacks(itemData, amountToAdd);
+
+            while (amountToAdd > 0)
+            {
+                var freeSlot = GetFirstFreeSlot();
+                if (freeSlot == null)
+                    break;
+
+                int stackAmount = Mathf.Min(amountToAdd, GetMaxStack(itemData));
+                PlaceItemInSlot(freeSlot, itemData, stackAmount);
+                amountToAdd -= stackAmount;
+            }
+
+            return amountToAdd == 0;
+        }
+
+        while (amountToAdd > 0)
+        {
+            var freeSlot = GetFirstFreeSlot();
+            if (freeSlot == null)
+                break;
+
+            PlaceItemInSlot(freeSlot, itemData, 1);
+            amountToAdd--;
+        }
+
+        return amountToAdd == 0;
     }
 
     private void ApplyInventoryPosition()
@@ -207,15 +235,16 @@ public class SimpleGridInventoryUI : MonoBehaviour
             state.itemElement.RemoveFromHierarchy();
         }
 
-        var itemElement = CreateItemElement(itemData);
+        int clampedAmount = Mathf.Max(1, amount);
+        var itemElement = CreateItemElement(itemData, clampedAmount);
         slot.Add(itemElement);
 
         state.itemData = itemData;
-        state.amount = Mathf.Max(1, amount);
+        state.amount = clampedAmount;
         state.itemElement = itemElement;
     }
 
-    private VisualElement CreateItemElement(ItemData itemData)
+    private VisualElement CreateItemElement(ItemData itemData, int amount)
     {
         var item = new VisualElement();
         item.AddToClassList("item");
@@ -224,11 +253,128 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (itemData.icon != null)
             item.style.backgroundImage = new StyleBackground(itemData.icon);
 
+        item.style.backgroundColor = GetBackgroundColorByPrice(itemData.price);
+        AddAmountLabel(item, amount);
+
         item.RegisterCallback<PointerDownEvent>(OnItemPointerDown);
         item.RegisterCallback<PointerMoveEvent>(OnItemPointerMove);
         item.RegisterCallback<PointerUpEvent>(OnItemPointerUp);
 
         return item;
+    }
+
+    private static void AddAmountLabel(VisualElement item, int amount)
+    {
+        var amountLabel = new Label(amount.ToString())
+        {
+            name = "amount-label"
+        };
+
+        amountLabel.pickingMode = PickingMode.Ignore;
+        amountLabel.style.position = Position.Absolute;
+        amountLabel.style.right = 4f;
+        amountLabel.style.bottom = 2f;
+        amountLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        amountLabel.style.color = Color.white;
+        amountLabel.style.fontSize = 12f;
+        amountLabel.style.unityTextAlign = TextAnchor.LowerRight;
+        amountLabel.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+        amountLabel.style.paddingLeft = 4f;
+        amountLabel.style.paddingRight = 4f;
+        amountLabel.style.paddingTop = 1f;
+        amountLabel.style.paddingBottom = 1f;
+        amountLabel.style.borderTopLeftRadius = 4f;
+        amountLabel.style.borderTopRightRadius = 4f;
+        amountLabel.style.borderBottomLeftRadius = 4f;
+        amountLabel.style.borderBottomRightRadius = 4f;
+
+        item.Add(amountLabel);
+    }
+
+    private static Color GetBackgroundColorByPrice(int price)
+    {
+        if (price <= 49)
+            return Color.clear;
+
+        if (price <= 74)
+            return new Color(0.4f, 0.4f, 0.4f, 0.45f);
+
+        if (price <= 149)
+            return new Color(0.15f, 0.6f, 0.15f, 0.45f);
+
+        return new Color(0.2f, 0.45f, 0.95f, 0.5f);
+    }
+
+    private int FillExistingStacks(ItemData itemData, int amountToAdd)
+    {
+        int maxStack = GetMaxStack(itemData);
+
+        foreach (var slot in slots)
+        {
+            if (amountToAdd <= 0)
+                break;
+
+            if (!slotStates.TryGetValue(slot, out var state))
+                continue;
+
+            if (state.IsEmpty || state.itemData != itemData)
+                continue;
+
+            if (!itemData.isStackable || state.amount >= maxStack)
+                continue;
+
+            int freeSpace = maxStack - state.amount;
+            int addToStack = Mathf.Min(freeSpace, amountToAdd);
+            int newAmount = state.amount + addToStack;
+
+            PlaceItemInSlot(slot, itemData, newAmount);
+            amountToAdd -= addToStack;
+        }
+
+        return amountToAdd;
+    }
+
+    private bool CanFitItem(ItemData itemData, int amountToAdd)
+    {
+        if (!itemData.isStackable)
+        {
+            return GetEmptySlotCount() >= amountToAdd;
+        }
+
+        int availableCapacity = 0;
+        int maxStack = GetMaxStack(itemData);
+
+        foreach (var slot in slots)
+        {
+            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+            {
+                availableCapacity += maxStack;
+                continue;
+            }
+
+            if (state.itemData == itemData && state.amount < maxStack)
+                availableCapacity += maxStack - state.amount;
+        }
+
+        return availableCapacity >= amountToAdd;
+    }
+
+    private int GetEmptySlotCount()
+    {
+        int count = 0;
+
+        foreach (var slot in slots)
+        {
+            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+                count++;
+        }
+
+        return count;
+    }
+
+    private static int GetMaxStack(ItemData itemData)
+    {
+        return Mathf.Max(1, itemData.maxStack);
     }
 
     private void OnItemPointerDown(PointerDownEvent evt)
