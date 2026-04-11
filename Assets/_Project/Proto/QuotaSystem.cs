@@ -80,12 +80,12 @@ public class QuotaSystem : MonoBehaviour
         Debug.Log($"Новая тема квоты: {currentTheme}");
     }
 
-    public static void AddQuotaPoints(int points)
+    public static void ReduceQuotaPoints(int points)
     {
         if (points <= 0)
             return;
 
-        CurrentQuotaPoints += points;
+        CurrentQuotaPoints = Mathf.Max(0, CurrentQuotaPoints - points);
         OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
     }
 }
