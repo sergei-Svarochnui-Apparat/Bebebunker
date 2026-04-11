@@ -66,10 +66,22 @@ public class QuotaSystem : MonoBehaviour
 
         if (daysPassed >= daysToChangeTheme)
         {
+            DestroyAllSimpleInteractors();
             OnQuotaCycleCompleted?.Invoke();
             daysPassed = 0;
             CurrentQuotaPoints += Mathf.Max(0, cycleBonusPoints);
             SelectNewTheme();
+        }
+    }
+
+    private static void DestroyAllSimpleInteractors()
+    {
+        var interactors = FindObjectsOfType<SimpleInteractor>(true);
+
+        foreach (var interactor in interactors)
+        {
+            if (interactor != null)
+                Destroy(interactor.gameObject);
         }
     }
 
