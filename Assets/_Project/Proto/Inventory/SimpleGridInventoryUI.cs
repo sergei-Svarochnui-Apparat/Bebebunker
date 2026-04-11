@@ -80,6 +80,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (!TryInitUI(out var inventoryRoot))
             return;
 
+        personalMoney = HUD.PersonalMoney;
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
         EnsureQuotaUI();
@@ -89,6 +90,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
         ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged;
+        QuotaSystem.OnQuotaCycleCompleted -= OnQuotaCycleCompleted;
+        QuotaSystem.OnQuotaCycleCompleted += OnQuotaCycleCompleted;
 
         root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
         root.RegisterCallback<PointerDownEvent>(OnRootPointerDown);
@@ -97,6 +100,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void OnDisable()
     {
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+        QuotaSystem.OnQuotaCycleCompleted -= OnQuotaCycleCompleted;
         RemoveContextMenu();
         if (root != null)
             root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
@@ -961,6 +965,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         float rewardPerItem = Mathf.Round(itemPrice / 11f * 10f) / 10f;
         personalMoney += rewardPerItem * amount;
         personalMoney = Mathf.Round(personalMoney * 10f) / 10f;
+        HUD.AddPersonalMoney(rewardPerItem * amount);
+        personalMoney = HUD.PersonalMoney;
         RefreshPersonalMoneyLabel();
     }
 
@@ -1020,6 +1026,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
         quotaPendingAmount = 0;
         RefreshQuotaSlot();
         RefreshQuotaInfo();
+    }
+
+    private void OnQuotaCycleCompleted()
+    {
+        bool playerDied = QuotaSystem.CurrentQuotaPoints > 0;
+        if (!playerDied)
+            return;
+
+        HUD.ApplyDeathPenaltyToPersonalMoney();
+        personalMoney = HUD.PersonalMoney;
+        RefreshPersonalMoneyLabel();
     }
 
     public void OpenQuotaWindow()
