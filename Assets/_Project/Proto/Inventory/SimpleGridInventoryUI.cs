@@ -43,6 +43,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private VisualElement draggedItem;
     private VisualElement sourceSlot;
+    private VisualElement contextMenu;
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
@@ -64,6 +65,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void OnDisable()
     {
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
+        RemoveContextMenu();
 
         foreach (var state in slotStates.Values)
         {
@@ -379,11 +381,25 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void OnItemPointerDown(PointerDownEvent evt)
     {
+        var item = (VisualElement)evt.currentTarget;
+        var slot = GetSlotByItem(item);
+        if (slot == null)
+            return;
+
+        if (evt.button == 1)
+        {
+            ShowContextMenu(slot, evt.position);
+            evt.StopPropagation();
+            return;
+        }
+
         if (evt.button != 0 || isDragging)
             return;
 
-        draggedItem = (VisualElement)evt.currentTarget;
-        sourceSlot = GetSlotByItem(draggedItem);
+        RemoveContextMenu();
+
+        draggedItem = item;
+        sourceSlot = slot;
 
         if (sourceSlot == null || root == null)
             return;
@@ -492,9 +508,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         if (targetSlot == null)
         {
-            SpawnDroppedItem(oldState);
-            itemToPlace.RemoveFromHierarchy();
-            oldState.Clear();
+            oldSlot.Add(itemToPlace);
+            oldState.itemElement = itemToPlace;
             return;
         }
 
@@ -558,9 +573,127 @@ public class SimpleGridInventoryUI : MonoBehaviour
         item.style.opacity = 1f;
     }
 
-    private void SpawnDroppedItem(SlotState state)
+    private void ShowContextMenu(VisualElement slot, Vector2 pointerWorldPos)
     {
-        if (state == null || state.itemData == null || state.itemData.dropPrefab == null)
+        if (root == null || !slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+            return;
+
+        RemoveContextMenu();
+
+        contextMenu = new VisualElement { name = "inventory-context-menu" };
+        contextMenu.style.position = Position.Absolute;
+        contextMenu.style.flexDirection = FlexDirection.Column;
+        contextMenu.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f, 0.96f);
+        contextMenu.style.borderTopLeftRadius = 6f;
+        contextMenu.style.borderTopRightRadius = 6f;
+        contextMenu.style.borderBottomLeftRadius = 6f;
+        contextMenu.style.borderBottomRightRadius = 6f;
+        contextMenu.style.paddingTop = 4f;
+        contextMenu.style.paddingBottom = 4f;
+        contextMenu.style.paddingLeft = 4f;
+        contextMenu.style.paddingRight = 4f;
+        contextMenu.style.minWidth = 118f;
+        contextMenu.style.borderTopWidth = 1f;
+        contextMenu.style.borderRightWidth = 1f;
+        contextMenu.style.borderBottomWidth = 1f;
+        contextMenu.style.borderLeftWidth = 1f;
+        contextMenu.style.borderTopColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        contextMenu.style.borderRightColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        contextMenu.style.borderBottomColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        contextMenu.style.borderLeftColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+
+        var splitButton = CreateMenuButton("Разделить", () => SplitStack(slot));
+        var dropButton = CreateMenuButton("Выкинуть", () => DropOneFromStack(slot));
+
+        splitButton.SetEnabled(state.amount > 1);
+
+        contextMenu.Add(splitButton);
+        contextMenu.Add(dropButton);
+
+        Vector2 pos = root.WorldToLocal(pointerWorldPos);
+        contextMenu.style.left = pos.x;
+        contextMenu.style.top = pos.y;
+
+        root.Add(contextMenu);
+        contextMenu.BringToFront();
+    }
+
+    private Button CreateMenuButton(string text, System.Action onClick)
+    {
+        var button = new Button(() =>
+        {
+            onClick?.Invoke();
+            RemoveContextMenu();
+        })
+        {
+            text = text
+        };
+
+        button.style.unityTextAlign = TextAnchor.MiddleLeft;
+        button.style.marginBottom = 2f;
+        button.style.height = 26f;
+        return button;
+    }
+
+    private void RemoveContextMenu()
+    {
+        if (contextMenu == null)
+            return;
+
+        contextMenu.RemoveFromHierarchy();
+        contextMenu = null;
+    }
+
+    private void SplitStack(VisualElement source)
+    {
+        if (!slotStates.TryGetValue(source, out var sourceState) || sourceState.IsEmpty)
+            return;
+
+        if (sourceState.amount <= 1)
+            return;
+
+        var freeSlot = GetFirstFreeSlot();
+        if (freeSlot == null)
+        {
+            Debug.Log("Нет свободного слота для разделения стака.");
+            return;
+        }
+
+        int newStackAmount = sourceState.amount / 2;
+        int sourceAmountAfterSplit = sourceState.amount - newStackAmount;
+
+        ItemData data = sourceState.itemData;
+        PlaceItemInSlot(source, data, sourceAmountAfterSplit);
+        PlaceItemInSlot(freeSlot, data, newStackAmount);
+    }
+
+    private void DropOneFromStack(VisualElement source)
+    {
+        if (!slotStates.TryGetValue(source, out var sourceState) || sourceState.IsEmpty)
+            return;
+
+        SpawnOneDroppedItem(sourceState.itemData);
+
+        if (sourceState.amount <= 1)
+        {
+            if (sourceState.itemElement != null)
+            {
+                sourceState.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+                sourceState.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+                sourceState.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+                sourceState.itemElement.RemoveFromHierarchy();
+            }
+
+            sourceState.Clear();
+            return;
+        }
+
+        PlaceItemInSlot(source, sourceState.itemData, sourceState.amount - 1);
+    }
+
+    private void SpawnOneDroppedItem(ItemData itemData)
+    {
+        if (itemData == null || itemData.dropPrefab == null)
             return;
 
         if (!Application.isPlaying)
@@ -568,7 +701,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         Transform origin = dropOrigin != null ? dropOrigin : transform;
         Vector3 spawnPosition = origin.position + origin.forward * forwardDropOffset;
-        Instantiate(state.itemData.dropPrefab, spawnPosition, origin.rotation);
+        Instantiate(itemData.dropPrefab, spawnPosition, origin.rotation);
     }
 
     private void OnInventoryStateChanged(bool isOpen)
