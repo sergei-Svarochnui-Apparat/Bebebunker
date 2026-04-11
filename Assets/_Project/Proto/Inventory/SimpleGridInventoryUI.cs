@@ -923,7 +923,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             quotaAllowedLabel.text = $"Тема: {QuotaSystem.currentTheme}";
 
         if (quotaPointsLabel != null)
-            quotaPointsLabel.text = $"Очки квоты: {QuotaSystem.CurrentQuotaPoints}";
+            quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}";
     }
 
     private void RefreshQuotaSlot()
@@ -959,8 +959,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         int amount = quotaPendingAmount <= 0 ? 1 : quotaPendingAmount;
-        int gain = quotaPendingItemData.price * amount;
-        QuotaSystem.AddQuotaPoints(gain);
+        int reduction = quotaPendingItemData.price * amount;
+        QuotaSystem.ReduceQuotaPoints(reduction);
 
         quotaPendingItemData = null;
         quotaPendingAmount = 0;
