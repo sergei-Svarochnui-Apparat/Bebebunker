@@ -73,10 +73,13 @@ public class ValuablesSpawner : MonoBehaviour
         if (chance < 5)
             return GetRandomPrefab(fivePercentPrefabs);
 
-        if (chance < 35)
+        if (chance < 15)
             return GetRandomPrefab(thirtyPercentPrefabs);
 
-        return GetRandomPrefab(sixtyFivePercentPrefabs);
+        if (chance < 80)
+            return GetRandomPrefab(sixtyFivePercentPrefabs);
+
+        return null;
     }
 
     private static GameObject GetRandomPrefab(GameObject[] prefabs)
