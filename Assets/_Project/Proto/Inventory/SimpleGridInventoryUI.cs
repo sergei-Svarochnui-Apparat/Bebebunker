@@ -29,6 +29,10 @@ public class SimpleGridInventoryUI : MonoBehaviour
     [SerializeField] private UIDocument uiDocument;
     [SerializeField] private string inventoryRootName = "inventory-root";
     [SerializeField] private string inventoryPanelClass = "inventory-panel";
+    [SerializeField] private string inventoryGridName = "grid";
+
+    [Header("Inventory Grid")]
+    [SerializeField, Min(1)] private int slotCount = 20;
 
     [Header("Inventory Position")]
     [SerializeField] private bool useCustomCenter;
@@ -46,6 +50,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private VisualElement root;
     private VisualElement inventoryPanel;
+    private VisualElement inventoryGrid;
     private readonly List<VisualElement> slots = new();
     private readonly Dictionary<VisualElement, SlotState> slotStates = new();
 
@@ -80,6 +85,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (!TryInitUI(out var inventoryRoot))
             return;
 
+        SyncSlotVisuals();
         personalMoney = HUD.PersonalMoney;
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
@@ -124,9 +130,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void OnValidate()
     {
-        if (!TryInitUI(out _))
+        if (!TryInitUI(out var inventoryRoot))
             return;
 
+        SyncSlotVisuals();
+        CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
         ApplyQuotaPosition();
     }
@@ -159,7 +167,34 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return false;
         }
 
+        inventoryGrid = inventoryRoot.Q<VisualElement>(inventoryGridName);
+        if (inventoryGrid == null)
+        {
+            Debug.LogError($"Не найден элемент с name = '{inventoryGridName}'.");
+            return false;
+        }
+
         return true;
+    }
+
+    private void SyncSlotVisuals()
+    {
+        if (inventoryGrid == null)
+            return;
+
+        slotCount = Mathf.Max(1, slotCount);
+
+        var visualSlots = inventoryGrid.Query<VisualElement>(className: "slot").ToList();
+
+        for (int i = visualSlots.Count; i < slotCount; i++)
+        {
+            var slot = new VisualElement { name = $"slot{i}" };
+            slot.AddToClassList("slot");
+            inventoryGrid.Add(slot);
+        }
+
+        for (int i = visualSlots.Count - 1; i >= slotCount; i--)
+            inventoryGrid.Remove(visualSlots[i]);
     }
 
     private void CollectSlots(VisualElement inventoryRoot)
