@@ -185,7 +185,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54e441f5a5c10664abfbdfc76ca96070, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MaxDistance: 2
+  MaxDistance: 5
   LayerMask:
     serializedVersion: 2
     m_Bits: 64
@@ -446,6 +446,8 @@ MonoBehaviour:
   uiDocument: {fileID: 5529574604986477710}
   inventoryRootName: inventory-root
   inventoryPanelClass: inventory-panel
+  inventoryGridName: grid
+  slotCount: 10
   useCustomCenter: 1
   inventoryCenter: {x: 1446, y: 540}
   applyPositionInEditMode: 1
