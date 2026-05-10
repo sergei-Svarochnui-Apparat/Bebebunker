@@ -955,6 +955,28 @@ public class SimpleGridInventoryUI : MonoBehaviour
         Instantiate(itemData.dropPrefab, spawnPosition, origin.rotation);
     }
 
+    public ItemData TakeFirstItemForCraft()
+    {
+        foreach (var slot in slots)
+        {
+            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
+                continue;
+
+            ItemData data = state.itemData;
+            if (state.itemElement != null)
+            {
+                state.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+                state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+                state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+                state.itemElement.RemoveFromHierarchy();
+            }
+            state.Clear();
+            return data;
+        }
+
+        return null;
+    }
+
     private bool TryDropToQuota(VisualElement oldSlot, SlotState oldState, VisualElement itemToPlace, Vector2 pointerWorldPos)
     {
         if (!_isQuotaOpen || quotaSlot == null)
