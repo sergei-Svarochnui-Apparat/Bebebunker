@@ -1023,7 +1023,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void RefreshQuotaInfo()
     {
         if (quotaAllowedLabel != null)
-            quotaAllowedLabel.text = $"Бонусная тема: {QuotaSystem.CurrentBonusTheme} (+{QuotaSystem.CurrentBonusPercent}%)";
+        {
+            int streakPercent = QuotaSystem.CurrentSuccessStreak * 10;
+            quotaAllowedLabel.text =
+                $"Бонусная тема: {QuotaSystem.CurrentBonusTheme} (+{QuotaSystem.CurrentBonusPercent}%)\n" +
+                $"Серия квот +{streakPercent}%";
+        }
 
         if (quotaPointsLabel != null)
         {
