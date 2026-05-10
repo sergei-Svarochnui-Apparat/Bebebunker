@@ -1,20 +1,27 @@
 using UnityEngine;
 
 public class ShopTerminalInteractable : AbstractSimpleInteractor
-
 {
+    private const string HintMessage = "Нажми на E";
+
+    public override void Select()
+    {
+        if (HUD.Instance != null)
+            HUD.Instance.ShowMessage(HintMessage);
+    }
+
     public override void Deselect()
     {
-        throw new System.NotImplementedException();
+        if (HUD.Instance != null)
+            HUD.Instance.HideMessage(HintMessage);
     }
 
     public override bool Interact()
     {
-        throw new System.NotImplementedException();
-    }
+        if (SimpleGridInventoryUI.Instance == null)
+            return false;
 
-    public override void Select()
-    {
-        throw new System.NotImplementedException();
+        SimpleGridInventoryUI.Instance.OpenShopWindow();
+        return true;
     }
 }
