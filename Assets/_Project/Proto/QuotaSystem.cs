@@ -16,6 +16,8 @@ public class QuotaSystem : MonoBehaviour
 
     public static QuotaTheme currentTheme;
     public static int CurrentQuotaPoints { get; private set; }
+    public static QuotaTheme CurrentBonusTheme { get; private set; }
+    public static int CurrentBonusPercent { get; private set; }
     public static int DaysUntilThemeChange
     {
         get
@@ -30,9 +32,9 @@ public class QuotaSystem : MonoBehaviour
 
     public enum QuotaTheme
     {
-        HousingRepair,    // ремонт жилого модуля
-        PerimeterRepair,  // ремонт периметра
-        FiltrationRepair  // ремонт фильтрации
+        HousingRepair,
+        PerimeterRepair,
+        FiltrationRepair
     }
 
     private void Start()
@@ -47,7 +49,7 @@ public class QuotaSystem : MonoBehaviour
         successfulClosedQuotaCycles = Mathf.Max(0, successfulClosedQuotaCycles);
         CurrentQuotaPoints = GetQuotaPointsForSuccessfulCycles(successfulClosedQuotaCycles);
 
-        SelectNewTheme();
+        SelectNewThemeAndBonus();
         DayNightTimer.OnNight += AddTimeCount;
     }
 
@@ -64,8 +66,6 @@ public class QuotaSystem : MonoBehaviour
         daysPassed++;
         OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
 
-        Debug.Log($"Прошло дней: {daysPassed}/{daysToChangeTheme}. Текущая тема: {currentTheme}");
-
         if (daysPassed >= daysToChangeTheme)
         {
             bool quotaClosedSuccessfully = CurrentQuotaPoints <= 0;
@@ -78,7 +78,7 @@ public class QuotaSystem : MonoBehaviour
                 successfulClosedQuotaCycles++;
 
             CurrentQuotaPoints = GetQuotaPointsForSuccessfulCycles(successfulClosedQuotaCycles);
-            SelectNewTheme();
+            SelectNewThemeAndBonus();
         }
     }
 
@@ -104,7 +104,7 @@ public class QuotaSystem : MonoBehaviour
         }
     }
 
-    private void SelectNewTheme()
+    private void SelectNewThemeAndBonus()
     {
         QuotaTheme previousTheme = currentTheme;
         Array themes = Enum.GetValues(typeof(QuotaTheme));
@@ -114,15 +114,18 @@ public class QuotaSystem : MonoBehaviour
         if (themes.Length > 1)
         {
             while (newTheme == previousTheme)
-            {
                 newTheme = (QuotaTheme)themes.GetValue(Random.Range(0, themes.Length));
-            }
         }
 
         currentTheme = newTheme;
+        CurrentBonusTheme = (QuotaTheme)themes.GetValue(Random.Range(0, themes.Length));
+        CurrentBonusPercent = Random.Range(10, 31);
         OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
+    }
 
-        Debug.Log($"Новая тема квоты: {currentTheme}");
+    public static float GetRewardMultiplierForTheme(QuotaTheme itemTheme)
+    {
+        return itemTheme == CurrentBonusTheme ? 1f + CurrentBonusPercent / 100f : 1f;
     }
 
     public static void ReduceQuotaPoints(int points)
