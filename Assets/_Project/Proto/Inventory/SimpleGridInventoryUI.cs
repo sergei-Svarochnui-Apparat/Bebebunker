@@ -67,6 +67,31 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private ItemData quotaPendingItemData;
     private int quotaPendingAmount;
     private bool _isQuotaOpen;
+    private bool _isShopOpen;
+    private bool _isStorageOpen;
+
+    private VisualElement shopPanel;
+    private Label shopInfoLabel;
+    private Label shopUpgradeStateLabel;
+    private Button shopBuyButton;
+    private Label shopStorageUpgradeStateLabel;
+    private Button shopStorageBuyButton;
+
+    private VisualElement storagePanel;
+    private VisualElement storageGrid;
+    private Label storageInfoLabel;
+    private readonly List<VisualElement> storageSlots = new();
+    private readonly Dictionary<VisualElement, SlotState> storageSlotStates = new();
+
+    private const int ShopMaxUpgrades = 5;
+    private const int ShopSlotUpgradeStep = 2;
+    private const int ShopBasePrice = 50;
+    private const int ShopPriceStep = 50;
+    private const int StorageBaseSlots = 5;
+    private const int StorageMaxUpgrades = 5;
+    private int purchasedSlotUpgrades;
+    private int purchasedStorageUpgrades;
+
     private float personalMoney;
     private float deferredQuotaMoney;
     private float claimableQuotaReward;
@@ -94,8 +119,12 @@ public class SimpleGridInventoryUI : MonoBehaviour
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
         EnsureQuotaUI();
+        EnsureShopUI();
+        EnsureStorageUI();
         ApplyQuotaPosition();
         SetQuotaPanelVisible(false);
+        SetShopPanelVisible(false);
+        SetStoragePanelVisible(false);
         ApplyVisibility(ProtoPlayerController.IsInventoryOpen, true);
         cycleStartQuotaPoints = Mathf.Max(0, QuotaSystem.CurrentQuotaPoints);
 
@@ -574,6 +603,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
             if (pair.Value.itemElement == item)
                 return pair.Key;
         }
+        foreach (var pair in storageSlotStates)
+        {
+            if (pair.Value.itemElement == item)
+                return pair.Key;
+        }
 
         return null;
     }
@@ -581,6 +615,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private VisualElement FindSlotUnderPointer(Vector2 pointerWorldPos)
     {
         foreach (var slot in slots)
+        {
+            if (slot.worldBound.Contains(pointerWorldPos))
+                return slot;
+        }
+        foreach (var slot in storageSlots)
         {
             if (slot.worldBound.Contains(pointerWorldPos))
                 return slot;
@@ -604,7 +643,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ResetDraggedItemStyle(itemToPlace);
 
-        if (oldSlot == null || !slotStates.TryGetValue(oldSlot, out var oldState))
+        if (oldSlot == null || !TryGetSlotState(oldSlot, out var oldState))
         {
             itemToPlace.RemoveFromHierarchy();
             return;
@@ -620,7 +659,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
         }
 
-        if (!slotStates.TryGetValue(targetSlot, out var targetState))
+        if (!TryGetSlotState(targetSlot, out var targetState))
         {
             oldSlot.Add(itemToPlace);
             oldState.itemElement = itemToPlace;
@@ -647,7 +686,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
             if (totalAmount <= maxStack)
             {
-                PlaceItemInSlot(targetSlot, oldData, totalAmount);
+                MoveOrPlaceItem(targetSlot, oldData, totalAmount);
                 itemToPlace.RemoveFromHierarchy();
                 oldState.Clear();
                 return;
@@ -656,8 +695,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
             int movedAmount = maxStack - targetState.amount;
             if (movedAmount > 0)
             {
-                PlaceItemInSlot(targetSlot, oldData, maxStack);
-                PlaceItemInSlot(oldSlot, oldData, oldAmount - movedAmount);
+                MoveOrPlaceItem(targetSlot, oldData, maxStack);
+                MoveOrPlaceItem(oldSlot, oldData, oldAmount - movedAmount);
                 itemToPlace.RemoveFromHierarchy();
                 return;
             }
@@ -708,6 +747,42 @@ public class SimpleGridInventoryUI : MonoBehaviour
         item.style.width = new StyleLength(StyleKeyword.Null);
         item.style.height = new StyleLength(StyleKeyword.Null);
         item.style.opacity = 1f;
+    }
+
+    private bool TryGetSlotState(VisualElement slot, out SlotState state)
+    {
+        if (slotStates.TryGetValue(slot, out state))
+            return true;
+        if (storageSlotStates.TryGetValue(slot, out state))
+            return true;
+        return false;
+    }
+
+    private void MoveOrPlaceItem(VisualElement slot, ItemData data, int amount)
+    {
+        if (slotStates.ContainsKey(slot))
+        {
+            PlaceItemInSlot(slot, data, amount);
+            return;
+        }
+
+        if (!storageSlotStates.TryGetValue(slot, out var state))
+            return;
+
+        if (state.itemElement != null)
+        {
+            state.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+            state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+            state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+            state.itemElement.RemoveFromHierarchy();
+        }
+
+        var itemElement = CreateItemElement(data, amount);
+        slot.Add(itemElement);
+        state.itemData = data;
+        state.amount = amount;
+        state.itemElement = itemElement;
+        RefreshStorageUI();
     }
 
     private void ShowContextMenu(VisualElement slot, Vector2 pointerWorldPos)
@@ -1135,6 +1210,278 @@ public class SimpleGridInventoryUI : MonoBehaviour
         RefreshQuotaInfo();
     }
 
+
+
+
+
+    private int CurrentStorageSlotCount => StorageBaseSlots + purchasedStorageUpgrades * ShopSlotUpgradeStep;
+
+    private void EnsureStorageUI()
+    {
+        if (root == null || storagePanel != null)
+            return;
+
+        storagePanel = new VisualElement { name = "storage-panel" };
+        storagePanel.style.position = Position.Absolute;
+        storagePanel.style.left = 380f;
+        storagePanel.style.top = 20f;
+        storagePanel.style.width = 360f;
+        storagePanel.style.paddingLeft = 12f;
+        storagePanel.style.paddingRight = 12f;
+        storagePanel.style.paddingTop = 12f;
+        storagePanel.style.paddingBottom = 12f;
+        storagePanel.style.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.95f);
+
+        storageInfoLabel = new Label();
+        storageInfoLabel.style.color = Color.white;
+        storageInfoLabel.style.marginBottom = 8f;
+
+        storageGrid = new VisualElement();
+        storageGrid.style.flexDirection = FlexDirection.Row;
+        storageGrid.style.flexWrap = Wrap.Wrap;
+
+        storagePanel.Add(storageInfoLabel);
+        storagePanel.Add(storageGrid);
+        root.Add(storagePanel);
+
+        RefreshStorageUI();
+    }
+
+    private void RefreshStorageUI()
+    {
+        if (storageGrid == null || storageInfoLabel == null)
+            return;
+
+        while (storageSlots.Count < CurrentStorageSlotCount)
+        {
+            var slot = new VisualElement();
+            slot.style.width = 60f;
+            slot.style.height = 60f;
+            slot.style.marginRight = 4f;
+            slot.style.marginBottom = 4f;
+            slot.style.backgroundColor = new Color(0.2f, 0.2f, 0.2f, 1f);
+            slot.style.borderTopWidth = slot.style.borderRightWidth = slot.style.borderBottomWidth = slot.style.borderLeftWidth = 1f;
+            slot.style.borderTopColor = slot.style.borderRightColor = slot.style.borderBottomColor = slot.style.borderLeftColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+            storageSlots.Add(slot);
+            storageSlotStates[slot] = new SlotState();
+        }
+
+        while (storageSlots.Count > CurrentStorageSlotCount)
+        {
+            var slot = storageSlots[storageSlots.Count - 1];
+            storageSlots.RemoveAt(storageSlots.Count - 1);
+            storageSlotStates.Remove(slot);
+        }
+
+        storageInfoLabel.text = $"Хранилище: {GetStorageUsedSlotsCount()}/{CurrentStorageSlotCount}";
+
+        storageGrid.Clear();
+        for (int i = 0; i < storageSlots.Count; i++)
+        {
+            var slot = storageSlots[i];
+            storageGrid.Add(slot);
+        }
+    }
+
+    private int GetStorageUsedSlotsCount()
+    {
+        int used = 0;
+        foreach (var pair in storageSlotStates)
+            if (!pair.Value.IsEmpty) used++;
+        return used;
+    }
+
+    public void OpenStorageWindow()
+    {
+        _isStorageOpen = true;
+        ProtoPlayerController.ForceInventoryOpen(true);
+        SetStoragePanelVisible(true);
+        RefreshStorageUI();
+    }
+
+    private void SetStoragePanelVisible(bool isVisible)
+    {
+        if (storagePanel == null)
+            return;
+
+        storagePanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    private void EnsureShopUI()
+    {
+        if (root == null || shopPanel != null)
+            return;
+
+        shopPanel = new VisualElement { name = "shop-panel" };
+        shopPanel.style.position = Position.Absolute;
+        shopPanel.style.left = 20f;
+        shopPanel.style.top = 20f;
+        shopPanel.style.flexDirection = FlexDirection.Column;
+        shopPanel.style.width = 340f;
+        shopPanel.style.paddingLeft = 12f;
+        shopPanel.style.paddingRight = 12f;
+        shopPanel.style.paddingTop = 12f;
+        shopPanel.style.paddingBottom = 12f;
+        shopPanel.style.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.95f);
+        shopPanel.style.borderTopLeftRadius = 8f;
+        shopPanel.style.borderTopRightRadius = 8f;
+        shopPanel.style.borderBottomLeftRadius = 8f;
+        shopPanel.style.borderBottomRightRadius = 8f;
+
+        shopInfoLabel = new Label("Магазин");
+        shopInfoLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        shopInfoLabel.style.color = Color.white;
+        shopInfoLabel.style.marginBottom = 6f;
+
+        shopUpgradeStateLabel = new Label();
+        shopUpgradeStateLabel.style.color = Color.white;
+        shopUpgradeStateLabel.style.whiteSpace = WhiteSpace.Normal;
+        shopUpgradeStateLabel.style.marginBottom = 8f;
+
+        shopBuyButton = new Button(TryBuyInventorySlotsUpgrade);
+        shopBuyButton.style.marginTop = 4f;
+
+        shopStorageUpgradeStateLabel = new Label();
+        shopStorageUpgradeStateLabel.style.color = Color.white;
+        shopStorageUpgradeStateLabel.style.whiteSpace = WhiteSpace.Normal;
+        shopStorageUpgradeStateLabel.style.marginTop = 10f;
+
+        shopStorageBuyButton = new Button(TryBuyStorageSlotsUpgrade);
+        shopStorageBuyButton.style.marginTop = 4f;
+
+        shopPanel.Add(shopInfoLabel);
+        shopPanel.Add(shopUpgradeStateLabel);
+        shopPanel.Add(shopBuyButton);
+        shopPanel.Add(shopStorageUpgradeStateLabel);
+        shopPanel.Add(shopStorageBuyButton);
+        root.Add(shopPanel);
+
+        RefreshShopUI();
+    }
+
+    private int GetCurrentUpgradePrice()
+    {
+        return ShopBasePrice + purchasedSlotUpgrades * ShopPriceStep;
+    }
+
+    private void TryBuyInventorySlotsUpgrade()
+    {
+        if (purchasedSlotUpgrades >= ShopMaxUpgrades)
+        {
+            RefreshShopUI();
+            return;
+        }
+
+        int price = GetCurrentUpgradePrice();
+        float currentMoney = HUD.PersonalMoney;
+        if (currentMoney < price)
+        {
+            RefreshShopUI();
+            return;
+        }
+
+        HUD.AddPersonalMoney(-price);
+        personalMoney = HUD.PersonalMoney;
+
+        purchasedSlotUpgrades++;
+        slotCount += ShopSlotUpgradeStep;
+
+        SyncSlotVisuals();
+        if (root != null)
+            CollectSlots(root.Q<VisualElement>(inventoryRootName));
+
+        RefreshShopUI();
+        RefreshPersonalMoneyLabel();
+    }
+
+    private void RefreshShopUI()
+    {
+        if (shopUpgradeStateLabel == null || shopBuyButton == null)
+            return;
+
+        int upgradesLeft = ShopMaxUpgrades - purchasedSlotUpgrades;
+        if (upgradesLeft <= 0)
+        {
+            shopUpgradeStateLabel.text =
+                $"Улучшение инвентаря: куплено {ShopMaxUpgrades}/{ShopMaxUpgrades}\n" +
+                $"Всего добавлено ячеек: {ShopMaxUpgrades * ShopSlotUpgradeStep}";
+            shopBuyButton.text = "Максимум куплен";
+            shopBuyButton.SetEnabled(false);
+            return;
+        }
+
+        int price = GetCurrentUpgradePrice();
+        shopUpgradeStateLabel.text =
+            $"Улучшение инвентаря: куплено {purchasedSlotUpgrades}/{ShopMaxUpgrades}\n" +
+            $"Добавляет +{ShopSlotUpgradeStep} ячейки";
+
+        bool canAfford = HUD.PersonalMoney >= price;
+        shopBuyButton.text = canAfford ? $"Купить (+{ShopSlotUpgradeStep}) за {price}" : $"Не хватает денег ({price})";
+        shopBuyButton.SetEnabled(canAfford);
+
+        RefreshStorageShopUI();
+    }
+
+    private void TryBuyStorageSlotsUpgrade()
+    {
+        if (purchasedStorageUpgrades >= StorageMaxUpgrades)
+        {
+            RefreshStorageShopUI();
+            return;
+        }
+
+        int price = ShopBasePrice + purchasedStorageUpgrades * ShopPriceStep;
+        if (HUD.PersonalMoney < price)
+        {
+            RefreshStorageShopUI();
+            return;
+        }
+
+        HUD.AddPersonalMoney(-price);
+        personalMoney = HUD.PersonalMoney;
+        purchasedStorageUpgrades++;
+
+        RefreshStorageUI();
+        RefreshPersonalMoneyLabel();
+        RefreshStorageShopUI();
+    }
+
+    private void RefreshStorageShopUI()
+    {
+        if (shopStorageUpgradeStateLabel == null || shopStorageBuyButton == null)
+            return;
+
+        if (purchasedStorageUpgrades >= StorageMaxUpgrades)
+        {
+            shopStorageUpgradeStateLabel.text = $"Хранилище: куплено {StorageMaxUpgrades}/{StorageMaxUpgrades}";
+            shopStorageBuyButton.text = "Максимум куплен";
+            shopStorageBuyButton.SetEnabled(false);
+            return;
+        }
+
+        int price = ShopBasePrice + purchasedStorageUpgrades * ShopPriceStep;
+        shopStorageUpgradeStateLabel.text = $"Улучшение хранилища: куплено {purchasedStorageUpgrades}/{StorageMaxUpgrades}\nДобавляет +{ShopSlotUpgradeStep} ячейки";
+        bool canAfford = HUD.PersonalMoney >= price;
+        shopStorageBuyButton.text = canAfford ? $"Купить хранилище (+{ShopSlotUpgradeStep}) за {price}" : $"Не хватает денег ({price})";
+        shopStorageBuyButton.SetEnabled(canAfford);
+    }
+
+    public void OpenShopWindow()
+    {
+        _isShopOpen = true;
+        ProtoPlayerController.ForceInventoryOpen(true);
+        SetShopPanelVisible(true);
+        RefreshShopUI();
+    }
+
+    private void SetShopPanelVisible(bool isVisible)
+    {
+        if (shopPanel == null)
+            return;
+
+        shopPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
     public void OpenQuotaWindow()
     {
         _isQuotaOpen = true;
@@ -1147,7 +1494,10 @@ public class SimpleGridInventoryUI : MonoBehaviour
     {
         ApplyVisibility(isOpen);
         SetQuotaPanelVisible(isOpen && _isQuotaOpen);
+        SetShopPanelVisible(isOpen && _isShopOpen);
+        SetStoragePanelVisible(isOpen && _isStorageOpen);
         RefreshQuotaInfo();
+        RefreshShopUI();
     }
 
     private void ApplyVisibility(bool isVisible, bool force = false)
@@ -1179,7 +1529,16 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (_isQuotaOpen && !ProtoPlayerController.IsInventoryOpen)
             _isQuotaOpen = false;
 
+        if (_isShopOpen && !ProtoPlayerController.IsInventoryOpen)
+            _isShopOpen = false;
+
+        if (_isStorageOpen && !ProtoPlayerController.IsInventoryOpen)
+            _isStorageOpen = false;
+
         if (_isQuotaOpen)
             RefreshQuotaInfo();
+
+        if (_isShopOpen)
+            RefreshShopUI();
     }
 }
