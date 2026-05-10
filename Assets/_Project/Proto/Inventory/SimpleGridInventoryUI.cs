@@ -1200,9 +1200,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         storageGrid = new VisualElement();
         storageGrid.style.flexDirection = FlexDirection.Row;
         storageGrid.style.flexWrap = Wrap.Wrap;
-        storageGrid.style.gap = 4f;
 
-        storagePutButton = new Button(StoreFirstInventoryItem) { text = "Положить предмет" };
+        storagePutButton = new Button(() => StoreFirstInventoryItem()) { text = "Положить предмет" };
         storagePutButton.style.marginTop = 8f;
 
         storagePanel.Add(storageInfoLabel);
@@ -1231,6 +1230,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
             var slot = new VisualElement();
             slot.style.width = 60f;
             slot.style.height = 60f;
+            slot.style.marginRight = 4f;
+            slot.style.marginBottom = 4f;
             slot.style.backgroundColor = new Color(0.2f,0.2f,0.2f,1f);
             slot.style.borderTopWidth = slot.style.borderRightWidth = slot.style.borderBottomWidth = slot.style.borderLeftWidth = 1f;
             slot.style.borderTopColor = slot.style.borderRightColor = slot.style.borderBottomColor = slot.style.borderLeftColor = new Color(0.4f,0.4f,0.4f,1f);
