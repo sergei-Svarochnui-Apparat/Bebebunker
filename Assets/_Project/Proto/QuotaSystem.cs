@@ -13,11 +13,14 @@ public class QuotaSystem : MonoBehaviour
     [SerializeField] private int cycleBonusPoints = 1000;
     [SerializeField] private int startQuotaPoints = 0;
     [SerializeField] private int successfulClosedQuotaCycles = 0;
+    [SerializeField] private int consecutiveSuccessfulQuotaCycles = 0;
+    [SerializeField] private int maxSuccessStreakForBonus = 3;
 
     public static QuotaTheme currentTheme;
     public static int CurrentQuotaPoints { get; private set; }
     public static QuotaTheme CurrentBonusTheme { get; private set; }
     public static int CurrentBonusPercent { get; private set; }
+    public static int CurrentSuccessStreak { get; private set; }
     public static int DaysUntilThemeChange
     {
         get
@@ -47,6 +50,9 @@ public class QuotaSystem : MonoBehaviour
 
         Instance = this;
         successfulClosedQuotaCycles = Mathf.Max(0, successfulClosedQuotaCycles);
+        consecutiveSuccessfulQuotaCycles = Mathf.Max(0, consecutiveSuccessfulQuotaCycles);
+        maxSuccessStreakForBonus = Mathf.Max(1, maxSuccessStreakForBonus);
+        CurrentSuccessStreak = Mathf.Min(consecutiveSuccessfulQuotaCycles, maxSuccessStreakForBonus);
         CurrentQuotaPoints = GetQuotaPointsForSuccessfulCycles(successfulClosedQuotaCycles);
 
         SelectNewThemeAndBonus();
@@ -71,11 +77,20 @@ public class QuotaSystem : MonoBehaviour
             bool quotaClosedSuccessfully = CurrentQuotaPoints <= 0;
 
             DestroyAllSimpleInteractors();
-            OnQuotaCycleCompleted?.Invoke();
-            daysPassed = 0;
 
             if (quotaClosedSuccessfully)
+            {
                 successfulClosedQuotaCycles++;
+                consecutiveSuccessfulQuotaCycles++;
+            }
+            else
+            {
+                consecutiveSuccessfulQuotaCycles = 0;
+            }
+
+            CurrentSuccessStreak = Mathf.Min(consecutiveSuccessfulQuotaCycles, maxSuccessStreakForBonus);
+            OnQuotaCycleCompleted?.Invoke();
+            daysPassed = 0;
 
             CurrentQuotaPoints = GetQuotaPointsForSuccessfulCycles(successfulClosedQuotaCycles);
             SelectNewThemeAndBonus();
@@ -126,6 +141,12 @@ public class QuotaSystem : MonoBehaviour
     public static float GetRewardMultiplierForTheme(QuotaTheme itemTheme)
     {
         return itemTheme == CurrentBonusTheme ? 1f + CurrentBonusPercent / 100f : 1f;
+    }
+
+    public static float GetConsecutiveSuccessRewardMultiplier()
+    {
+        int streak = Mathf.Max(0, CurrentSuccessStreak);
+        return 1f + 0.1f * streak;
     }
 
     public static void ReduceQuotaPoints(int points)
