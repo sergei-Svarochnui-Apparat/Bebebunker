@@ -13,12 +13,10 @@ public class RespawnSystem : MonoBehaviour
 
     private void OnEnable()
     {
-        QuotaSystem.OnQuotaCycleCompleted += StartRespawn;
     }
 
     private void OnDisable()
     {
-        QuotaSystem.OnQuotaCycleCompleted -= StartRespawn;
     }
 
     private void Start()

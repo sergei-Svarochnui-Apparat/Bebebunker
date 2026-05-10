@@ -13,12 +13,10 @@ public class SetCameraGravity : MonoBehaviour
 
     private void OnEnable()
     {
-        QuotaSystem.OnQuotaCycleCompleted += Lose;
     }
 
     private void OnDisable()
     {
-        QuotaSystem.OnQuotaCycleCompleted -= Lose;
     }
 
     private void Lose()
