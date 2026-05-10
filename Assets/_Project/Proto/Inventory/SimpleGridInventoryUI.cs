@@ -67,6 +67,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private int quotaPendingAmount;
     private bool _isQuotaOpen;
     private float personalMoney;
+    private float deferredQuotaMoney;
+    private int cycleStartQuotaPoints;
     private Vector2 pointerOffset;
     private int activePointerId = -1;
     private bool isDragging;
@@ -93,6 +95,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         ApplyQuotaPosition();
         SetQuotaPanelVisible(false);
         ApplyVisibility(ProtoPlayerController.IsInventoryOpen, true);
+        cycleStartQuotaPoints = Mathf.Max(0, QuotaSystem.CurrentQuotaPoints);
 
         ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged;
         ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged;
@@ -987,19 +990,21 @@ public class SimpleGridInventoryUI : MonoBehaviour
         personalMoneyLabel.text = $"Личные деньги: {personalMoney.ToString("0.0", CultureInfo.InvariantCulture)}";
     }
 
-    private void AddPersonalMoneyForSubmittedItems(int itemPrice, int amount, float multiplier = 1f)
+    private float CalculateSubmittedItemsReward(int itemPrice, int amount, float multiplier = 1f)
     {
         if (amount <= 0 || itemPrice <= 0)
-            return;
+            return 0f;
 
         float clampedMultiplier = Mathf.Max(1f, multiplier);
         float rewardPerItem = Mathf.Round(itemPrice / 11f * 10f) / 10f;
-        float totalReward = rewardPerItem * amount * clampedMultiplier;
-        personalMoney += totalReward;
-        personalMoney = Mathf.Round(personalMoney * 10f) / 10f;
-        HUD.AddPersonalMoney(totalReward);
-        personalMoney = HUD.PersonalMoney;
-        RefreshPersonalMoneyLabel();
+        return rewardPerItem * amount * clampedMultiplier;
+    }
+
+    private float CalculateQuotaCompletionReward()
+    {
+        float quotaPart = Mathf.Max(0, cycleStartQuotaPoints) * 0.1f;
+        float moneyPart = Mathf.Max(0f, deferredQuotaMoney) * 0.1f;
+        return Mathf.Round((quotaPart + moneyPart) * 10f) / 10f;
     }
 
     private void RefreshQuotaInfo()
@@ -1008,7 +1013,20 @@ public class SimpleGridInventoryUI : MonoBehaviour
             quotaAllowedLabel.text = $"Бонусная тема: {QuotaSystem.CurrentBonusTheme} (+{QuotaSystem.CurrentBonusPercent}%)";
 
         if (quotaPointsLabel != null)
-            quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}\nДней до закрытия квоты: {QuotaSystem.DaysUntilThemeChange}";
+        {
+            if (QuotaSystem.CurrentQuotaPoints > 0)
+            {
+                quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}\nДней до закрытия квоты: {QuotaSystem.DaysUntilThemeChange}";
+            }
+            else
+            {
+                float reward = CalculateQuotaCompletionReward();
+                quotaPointsLabel.text =
+                    $"Награда: {reward.ToString("0.0", CultureInfo.InvariantCulture)}\n" +
+                    $"Квота закрыта! До получения награды: {QuotaSystem.DaysUntilThemeChange} дн.\n" +
+                    "Успевай принести больше предметов, чтобы увеличить награду.";
+            }
+        }
 
         RefreshPersonalMoneyLabel();
     }
@@ -1049,32 +1067,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
         int baseItemValue = Mathf.Max(0, quotaPendingItemData.price);
         float rewardMultiplier = QuotaSystem.GetRewardMultiplierForTheme(quotaPendingItemData.quotaTheme);
         int totalItemValue = Mathf.RoundToInt(baseItemValue * amount * rewardMultiplier);
-        int quotaBeforeSubmit = QuotaSystem.CurrentQuotaPoints;
-
-        if (quotaBeforeSubmit <= 0)
-        {
-            AddPersonalMoneyForSubmittedItems(baseItemValue, amount, rewardMultiplier);
-        }
-        else
-        {
-            int overflowValue = Mathf.Max(0, totalItemValue - quotaBeforeSubmit);
-            if (overflowValue > 0)
-            {
-                float effectiveOneItemValue = Mathf.Max(1f, baseItemValue * rewardMultiplier);
-                float overflowPart = overflowValue / effectiveOneItemValue;
-                AddPersonalMoneyForSubmittedItems(baseItemValue, Mathf.FloorToInt(overflowPart), rewardMultiplier);
-
-                float remainder = overflowPart - Mathf.Floor(overflowPart);
-                if (remainder > 0f)
-                {
-                    float oneItemBaseReward = Mathf.Round(baseItemValue / 11f * 10f) / 10f;
-                    float fractionalReward = oneItemBaseReward * remainder * rewardMultiplier;
-                    HUD.AddPersonalMoney(fractionalReward);
-                    personalMoney = HUD.PersonalMoney;
-                    RefreshPersonalMoneyLabel();
-                }
-            }
-        }
+        if (deferredQuotaMoney <= 0f && QuotaSystem.CurrentQuotaPoints > 0)
+            cycleStartQuotaPoints = QuotaSystem.CurrentQuotaPoints;
+        float submittedReward = CalculateSubmittedItemsReward(baseItemValue, amount, rewardMultiplier);
+        deferredQuotaMoney += submittedReward;
+        deferredQuotaMoney = Mathf.Round(deferredQuotaMoney * 10f) / 10f;
 
         QuotaSystem.ReduceQuotaPoints(totalItemValue);
 
@@ -1086,13 +1083,24 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
     private void OnQuotaCycleCompleted()
     {
-        bool playerDied = QuotaSystem.CurrentQuotaPoints > 0;
-        if (!playerDied)
-            return;
+        bool quotaClosedSuccessfully = QuotaSystem.CurrentQuotaPoints <= 0;
+        if (quotaClosedSuccessfully)
+        {
+            float reward = CalculateQuotaCompletionReward();
+            HUD.AddPersonalMoney(reward);
+            if (HUD.Instance != null)
+                HUD.Instance.ShowMessage($"Квота успешно сдана! Получена награда: {reward.ToString("0.0", CultureInfo.InvariantCulture)}");
+        }
+        else if (HUD.Instance != null)
+        {
+            HUD.Instance.ShowMessage("Квота не закрыта. Награда за цикл не выдана.");
+        }
 
-        HUD.ApplyDeathPenaltyToPersonalMoney();
+        deferredQuotaMoney = 0f;
+        cycleStartQuotaPoints = Mathf.Max(0, QuotaSystem.CurrentQuotaPoints);
         personalMoney = HUD.PersonalMoney;
         RefreshPersonalMoneyLabel();
+        RefreshQuotaInfo();
     }
 
     public void OpenQuotaWindow()
