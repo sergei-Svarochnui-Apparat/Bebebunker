@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ShopTerminalInteractable : AbstractSimpleInteractor
+public class StorageInteractable : AbstractSimpleInteractor
 {
     private const string HintMessage = "Нажми на E";
 
@@ -21,7 +21,7 @@ public class ShopTerminalInteractable : AbstractSimpleInteractor
         if (SimpleGridInventoryUI.Instance == null)
             return false;
 
-        SimpleGridInventoryUI.Instance.OpenShopWindow();
+        SimpleGridInventoryUI.Instance.OpenStorageWindow();
         return true;
     }
 }
