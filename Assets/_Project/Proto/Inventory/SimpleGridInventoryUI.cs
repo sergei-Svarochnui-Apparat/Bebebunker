@@ -653,6 +653,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         {
             if (TryDropToQuota(oldSlot, oldState, itemToPlace, pointerWorldPos))
                 return;
+            if (TryDropToLearnCraft(oldSlot, oldState, itemToPlace))
+                return;
 
             oldSlot.Add(itemToPlace);
             oldState.itemElement = itemToPlace;
@@ -1001,6 +1003,22 @@ public class SimpleGridInventoryUI : MonoBehaviour
         oldState.Clear();
 
         RefreshQuotaSlot();
+        return true;
+    }
+
+    private bool TryDropToLearnCraft(VisualElement oldSlot, SlotState oldState, VisualElement itemToPlace)
+    {
+        if (LearnAndCraftInteractable.Instance == null || !LearnAndCraftInteractable.Instance.IsCraftOpen)
+            return false;
+        if (oldState == null || oldState.itemData == null)
+            return false;
+
+        bool accepted = LearnAndCraftInteractable.Instance.TryPlaceFromInventory(oldState.itemData);
+        if (!accepted)
+            return false;
+
+        itemToPlace.RemoveFromHierarchy();
+        oldState.Clear();
         return true;
     }
 
