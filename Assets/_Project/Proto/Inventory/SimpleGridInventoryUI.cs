@@ -63,11 +63,13 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private Label quotaPointsLabel;
     private Label personalMoneyLabel;
     private Button quotaConfirmButton;
+    private Button quotaClaimRewardButton;
     private ItemData quotaPendingItemData;
     private int quotaPendingAmount;
     private bool _isQuotaOpen;
     private float personalMoney;
     private float deferredQuotaMoney;
+    private float claimableQuotaReward;
     private int cycleStartQuotaPoints;
     private Vector2 pointerOffset;
     private int activePointerId = -1;
@@ -914,7 +916,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         quotaPanel = new VisualElement { name = "quota-panel" };
         quotaPanel.style.flexDirection = FlexDirection.Column;
-        quotaPanel.style.width = 280f;
+        quotaPanel.style.width = 340f;
+        quotaPanel.style.maxWidth = 40f * 12f;
         quotaPanel.style.paddingLeft = 12f;
         quotaPanel.style.paddingRight = 12f;
         quotaPanel.style.paddingTop = 12f;
@@ -934,6 +937,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         quotaPointsLabel = new Label();
         quotaPointsLabel.style.color = Color.white;
         quotaPointsLabel.style.marginBottom = 8f;
+        quotaPointsLabel.style.whiteSpace = WhiteSpace.Normal;
 
         quotaSlot = new VisualElement { name = "quota-slot" };
         quotaSlot.style.width = 80f;
@@ -957,10 +961,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
         };
         quotaConfirmButton.style.marginTop = 10f;
 
+        quotaClaimRewardButton = new Button(ClaimQuotaReward)
+        {
+            text = "Получить награду"
+        };
+        quotaClaimRewardButton.style.marginTop = 8f;
+
         quotaPanel.Add(quotaAllowedLabel);
         quotaPanel.Add(quotaPointsLabel);
         quotaPanel.Add(quotaSlot);
         quotaPanel.Add(quotaConfirmButton);
+        quotaPanel.Add(quotaClaimRewardButton);
         root.Add(quotaPanel);
 
         RefreshQuotaInfo();
@@ -1023,9 +1034,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
                 float reward = CalculateQuotaCompletionReward();
                 quotaPointsLabel.text =
                     $"Награда: {reward.ToString("0.0", CultureInfo.InvariantCulture)}\n" +
-                    $"Квота закрыта! До получения награды: {QuotaSystem.DaysUntilThemeChange} дн.\n" +
-                    "Успевай принести больше предметов, чтобы увеличить награду.";
+                    $"Квота закрыта! До выдачи награды: {QuotaSystem.DaysUntilThemeChange} дн.";
             }
+        }
+
+        if (quotaClaimRewardButton != null)
+        {
+            bool canClaimReward = claimableQuotaReward > 0f;
+            quotaClaimRewardButton.style.display = canClaimReward ? DisplayStyle.Flex : DisplayStyle.None;
+            quotaClaimRewardButton.SetEnabled(canClaimReward);
+            if (canClaimReward)
+                quotaClaimRewardButton.text = $"Получить награду: {claimableQuotaReward.ToString("0.0", CultureInfo.InvariantCulture)}";
         }
 
         RefreshPersonalMoneyLabel();
@@ -1086,10 +1105,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         bool quotaClosedSuccessfully = QuotaSystem.CurrentQuotaPoints <= 0;
         if (quotaClosedSuccessfully)
         {
-            float reward = CalculateQuotaCompletionReward();
-            HUD.AddPersonalMoney(reward);
-            if (HUD.Instance != null)
-                HUD.Instance.ShowMessage($"Квота успешно сдана! Получена награда: {reward.ToString("0.0", CultureInfo.InvariantCulture)}");
+            claimableQuotaReward += CalculateQuotaCompletionReward();
+            claimableQuotaReward = Mathf.Round(claimableQuotaReward * 10f) / 10f;
         }
         else if (HUD.Instance != null)
         {
@@ -1100,6 +1117,17 @@ public class SimpleGridInventoryUI : MonoBehaviour
         cycleStartQuotaPoints = Mathf.Max(0, QuotaSystem.CurrentQuotaPoints);
         personalMoney = HUD.PersonalMoney;
         RefreshPersonalMoneyLabel();
+        RefreshQuotaInfo();
+    }
+
+    private void ClaimQuotaReward()
+    {
+        if (claimableQuotaReward <= 0f)
+            return;
+
+        HUD.AddPersonalMoney(claimableQuotaReward);
+        personalMoney = HUD.PersonalMoney;
+        claimableQuotaReward = 0f;
         RefreshQuotaInfo();
     }
 
