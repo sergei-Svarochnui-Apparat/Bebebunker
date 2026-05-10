@@ -1108,10 +1108,6 @@ public class SimpleGridInventoryUI : MonoBehaviour
             claimableQuotaReward += CalculateQuotaCompletionReward();
             claimableQuotaReward = Mathf.Round(claimableQuotaReward * 10f) / 10f;
         }
-        else if (HUD.Instance != null)
-        {
-            HUD.Instance.ShowMessage("Квота не закрыта. Награда за цикл не выдана.");
-        }
 
         deferredQuotaMoney = 0f;
         cycleStartQuotaPoints = Mathf.Max(0, QuotaSystem.CurrentQuotaPoints);
