@@ -119,7 +119,7 @@ public class QuotaSystem : MonoBehaviour
 
         currentTheme = newTheme;
         CurrentBonusTheme = (QuotaTheme)themes.GetValue(Random.Range(0, themes.Length));
-        CurrentBonusPercent = Random.Range(10, 31);
+        CurrentBonusPercent = Random.Range(20, 40);
         OnQuotaUpdated?.Invoke(currentTheme, CurrentQuotaPoints);
     }
 
