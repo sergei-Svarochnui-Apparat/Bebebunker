@@ -67,6 +67,18 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private ItemData quotaPendingItemData;
     private int quotaPendingAmount;
     private bool _isQuotaOpen;
+    private bool _isShopOpen;
+
+    private VisualElement shopPanel;
+    private Label shopInfoLabel;
+    private Label shopUpgradeStateLabel;
+    private Button shopBuyButton;
+
+    private const int ShopMaxUpgrades = 5;
+    private const int ShopSlotUpgradeStep = 2;
+    private const int ShopBasePrice = 50;
+    private const int ShopPriceStep = 50;
+    private int purchasedSlotUpgrades;
     private float personalMoney;
     private float deferredQuotaMoney;
     private float claimableQuotaReward;
@@ -94,8 +106,10 @@ public class SimpleGridInventoryUI : MonoBehaviour
         CollectSlots(inventoryRoot);
         ApplyInventoryPosition();
         EnsureQuotaUI();
+        EnsureShopUI();
         ApplyQuotaPosition();
         SetQuotaPanelVisible(false);
+        SetShopPanelVisible(false);
         ApplyVisibility(ProtoPlayerController.IsInventoryOpen, true);
         cycleStartQuotaPoints = Mathf.Max(0, QuotaSystem.CurrentQuotaPoints);
 
@@ -1135,6 +1149,128 @@ public class SimpleGridInventoryUI : MonoBehaviour
         RefreshQuotaInfo();
     }
 
+
+
+    private void EnsureShopUI()
+    {
+        if (root == null || shopPanel != null)
+            return;
+
+        shopPanel = new VisualElement { name = "shop-panel" };
+        shopPanel.style.position = Position.Absolute;
+        shopPanel.style.left = 20f;
+        shopPanel.style.top = 20f;
+        shopPanel.style.flexDirection = FlexDirection.Column;
+        shopPanel.style.width = 340f;
+        shopPanel.style.paddingLeft = 12f;
+        shopPanel.style.paddingRight = 12f;
+        shopPanel.style.paddingTop = 12f;
+        shopPanel.style.paddingBottom = 12f;
+        shopPanel.style.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.95f);
+        shopPanel.style.borderTopLeftRadius = 8f;
+        shopPanel.style.borderTopRightRadius = 8f;
+        shopPanel.style.borderBottomLeftRadius = 8f;
+        shopPanel.style.borderBottomRightRadius = 8f;
+
+        shopInfoLabel = new Label("Магазин");
+        shopInfoLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        shopInfoLabel.style.color = Color.white;
+        shopInfoLabel.style.marginBottom = 6f;
+
+        shopUpgradeStateLabel = new Label();
+        shopUpgradeStateLabel.style.color = Color.white;
+        shopUpgradeStateLabel.style.whiteSpace = WhiteSpace.Normal;
+        shopUpgradeStateLabel.style.marginBottom = 8f;
+
+        shopBuyButton = new Button(TryBuyInventorySlotsUpgrade);
+        shopBuyButton.style.marginTop = 4f;
+
+        shopPanel.Add(shopInfoLabel);
+        shopPanel.Add(shopUpgradeStateLabel);
+        shopPanel.Add(shopBuyButton);
+        root.Add(shopPanel);
+
+        RefreshShopUI();
+    }
+
+    private int GetCurrentUpgradePrice()
+    {
+        return ShopBasePrice + purchasedSlotUpgrades * ShopPriceStep;
+    }
+
+    private void TryBuyInventorySlotsUpgrade()
+    {
+        if (purchasedSlotUpgrades >= ShopMaxUpgrades)
+        {
+            RefreshShopUI();
+            return;
+        }
+
+        int price = GetCurrentUpgradePrice();
+        float currentMoney = HUD.PersonalMoney;
+        if (currentMoney < price)
+        {
+            RefreshShopUI();
+            return;
+        }
+
+        HUD.AddPersonalMoney(-price);
+        personalMoney = HUD.PersonalMoney;
+
+        purchasedSlotUpgrades++;
+        slotCount += ShopSlotUpgradeStep;
+
+        SyncSlotVisuals();
+        if (root != null)
+            CollectSlots(root.Q<VisualElement>(inventoryRootName));
+
+        RefreshShopUI();
+        RefreshPersonalMoneyLabel();
+    }
+
+    private void RefreshShopUI()
+    {
+        if (shopUpgradeStateLabel == null || shopBuyButton == null)
+            return;
+
+        int upgradesLeft = ShopMaxUpgrades - purchasedSlotUpgrades;
+        if (upgradesLeft <= 0)
+        {
+            shopUpgradeStateLabel.text =
+                $"Улучшение инвентаря: куплено {ShopMaxUpgrades}/{ShopMaxUpgrades}\n" +
+                $"Всего добавлено ячеек: {ShopMaxUpgrades * ShopSlotUpgradeStep}";
+            shopBuyButton.text = "Максимум куплен";
+            shopBuyButton.SetEnabled(false);
+            return;
+        }
+
+        int price = GetCurrentUpgradePrice();
+        shopUpgradeStateLabel.text =
+            $"Улучшение инвентаря: куплено {purchasedSlotUpgrades}/{ShopMaxUpgrades}\n" +
+            $"Добавляет +{ShopSlotUpgradeStep} ячейки\n" +
+            $"Следующая цена: {price}";
+
+        bool canAfford = HUD.PersonalMoney >= price;
+        shopBuyButton.text = canAfford ? $"Купить (+{ShopSlotUpgradeStep}) за {price}" : $"Не хватает денег ({price})";
+        shopBuyButton.SetEnabled(canAfford);
+    }
+
+    public void OpenShopWindow()
+    {
+        _isShopOpen = true;
+        ProtoPlayerController.ForceInventoryOpen(true);
+        SetShopPanelVisible(true);
+        RefreshShopUI();
+    }
+
+    private void SetShopPanelVisible(bool isVisible)
+    {
+        if (shopPanel == null)
+            return;
+
+        shopPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
     public void OpenQuotaWindow()
     {
         _isQuotaOpen = true;
@@ -1147,7 +1283,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
     {
         ApplyVisibility(isOpen);
         SetQuotaPanelVisible(isOpen && _isQuotaOpen);
+        SetShopPanelVisible(isOpen && _isShopOpen);
         RefreshQuotaInfo();
+        RefreshShopUI();
     }
 
     private void ApplyVisibility(bool isVisible, bool force = false)
@@ -1179,7 +1317,13 @@ public class SimpleGridInventoryUI : MonoBehaviour
         if (_isQuotaOpen && !ProtoPlayerController.IsInventoryOpen)
             _isQuotaOpen = false;
 
+        if (_isShopOpen && !ProtoPlayerController.IsInventoryOpen)
+            _isShopOpen = false;
+
         if (_isQuotaOpen)
             RefreshQuotaInfo();
+
+        if (_isShopOpen)
+            RefreshShopUI();
     }
 }
