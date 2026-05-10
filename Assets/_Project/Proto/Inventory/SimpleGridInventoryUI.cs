@@ -911,7 +911,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         quotaPanel = new VisualElement { name = "quota-panel" };
         quotaPanel.style.flexDirection = FlexDirection.Column;
-        quotaPanel.style.width = 220f;
+        quotaPanel.style.width = 280f;
         quotaPanel.style.paddingLeft = 12f;
         quotaPanel.style.paddingRight = 12f;
         quotaPanel.style.paddingTop = 12f;
@@ -926,6 +926,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
         quotaAllowedLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
         quotaAllowedLabel.style.color = Color.white;
         quotaAllowedLabel.style.marginBottom = 8f;
+        quotaAllowedLabel.style.whiteSpace = WhiteSpace.Normal;
 
         quotaPointsLabel = new Label();
         quotaPointsLabel.style.color = Color.white;
@@ -1004,7 +1005,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private void RefreshQuotaInfo()
     {
         if (quotaAllowedLabel != null)
-            quotaAllowedLabel.text = $"Квота: {QuotaSystem.currentTheme}\nБонусная тема: {QuotaSystem.CurrentBonusTheme} (+{QuotaSystem.CurrentBonusPercent}%)";
+            quotaAllowedLabel.text = $"Бонусная тема: {QuotaSystem.CurrentBonusTheme} (+{QuotaSystem.CurrentBonusPercent}%)";
 
         if (quotaPointsLabel != null)
             quotaPointsLabel.text = $"Осталось очков квоты: {QuotaSystem.CurrentQuotaPoints}\nДней до закрытия квоты: {QuotaSystem.DaysUntilThemeChange}";
@@ -1045,26 +1046,28 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         int amount = quotaPendingAmount <= 0 ? 1 : quotaPendingAmount;
-        int totalItemValue = Mathf.Max(0, quotaPendingItemData.price) * amount;
-        int quotaBeforeSubmit = QuotaSystem.CurrentQuotaPoints;
+        int baseItemValue = Mathf.Max(0, quotaPendingItemData.price);
         float rewardMultiplier = QuotaSystem.GetRewardMultiplierForTheme(quotaPendingItemData.quotaTheme);
+        int totalItemValue = Mathf.RoundToInt(baseItemValue * amount * rewardMultiplier);
+        int quotaBeforeSubmit = QuotaSystem.CurrentQuotaPoints;
 
         if (quotaBeforeSubmit <= 0)
         {
-            AddPersonalMoneyForSubmittedItems(quotaPendingItemData.price, amount, rewardMultiplier);
+            AddPersonalMoneyForSubmittedItems(baseItemValue, amount, rewardMultiplier);
         }
         else
         {
             int overflowValue = Mathf.Max(0, totalItemValue - quotaBeforeSubmit);
             if (overflowValue > 0)
             {
-                float overflowPart = (float)overflowValue / Mathf.Max(1, quotaPendingItemData.price);
-                AddPersonalMoneyForSubmittedItems(quotaPendingItemData.price, Mathf.FloorToInt(overflowPart), rewardMultiplier);
+                float effectiveOneItemValue = Mathf.Max(1f, baseItemValue * rewardMultiplier);
+                float overflowPart = overflowValue / effectiveOneItemValue;
+                AddPersonalMoneyForSubmittedItems(baseItemValue, Mathf.FloorToInt(overflowPart), rewardMultiplier);
 
                 float remainder = overflowPart - Mathf.Floor(overflowPart);
                 if (remainder > 0f)
                 {
-                    float oneItemBaseReward = Mathf.Round(quotaPendingItemData.price / 11f * 10f) / 10f;
+                    float oneItemBaseReward = Mathf.Round(baseItemValue / 11f * 10f) / 10f;
                     float fractionalReward = oneItemBaseReward * remainder * rewardMultiplier;
                     HUD.AddPersonalMoney(fractionalReward);
                     personalMoney = HUD.PersonalMoney;
