@@ -26,6 +26,8 @@ public class LearnAndCraftInteractable : AbstractSimpleInteractor
     public override void Deselect(){ if(HUD.Instance!=null) HUD.Instance.HideMessage(HintMessage); }
     private void Awake(){ Instance = this; }
     private void OnDestroy(){ if(Instance==this) Instance=null; }
+    private void OnEnable(){ ProtoPlayerController.OnInventoryStateChanged += OnInventoryStateChanged; }
+    private void OnDisable(){ ProtoPlayerController.OnInventoryStateChanged -= OnInventoryStateChanged; }
     public override bool Interact(){ EnsureUI(); panel.style.display = DisplayStyle.Flex; ProtoPlayerController.ForceInventoryOpen(true); return true; }
 
     private void Update(){ }
@@ -63,6 +65,7 @@ public class LearnAndCraftInteractable : AbstractSimpleInteractor
     private VisualElement CreateIcon(ItemData d){ var v=new VisualElement(); v.style.width=50; v.style.height=50; if(d!=null&&d.icon!=null)v.style.backgroundImage=new StyleBackground(d.icon); return v; }
     private void SetSlotIcon(VisualElement slot, ItemData d){ if(d!=null&&d.icon!=null) slot.style.backgroundImage = new StyleBackground(d.icon); else slot.style.backgroundImage = new StyleBackground(); }
     private void ShowTab(bool craft){ craftTabRoot.style.display = craft ? DisplayStyle.Flex : DisplayStyle.None; discoveredRoot.style.display=craft?DisplayStyle.None:DisplayStyle.Flex; }
+    private void OnInventoryStateChanged(bool isOpen){ if(panel==null) return; if(!isOpen) panel.style.display = DisplayStyle.None; }
 
     public bool IsCraftOpen => panel != null && panel.style.display != DisplayStyle.None;
     public bool TryPlaceFromInventory(ItemData item)
