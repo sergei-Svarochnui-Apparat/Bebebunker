@@ -33,7 +33,7 @@ public class RespawnSystem : MonoBehaviour
 
     private void StartRespawn()
     {
-        if (QuotaSystem.CurrentQuotaPoints <= 0)
+        if (QuotaSystem.CurrentQuotaPoints > 0)
             return;
 
         if (respawnCoroutine != null)
