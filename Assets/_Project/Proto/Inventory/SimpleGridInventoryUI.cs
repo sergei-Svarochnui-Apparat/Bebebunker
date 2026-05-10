@@ -80,8 +80,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private VisualElement storagePanel;
     private VisualElement storageGrid;
     private Label storageInfoLabel;
-    private Button storagePutButton;
-    private readonly List<StorageSlotState> storageSlots = new();
+    private readonly List<VisualElement> storageSlots = new();
+    private readonly Dictionary<VisualElement, SlotState> storageSlotStates = new();
 
     private const int ShopMaxUpgrades = 5;
     private const int ShopSlotUpgradeStep = 2;
@@ -92,13 +92,6 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private int purchasedSlotUpgrades;
     private int purchasedStorageUpgrades;
 
-    private class StorageSlotState
-    {
-        public ItemData ItemData;
-        public int Amount;
-
-        public bool IsEmpty => ItemData == null || Amount <= 0;
-    }
     private float personalMoney;
     private float deferredQuotaMoney;
     private float claimableQuotaReward;
@@ -610,6 +603,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
             if (pair.Value.itemElement == item)
                 return pair.Key;
         }
+        foreach (var pair in storageSlotStates)
+        {
+            if (pair.Value.itemElement == item)
+                return pair.Key;
+        }
 
         return null;
     }
@@ -617,6 +615,11 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private VisualElement FindSlotUnderPointer(Vector2 pointerWorldPos)
     {
         foreach (var slot in slots)
+        {
+            if (slot.worldBound.Contains(pointerWorldPos))
+                return slot;
+        }
+        foreach (var slot in storageSlots)
         {
             if (slot.worldBound.Contains(pointerWorldPos))
                 return slot;
@@ -640,7 +643,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
         ResetDraggedItemStyle(itemToPlace);
 
-        if (oldSlot == null || !slotStates.TryGetValue(oldSlot, out var oldState))
+        if (oldSlot == null || !TryGetSlotState(oldSlot, out var oldState))
         {
             itemToPlace.RemoveFromHierarchy();
             return;
@@ -656,7 +659,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
         }
 
-        if (!slotStates.TryGetValue(targetSlot, out var targetState))
+        if (!TryGetSlotState(targetSlot, out var targetState))
         {
             oldSlot.Add(itemToPlace);
             oldState.itemElement = itemToPlace;
@@ -683,7 +686,7 @@ public class SimpleGridInventoryUI : MonoBehaviour
 
             if (totalAmount <= maxStack)
             {
-                PlaceItemInSlot(targetSlot, oldData, totalAmount);
+                MoveOrPlaceItem(targetSlot, oldData, totalAmount);
                 itemToPlace.RemoveFromHierarchy();
                 oldState.Clear();
                 return;
@@ -692,8 +695,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
             int movedAmount = maxStack - targetState.amount;
             if (movedAmount > 0)
             {
-                PlaceItemInSlot(targetSlot, oldData, maxStack);
-                PlaceItemInSlot(oldSlot, oldData, oldAmount - movedAmount);
+                MoveOrPlaceItem(targetSlot, oldData, maxStack);
+                MoveOrPlaceItem(oldSlot, oldData, oldAmount - movedAmount);
                 itemToPlace.RemoveFromHierarchy();
                 return;
             }
@@ -744,6 +747,42 @@ public class SimpleGridInventoryUI : MonoBehaviour
         item.style.width = new StyleLength(StyleKeyword.Null);
         item.style.height = new StyleLength(StyleKeyword.Null);
         item.style.opacity = 1f;
+    }
+
+    private bool TryGetSlotState(VisualElement slot, out SlotState state)
+    {
+        if (slotStates.TryGetValue(slot, out state))
+            return true;
+        if (storageSlotStates.TryGetValue(slot, out state))
+            return true;
+        return false;
+    }
+
+    private void MoveOrPlaceItem(VisualElement slot, ItemData data, int amount)
+    {
+        if (slotStates.ContainsKey(slot))
+        {
+            PlaceItemInSlot(slot, data, amount);
+            return;
+        }
+
+        if (!storageSlotStates.TryGetValue(slot, out var state))
+            return;
+
+        if (state.itemElement != null)
+        {
+            state.itemElement.UnregisterCallback<PointerDownEvent>(OnItemPointerDown);
+            state.itemElement.UnregisterCallback<PointerMoveEvent>(OnItemPointerMove);
+            state.itemElement.UnregisterCallback<PointerUpEvent>(OnItemPointerUp);
+            state.itemElement.RemoveFromHierarchy();
+        }
+
+        var itemElement = CreateItemElement(data, amount);
+        slot.Add(itemElement);
+        state.itemData = data;
+        state.amount = amount;
+        state.itemElement = itemElement;
+        RefreshStorageUI();
     }
 
     private void ShowContextMenu(VisualElement slot, Vector2 pointerWorldPos)
@@ -1201,12 +1240,8 @@ public class SimpleGridInventoryUI : MonoBehaviour
         storageGrid.style.flexDirection = FlexDirection.Row;
         storageGrid.style.flexWrap = Wrap.Wrap;
 
-        storagePutButton = new Button(() => StoreFirstInventoryItem()) { text = "Положить предмет" };
-        storagePutButton.style.marginTop = 8f;
-
         storagePanel.Add(storageInfoLabel);
         storagePanel.Add(storageGrid);
-        storagePanel.Add(storagePutButton);
         root.Add(storagePanel);
 
         RefreshStorageUI();
@@ -1218,37 +1253,32 @@ public class SimpleGridInventoryUI : MonoBehaviour
             return;
 
         while (storageSlots.Count < CurrentStorageSlotCount)
-            storageSlots.Add(new StorageSlotState());
-        while (storageSlots.Count > CurrentStorageSlotCount)
-            storageSlots.RemoveAt(storageSlots.Count - 1);
-
-        storageInfoLabel.text = $"Хранилище: {GetStorageUsedSlotsCount()}/{CurrentStorageSlotCount}";
-
-        storageGrid.Clear();
-        for (int i = 0; i < storageSlots.Count; i++)
         {
             var slot = new VisualElement();
             slot.style.width = 60f;
             slot.style.height = 60f;
             slot.style.marginRight = 4f;
             slot.style.marginBottom = 4f;
-            slot.style.backgroundColor = new Color(0.2f,0.2f,0.2f,1f);
+            slot.style.backgroundColor = new Color(0.2f, 0.2f, 0.2f, 1f);
             slot.style.borderTopWidth = slot.style.borderRightWidth = slot.style.borderBottomWidth = slot.style.borderLeftWidth = 1f;
-            slot.style.borderTopColor = slot.style.borderRightColor = slot.style.borderBottomColor = slot.style.borderLeftColor = new Color(0.4f,0.4f,0.4f,1f);
+            slot.style.borderTopColor = slot.style.borderRightColor = slot.style.borderBottomColor = slot.style.borderLeftColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+            storageSlots.Add(slot);
+            storageSlotStates[slot] = new SlotState();
+        }
 
-            var state = storageSlots[i];
-            if (!state.IsEmpty)
-            {
-                if (state.ItemData.icon != null)
-                    slot.style.backgroundImage = new StyleBackground(state.ItemData.icon);
-                var amountLabel = new Label(state.Amount.ToString());
-                amountLabel.style.position = Position.Absolute;
-                amountLabel.style.bottom = 2f;
-                amountLabel.style.right = 4f;
-                amountLabel.style.color = Color.white;
-                slot.Add(amountLabel);
-            }
+        while (storageSlots.Count > CurrentStorageSlotCount)
+        {
+            var slot = storageSlots[storageSlots.Count - 1];
+            storageSlots.RemoveAt(storageSlots.Count - 1);
+            storageSlotStates.Remove(slot);
+        }
 
+        storageInfoLabel.text = $"Хранилище: {GetStorageUsedSlotsCount()}/{CurrentStorageSlotCount}";
+
+        storageGrid.Clear();
+        for (int i = 0; i < storageSlots.Count; i++)
+        {
+            var slot = storageSlots[i];
             storageGrid.Add(slot);
         }
     }
@@ -1256,33 +1286,9 @@ public class SimpleGridInventoryUI : MonoBehaviour
     private int GetStorageUsedSlotsCount()
     {
         int used = 0;
-        foreach (var s in storageSlots)
-            if (!s.IsEmpty) used++;
+        foreach (var pair in storageSlotStates)
+            if (!pair.Value.IsEmpty) used++;
         return used;
-    }
-
-    private bool StoreFirstInventoryItem()
-    {
-        var freeStorage = storageSlots.Find(s => s.IsEmpty);
-        if (freeStorage == null)
-            return false;
-
-        foreach (var slot in slots)
-        {
-            if (!slotStates.TryGetValue(slot, out var state) || state.IsEmpty)
-                continue;
-
-            if (state.itemElement != null)
-                state.itemElement.RemoveFromHierarchy();
-
-            freeStorage.ItemData = state.itemData;
-            freeStorage.Amount = state.amount;
-            state.Clear();
-            RefreshStorageUI();
-            return true;
-        }
-
-        return false;
     }
 
     public void OpenStorageWindow()
