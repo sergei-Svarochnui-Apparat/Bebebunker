@@ -5,7 +5,6 @@ using UnityEngine.UIElements;
 public class LearnAndCraftInteractable : AbstractSimpleInteractor
 {
     private const string HintMessage = "Нажми на E";
-    [SerializeField] private UIDocument uiDocument;
     [SerializeField] private CraftRecipeDatabase recipeDatabase;
     [SerializeField] private float holdDuration = 1f;
 
@@ -16,6 +15,9 @@ public class LearnAndCraftInteractable : AbstractSimpleInteractor
     private float holdTimer;
     private bool holding;
     private readonly HashSet<CraftRecipeDatabase.Recipe> learned = new();
+    private VisualElement draggedIcon;
+    private VisualElement dragSourceSlot;
+    private ItemData dragItem;
 
     public override void Select(){ if(HUD.Instance!=null) HUD.Instance.ShowMessage(HintMessage); }
     public override void Deselect(){ if(HUD.Instance!=null) HUD.Instance.HideMessage(HintMessage); }
@@ -23,7 +25,7 @@ public class LearnAndCraftInteractable : AbstractSimpleInteractor
 
     private void Update(){ if(!holding) return; holdTimer += Time.deltaTime; float t=Mathf.Clamp01(holdTimer/Mathf.Max(0.1f,holdDuration)); actionButton.style.unityBackgroundImageTintColor = Color.Lerp(Color.white, Color.green, t); if(t>=1f){ holding=false; CompleteAction(); }}
 
-    private void EnsureUI(){ if(uiDocument==null) uiDocument = FindObjectOfType<UIDocument>(); if(uiDocument==null) return; var root=uiDocument.rootVisualElement; if(panel!=null) return; panel=new VisualElement(); panel.style.position=Position.Absolute; panel.style.left=200; panel.style.top=120; panel.style.width=560; panel.style.backgroundColor=new Color(.1f,.1f,.1f,.95f); panel.style.paddingLeft=12; panel.style.paddingTop=12; panel.style.paddingBottom=12; panel.style.paddingRight=12;
+    private void EnsureUI(){ var uiDocument = ResolveUiDocument(); if(uiDocument==null) return; var root=uiDocument.rootVisualElement; if(panel!=null) return; panel=new VisualElement(); panel.style.position=Position.Absolute; panel.style.left=200; panel.style.top=120; panel.style.width=560; panel.style.backgroundColor=new Color(.1f,.1f,.1f,.95f); panel.style.paddingLeft=12; panel.style.paddingTop=12; panel.style.paddingBottom=12; panel.style.paddingRight=12;
         tabsRoot=new VisualElement(); tabsRoot.style.flexDirection=FlexDirection.Row;
         tabCraft=new Button(()=>ShowTab(true)){text="Крафт"}; tabKnown=new Button(()=>ShowTab(false)){text="Открытые"}; tabsRoot.Add(tabCraft); tabsRoot.Add(tabKnown);
         var slots=new VisualElement(); slots.style.flexDirection=FlexDirection.Row;
@@ -33,7 +35,13 @@ public class LearnAndCraftInteractable : AbstractSimpleInteractor
         status=new Label(); discoveredRoot=new VisualElement();
         panel.Add(tabsRoot); panel.Add(slots); panel.Add(actionButton); panel.Add(status); panel.Add(discoveredRoot); root.Add(panel); ShowTab(true); Refresh(); }
 
-    private VisualElement CreateSlot(string n, System.Action<ItemData> onSet){ var s=new VisualElement(); s.name=n; s.style.width=90; s.style.height=90; s.style.marginRight=6; s.style.backgroundColor=new Color(.2f,.2f,.2f,1); s.RegisterCallback<PointerDownEvent>(_=>{var picked=SimpleGridInventoryUI.Instance!=null?SimpleGridInventoryUI.Instance.TakeFirstItemForCraft():null; if(picked==null)return; onSet?.Invoke(picked); Refresh();}); return s; }
+    private VisualElement CreateSlot(string n, System.Action<ItemData> onSet){ var s=new VisualElement(); s.name=n; s.style.width=90; s.style.height=90; s.style.marginRight=6; s.style.backgroundColor=new Color(.2f,.2f,.2f,1); s.RegisterCallback<PointerDownEvent>(evt=>OnSlotPointerDown(evt,s,onSet)); s.RegisterCallback<PointerUpEvent>(evt=>OnSlotPointerUp(evt,s,onSet)); return s; }
+    private UIDocument ResolveUiDocument(){ if(SimpleGridInventoryUI.Instance!=null) return SimpleGridInventoryUI.Instance.GetComponent<UIDocument>(); return FindObjectOfType<UIDocument>(); }
+    private void OnSlotPointerDown(PointerDownEvent evt, VisualElement slot, System.Action<ItemData> onSet){ var existing=GetItemForSlot(slot); if(existing!=null){ dragSourceSlot=slot; dragItem=existing; draggedIcon=CreateIcon(existing); draggedIcon.style.position=Position.Absolute; draggedIcon.style.left=evt.position.x; draggedIcon.style.top=evt.position.y; ResolveUiDocument()?.rootVisualElement.Add(draggedIcon); return;} var picked=SimpleGridInventoryUI.Instance!=null?SimpleGridInventoryUI.Instance.TakeFirstItemForCraft():null; if(picked==null)return; onSet?.Invoke(picked); SetSlotIcon(slot,picked); Refresh(); }
+    private void OnSlotPointerUp(PointerUpEvent evt, VisualElement targetSlot, System.Action<ItemData> onSet){ if(dragItem==null || dragSourceSlot==null) return; var sourceItem=dragItem; ClearSlot(dragSourceSlot); SetItemForSlot(targetSlot, sourceItem); if(draggedIcon!=null) draggedIcon.RemoveFromHierarchy(); draggedIcon=null; dragSourceSlot=null; dragItem=null; Refresh(); }
+    private ItemData GetItemForSlot(VisualElement slot){ if(slot==inputA) return a; if(slot==inputB) return b; if(slot==output) return outItem; return null; }
+    private void ClearSlot(VisualElement slot){ SetItemForSlot(slot,null); }
+    private void SetItemForSlot(VisualElement slot, ItemData data){ if(slot==inputA) a=data; else if(slot==inputB) b=data; else if(slot==output) outItem=data; SetSlotIcon(slot,data); }
     private void StartHold(){ holding=true; holdTimer=0; }
     private void CancelHold(){ holding=false; holdTimer=0; actionButton.style.unityBackgroundImageTintColor=Color.white; }
     private void CompleteAction(){ CancelHold(); if(recipeDatabase==null||a==null||b==null){status.text="Заполните 2 ячейки";return;} if(!recipeDatabase.TryFindRecipe(a,b,out var r)){status.text="Такого крафта нет"; return;} bool isLearned=learned.Contains(r); if(!isLearned){ learned.Add(r); status.text="Рецепт изучен"; RefreshKnown(); return;} outItem=r.output; status.text="Скрафчено"; SetSlotIcon(output,outItem); }
