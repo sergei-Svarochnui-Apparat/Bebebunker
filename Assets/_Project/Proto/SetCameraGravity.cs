@@ -8,13 +8,15 @@ public class SetCameraGravity : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        playerController = FindAnyObjectByType<ProtoPlayerController>();
+        playerController = GetComponentInParent<ProtoPlayerController>();
+
+        if (playerController == null)
+            playerController = FindAnyObjectByType<ProtoPlayerController>();
     }
 
     private void OnEnable()
     {
-        if (playerController == null)
-            playerController = GetComponentInParent<ProtoPlayerController>();
+        playerController = GetComponentInParent<ProtoPlayerController>();
 
         if (playerController == null)
             playerController = FindAnyObjectByType<ProtoPlayerController>();
@@ -37,8 +39,8 @@ public class SetCameraGravity : MonoBehaviour
 
     private void Lose()
     {
-        if (QuotaSystem.CurrentQuotaPoints > 0)
-            return;
+        if (playerController == null)
+            playerController = GetComponentInParent<ProtoPlayerController>();
 
         if (playerController == null)
             playerController = FindAnyObjectByType<ProtoPlayerController>();
