@@ -7,6 +7,7 @@ public class RespawnSystem : MonoBehaviour
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private float delayBeforeDestroy = 1f;
     [SerializeField] private float delayAfterDestroyBeforeSpawn = 1f;
+    [SerializeField] private bool requireZeroQuotaForRespawn = false;
 
     private GameObject currentPlayer;
     private ProtoPlayerController currentPlayerController;
@@ -39,7 +40,7 @@ public class RespawnSystem : MonoBehaviour
 
     private void StartRespawn()
     {
-        if (QuotaSystem.CurrentQuotaPoints > 0)
+        if (requireZeroQuotaForRespawn && QuotaSystem.CurrentQuotaPoints > 0)
             return;
 
         if (respawnCoroutine != null)
