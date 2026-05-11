@@ -47,6 +47,7 @@ public class ProtoPlayerController : MonoBehaviour
     private bool _controlEnabled = true;
     private bool _wasGroundedLastFrame;
     private float _airborneHighestY;
+    private bool _isDead;
 
     public float MaxHealth => maxHealth;
     public float CurrentHealth => currentHealth;
@@ -63,6 +64,7 @@ public class ProtoPlayerController : MonoBehaviour
 
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        TryInvokeDeath();
         _wasGroundedLastFrame = _characterController.isGrounded;
         _airborneHighestY = transform.position.y;
 
@@ -195,9 +197,7 @@ public class ProtoPlayerController : MonoBehaviour
     {
         currentHealth = Mathf.Clamp(value, 0f, maxHealth);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
-
-        if (currentHealth <= 0f)
-            OnDeath?.Invoke();
+        TryInvokeDeath();
     }
 
     public void SetMaxHealth(float value, bool clampCurrentHealth = true)
@@ -207,6 +207,7 @@ public class ProtoPlayerController : MonoBehaviour
             currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
 
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        TryInvokeDeath();
     }
 
     public void TakeDamage(float damage)
@@ -253,7 +254,25 @@ public class ProtoPlayerController : MonoBehaviour
         fallDamagePerMeter = Mathf.Max(0f, fallDamagePerMeter);
 
         if (Application.isPlaying)
+        {
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            TryInvokeDeath();
+        }
+    }
+
+    private void TryInvokeDeath()
+    {
+        if (currentHealth <= 0f)
+        {
+            if (_isDead)
+                return;
+
+            _isDead = true;
+            OnDeath?.Invoke();
+            return;
+        }
+
+        _isDead = false;
     }
 
     private void HeadBob()
