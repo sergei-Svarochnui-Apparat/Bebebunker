@@ -1,22 +1,26 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 public class PlayerHealthBarUI : MonoBehaviour
 {
     [SerializeField] private ProtoPlayerController player;
-    [SerializeField] private Slider healthSlider;
-    [SerializeField] private Image healthFill;
-    [SerializeField] private TextMeshProUGUI healthText;
+    [SerializeField] private string fillElementName = "hp-bar-fill";
+
+    private UIDocument _uiDocument;
+    private VisualElement _fillElement;
 
     private void Awake()
     {
         if (player == null)
             player = FindFirstObjectByType<ProtoPlayerController>();
+
+        _uiDocument = ResolveUiDocument();
     }
 
     private void OnEnable()
     {
+        ResolveVisualElements();
+
         if (player == null)
             return;
 
@@ -32,17 +36,35 @@ public class PlayerHealthBarUI : MonoBehaviour
         player.OnHealthChanged -= UpdateHealthUI;
     }
 
+    private UIDocument ResolveUiDocument()
+    {
+        if (SimpleGridInventoryUI.Instance != null)
+            return SimpleGridInventoryUI.Instance.GetComponent<UIDocument>();
+
+        return FindFirstObjectByType<UIDocument>();
+    }
+
+    private void ResolveVisualElements()
+    {
+        if (_uiDocument == null)
+            _uiDocument = ResolveUiDocument();
+
+        if (_uiDocument == null)
+            return;
+
+        var root = _uiDocument.rootVisualElement;
+        if (root == null)
+            return;
+
+        _fillElement = root.Q<VisualElement>(fillElementName);
+    }
+
     private void UpdateHealthUI(float currentHealth, float maxHealth)
     {
+        if (_fillElement == null)
+            return;
+
         float normalized = maxHealth > 0f ? currentHealth / maxHealth : 0f;
-
-        if (healthSlider != null)
-            healthSlider.value = normalized;
-
-        if (healthFill != null)
-            healthFill.fillAmount = normalized;
-
-        if (healthText != null)
-            healthText.text = $"{Mathf.CeilToInt(currentHealth)}/{Mathf.CeilToInt(maxHealth)}";
+        _fillElement.style.width = Length.Percent(normalized * 100f);
     }
 }
