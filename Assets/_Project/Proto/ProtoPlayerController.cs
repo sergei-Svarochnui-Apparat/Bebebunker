@@ -46,7 +46,7 @@ public class ProtoPlayerController : MonoBehaviour
 
     private bool _controlEnabled = true;
     private bool _wasGroundedLastFrame;
-    private float _airborneStartY;
+    private float _airborneHighestY;
 
     public float MaxHealth => maxHealth;
     public float CurrentHealth => currentHealth;
@@ -64,7 +64,7 @@ public class ProtoPlayerController : MonoBehaviour
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
         _wasGroundedLastFrame = _characterController.isGrounded;
-        _airborneStartY = transform.position.y;
+        _airborneHighestY = transform.position.y;
 
         SetInventoryOpen(false, true);
     }
@@ -223,16 +223,23 @@ public class ProtoPlayerController : MonoBehaviour
 
         if (_wasGroundedLastFrame && !isGroundedNow)
         {
-            _airborneStartY = transform.position.y;
+            _airborneHighestY = transform.position.y;
+        }
+        else if (!isGroundedNow)
+        {
+            if (transform.position.y > _airborneHighestY)
+                _airborneHighestY = transform.position.y;
         }
         else if (!_wasGroundedLastFrame && isGroundedNow)
         {
-            float fallDistance = _airborneStartY - transform.position.y;
+            float fallDistance = _airborneHighestY - transform.position.y;
             if (fallDistance > minFallHeightForDamage)
             {
                 float damage = (fallDistance - minFallHeightForDamage) * fallDamagePerMeter;
                 TakeDamage(damage);
             }
+
+            _airborneHighestY = transform.position.y;
         }
 
         _wasGroundedLastFrame = isGroundedNow;
