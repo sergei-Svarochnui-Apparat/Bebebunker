@@ -13,10 +13,26 @@ public class SetCameraGravity : MonoBehaviour
 
     private void OnEnable()
     {
+        if (playerController == null)
+            playerController = GetComponentInParent<ProtoPlayerController>();
+
+        if (playerController == null)
+            playerController = FindAnyObjectByType<ProtoPlayerController>();
+
+        if (playerController != null)
+            playerController.OnDeath += Lose;
+
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
     }
 
     private void OnDisable()
     {
+        if (playerController != null)
+            playerController.OnDeath -= Lose;
     }
 
     private void Lose()
