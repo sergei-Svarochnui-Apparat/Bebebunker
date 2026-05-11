@@ -5,6 +5,8 @@ using UnityEngine;
 public class ProtoPlayerController : MonoBehaviour
 {
     public static event Action<bool> OnInventoryStateChanged;
+    public event Action<float, float> OnHealthChanged;
+    public event Action OnDeath;
     public static bool IsInventoryOpen { get; private set; }
     private static ProtoPlayerController _instance;
 
@@ -26,6 +28,14 @@ public class ProtoPlayerController : MonoBehaviour
     [SerializeField] private float runBobSpeed = 15f;
     [SerializeField] private float bobAmount = 0.05f;
 
+    [Header("Health")]
+    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float currentHealth = 100f;
+
+    [Header("Fall Damage")]
+    [SerializeField] private float minFallHeightForDamage = 3f;
+    [SerializeField] private float fallDamagePerMeter = 10f;
+
     private CharacterController _characterController;
     private Vector3 _velocity;
     private Vector3 _moveDirection;
@@ -35,6 +45,11 @@ public class ProtoPlayerController : MonoBehaviour
     private bool _isRunning;
 
     private bool _controlEnabled = true;
+    private bool _wasGroundedLastFrame;
+    private float _airborneHighestY;
+
+    public float MaxHealth => maxHealth;
+    public float CurrentHealth => currentHealth;
 
     private void Start()
     {
@@ -45,6 +60,11 @@ public class ProtoPlayerController : MonoBehaviour
             cameraHolder = Camera.main.transform;
 
         _cameraStartLocalPos = cameraHolder.localPosition;
+
+        currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        _wasGroundedLastFrame = _characterController.isGrounded;
+        _airborneHighestY = transform.position.y;
 
         SetInventoryOpen(false, true);
     }
@@ -167,6 +187,73 @@ public class ProtoPlayerController : MonoBehaviour
         finalMove.y = _velocity.y;
 
         _characterController.Move(finalMove * Time.deltaTime);
+
+        ProcessFallDamage();
+    }
+
+    public void SetCurrentHealth(float value)
+    {
+        currentHealth = Mathf.Clamp(value, 0f, maxHealth);
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        if (currentHealth <= 0f)
+            OnDeath?.Invoke();
+    }
+
+    public void SetMaxHealth(float value, bool clampCurrentHealth = true)
+    {
+        maxHealth = Mathf.Max(1f, value);
+        if (clampCurrentHealth)
+            currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    public void TakeDamage(float damage)
+    {
+        if (damage <= 0f || currentHealth <= 0f)
+            return;
+
+        SetCurrentHealth(currentHealth - damage);
+    }
+
+    private void ProcessFallDamage()
+    {
+        bool isGroundedNow = _characterController.isGrounded;
+
+        if (_wasGroundedLastFrame && !isGroundedNow)
+        {
+            _airborneHighestY = transform.position.y;
+        }
+        else if (!isGroundedNow)
+        {
+            if (transform.position.y > _airborneHighestY)
+                _airborneHighestY = transform.position.y;
+        }
+        else if (!_wasGroundedLastFrame && isGroundedNow)
+        {
+            float fallDistance = _airborneHighestY - transform.position.y;
+            if (fallDistance > minFallHeightForDamage)
+            {
+                float damage = (fallDistance - minFallHeightForDamage) * fallDamagePerMeter;
+                TakeDamage(damage);
+            }
+
+            _airborneHighestY = transform.position.y;
+        }
+
+        _wasGroundedLastFrame = isGroundedNow;
+    }
+
+    private void OnValidate()
+    {
+        maxHealth = Mathf.Max(1f, maxHealth);
+        currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+        minFallHeightForDamage = Mathf.Max(0f, minFallHeightForDamage);
+        fallDamagePerMeter = Mathf.Max(0f, fallDamagePerMeter);
+
+        if (Application.isPlaying)
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     private void HeadBob()
