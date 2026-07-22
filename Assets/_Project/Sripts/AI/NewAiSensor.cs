@@ -28,7 +28,7 @@ public class NewAiSensor : MonoBehaviour
     [SerializeField] private bool debugVerbose = false;
     [SerializeField] private bool debugDrawSightRays = false;
 
-    public HashSet<EnemyObj> EnemyObjects { get; private set; } = new();
+    public HashSet<EnemyObj> EnemyObjects { get; private set; } = new(); //3-5 бакетов по разному
     public HashSet<ValuablesObj> ValuableObjects { get; private set; } = new();
 
     public EnemyObj BestEnemy { get; private set; }
@@ -53,7 +53,7 @@ public class NewAiSensor : MonoBehaviour
         colliders = new Collider[Mathf.Max(1, maxColliders)];
     }
 
-    private void OnValidate()
+    private void OnValidate() //Срабатывает только в инспекторе когда редачишь
     {
         if (maxColliders < 1)
             maxColliders = 1;
@@ -82,24 +82,18 @@ public class NewAiSensor : MonoBehaviour
         BestEnemy = null;
         BestValuable = null;
 
-        float bestEnemyScore = float.MinValue;
-        float bestValuableScore = float.MinValue;
+        float bestEnemyScore = float.MinValue; 
+        float bestValuableScore = float.MinValue;//-3.40282347E+38
 
-        lastOverlapCount = Physics.OverlapSphereNonAlloc(
-            transform.position,
-            distance,
-            colliders,
-            layers,
-            QueryTriggerInteraction.Collide
-        );
+        lastOverlapCount = Physics.OverlapSphereNonAlloc(transform.position, distance, colliders, layers, QueryTriggerInteraction.Collide); //без аллокации
 
         if (debugVerbose)
             Debug.Log($"[{name}] Overlap count: {lastOverlapCount}");
 
         if (lastOverlapCount <= 0)
         {
-            HandleDebugStateChanges();
-            OnVisionUpdated?.Invoke();
+            HandleDebugStateChanges(); //
+            OnVisionUpdated?.Invoke(); //
             return;
         }
 
@@ -109,14 +103,14 @@ public class NewAiSensor : MonoBehaviour
         {
             Collider col = colliders[i];
             if (col == null)
-                continue;
+                continue; //уход на следующую итерацию
 
             GameObject obj = col.gameObject;
             if (obj == gameObject)
-                continue;
+                continue; //уход на следующую итерацию
 
             if (!IsInSight(obj, col))
-                continue;
+                continue; //уход на следующую итерацию
 
             if (obj.TryGetComponent(out EnemyObj enemy))
             {
@@ -149,6 +143,7 @@ public class NewAiSensor : MonoBehaviour
                     BestValuable = valuable;
                 }
             }
+            
         }
 
         HandleDebugStateChanges();
@@ -192,22 +187,22 @@ public class NewAiSensor : MonoBehaviour
 
     private float GetEnemyScore(EnemyObj enemy, Vector3 myPos)
     {
-        float sqrDist = (enemy.transform.position - myPos).sqrMagnitude;
-        return enemy.danger - sqrDist * 0.05f;
+        float sqrDist = (enemy.transform.position - myPos).sqrMagnitude; //аналог Vector3.Distance, но по производительности быстрее
+        return enemy.danger - sqrDist * 0.05f; //
     }
 
     private float GetValuableScore(ValuablesObj valuable, Vector3 myPos)
     {
         float sqrDist = (valuable.transform.position - myPos).sqrMagnitude;
+        Debug.Log(sqrDist);
+        Debug.Log(valuable.cost - sqrDist * 0.05f);
         return valuable.cost - sqrDist * 0.05f;
     }
 
     public bool IsInSight(GameObject obj, Collider targetCollider = null)
     {
         Vector3 eye = transform.position + Vector3.up * eyeHeight;
-        Vector3 target = targetCollider != null
-            ? targetCollider.bounds.center
-            : obj.transform.position;
+        Vector3 target = targetCollider != null ? targetCollider.bounds.center : obj.transform.position;
 
         Vector3 direction = target - eye;
 
@@ -250,6 +245,7 @@ public class NewAiSensor : MonoBehaviour
 
         return true;
     }
+    //
 
     private void OnDrawGizmos()
     {

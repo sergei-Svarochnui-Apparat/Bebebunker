@@ -8,6 +8,7 @@ public class AiTargetingSystem : MonoBehaviour
     public float angleWeight = 1.0f; //Очень важно видеть цель прямо тогда ставь выше
     public float ageWeight = 1.0f; //чем выше тем сильнее будет штрафовать старые цели
     
+    
     //Некие приоритеты можно ещё несколько добавить и протестить к примеру если высокии нпс то добавлять очки?
     public bool HasTarget //есть цель
     {
@@ -100,6 +101,7 @@ public class AiTargetingSystem : MonoBehaviour
         float distanceScore = Normalize(memory.distance, _sensor.distance) * distanceWeight; //пример (10,20) => 1.0f - (0,5f) = 0,5 * 1 = 0,5 очков
         float angleScore = Normalize(memory.angle, _sensor.angle) * angleWeight;
         float ageScore = Normalize(memory.Age, memorySpan) * ageWeight;
+        
         return distanceScore + angleScore + ageScore; //общее количество очков
     }
     

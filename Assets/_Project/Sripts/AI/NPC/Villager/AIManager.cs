@@ -4,7 +4,6 @@ using UnityEngine;
 public class AIManager : MonoBehaviour
 {
     public NewAiSensor  Sensor { get; private set; }
-    
     public EnemyObj BestEnemy { get; private set; }
     public ValuablesObj BestValuable { get; private set; }
     
@@ -16,6 +15,8 @@ public class AIManager : MonoBehaviour
     public event Action OnEnergyLong;
     public event Action OnRunToCover;
     public event Action OnGoToLoot;
+    public event Action OnVisionAttack;
+    public event Action OnFoldItem;
     
     // Для мозга
     public event Action OnCompleteLooting;
@@ -45,9 +46,16 @@ public class AIManager : MonoBehaviour
         BestValuable = Sensor.BestValuable;
     }
     
-    
-
     // methods
+    public void VisionAttack()
+    {
+        OnVisionAttack?.Invoke();
+    }
+
+    public void FoldItem()
+    {
+        OnFoldItem?.Invoke();
+    }
     public void Attack()     
     {
         OnAttack?.Invoke();

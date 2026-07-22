@@ -17,6 +17,7 @@ public class AiMemory
     public float angle;
     public float lastSeen;
     public float score;
+    
 }
 
 public class AiSensoryMemory
@@ -49,6 +50,7 @@ public class AiSensoryMemory
         memory.distance = memory.direction.magnitude;
         memory.angle = Vector3.Angle(agent.transform.forward, memory.direction);
         memory.lastSeen = Time.time; //1-ый элемент записан на 3 секунде, 2-ой элемент записан на 5 секунде
+        
     }
     public AiMemory FetchMemory(GameObject gameObject)
     {
@@ -65,7 +67,7 @@ public class AiSensoryMemory
     {
         
         memories.RemoveAll(m => m.Age > olderThan);
-        memories.RemoveAll(m => !m.gameObject);
+        memories.RemoveAll(m => !m.gameObject); //
         //memories.RemoveAll(m => m.gameObject == null);
         //memories.RemoveAll(m => m.gameObject.GetComponent<Health>().IsDead());
     }

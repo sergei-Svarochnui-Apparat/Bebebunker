@@ -19,6 +19,7 @@ public class EnergyLongCollVillagerState : IVillagerState
         }
         else
         {
+            Debug.Log("Нет точки кровати!");
             _stateMachine.TransitionTo(_stateMachine.LootState);
         }
     }
